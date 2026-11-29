@@ -239,7 +239,7 @@ final class GDC_Cron_Viewer {
 		$cards[] = array(
 			'label' => __( 'Unique hooks', 'globus-debug-control' ),
 			'value' => number_format_i18n( (int) $summary['unique_hooks'] ),
-			'sub'   => __( 'Distinct callbacks', 'globus-debug-control' ),
+			'sub'   => __( 'Distinct hooks', 'globus-debug-control' ),
 			'icon'  => 'list',
 			'tone'  => 'blue',
 		);
@@ -540,6 +540,45 @@ final class GDC_Cron_Viewer {
 	}
 
 	/**
+	 * Returns true when no callback is registered and the hook name is absent
+	 * from plugin, theme and core files.
+	 *
+	 * @param string $hook Hook name.
+	 * @return bool
+	 */
+	public static function is_orphan_hook( string $hook ): bool {
+		global $wp_filter;
+
+		if ( ! empty( $wp_filter[ $hook ] ) ) {
+			return false;
+		}
+
+		return ! self::hook_exists_in_files( $hook );
+	}
+
+	/**
+	 * Returns true when the hook has a scheduled event, regardless of timestamp.
+	 *
+	 * @param string $hook Hook name.
+	 * @return bool
+	 */
+	private static function hook_is_scheduled( string $hook ): bool {
+		$crons = _get_cron_array();
+
+		if ( ! is_array( $crons ) ) {
+			return false;
+		}
+
+		foreach ( $crons as $hooks ) {
+			if ( is_array( $hooks ) && isset( $hooks[ $hook ] ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Returns human-readable callback labels for a given hook from $wp_filter.
 	 *
 	 * @param string $hook Hook name.
@@ -674,6 +713,13 @@ final class GDC_Cron_Viewer {
 				continue;
 			}
 
+			// Re-check ownership server-side; the client only sends rows it
+			// believed to be orphaned, but that state can be stale.
+			if ( ! self::is_orphan_hook( $hook ) ) {
+				++$failed;
+				continue;
+			}
+
 			$result = wp_unschedule_event(
 				isset( $event['timestamp'] ) ? (int) $event['timestamp'] : 0,
 				$hook,
@@ -716,6 +762,10 @@ final class GDC_Cron_Viewer {
 
 		if ( '' === $hook ) {
 			wp_send_json_error( 'Invalid hook', 400 );
+		}
+
+		if ( ! self::hook_is_scheduled( $hook ) ) {
+			wp_send_json_error( 'This hook is not scheduled.', 404 );
 		}
 
 		$timestamp = isset( $_POST['timestamp'] ) ? (int) $_POST['timestamp'] : 0;
@@ -1108,7 +1158,8 @@ final class GDC_Cron_Viewer {
 	 *
 	 * Scans PHP files in plugin, theme, and WordPress core directories for the
 	 * hook name string. Results are cached per request via a static variable and
-	 * in a 24 h transient to avoid repeated full-tree disk scans for the same hook.
+	 * in a transient (24 h for matches, 1 h for misses) to avoid repeated
+	 * full-tree disk scans for the same hook.
 	 *
 	 * @param string $hook Hook name to search for in file contents.
 	 * @return array{type: string, name: string, slug: string}
@@ -1161,8 +1212,41 @@ final class GDC_Cron_Viewer {
 			'slug' => '',
 		);
 		self::$hook_source_cache[ $hook ] = $result;
-		set_transient( $transient_key, $result, DAY_IN_SECONDS );
+
+		// Negative results expire quickly: a plugin activated later may register
+		// the hook, and a stale "unknown" would make a live event look orphaned.
+		$ttl = 'unknown' === $result['type'] ? HOUR_IN_SECONDS : DAY_IN_SECONDS;
+		set_transient( $transient_key, $result, $ttl );
+
 		return $result;
+	}
+
+	/**
+	 * Clears resolved hook sources after the plugin/theme set changes.
+	 *
+	 * Hook names can start or stop existing when plugins are activated,
+	 * deactivated or updated, so the negative cache must not outlive that.
+	 */
+	public static function flush_hook_source_cache(): void {
+		self::$hook_source_cache = array();
+
+		global $wpdb;
+
+		if ( empty( $wpdb->options ) ) {
+			return;
+		}
+
+		$prefix       = $wpdb->esc_like( '_transient_gdc_cron_src_' ) . '%';
+		$timeout_like = $wpdb->esc_like( '_transient_timeout_gdc_cron_src_' ) . '%';
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Bulk cache invalidation after a plugin lifecycle change.
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+				$prefix,
+				$timeout_like
+			)
+		);
 	}
 
 	/**

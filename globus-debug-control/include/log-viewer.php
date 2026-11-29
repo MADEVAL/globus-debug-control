@@ -65,7 +65,7 @@ final class GDC_Log_Viewer {
 		$path    = self::get_log_path();
 		$cleared = false;
 
-		if ( file_exists( $path ) && wp_is_writable( $path ) ) {
+		if ( is_file( $path ) && wp_is_writable( $path ) ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 			$cleared = false !== @file_put_contents( $path, '' );
 		}
@@ -95,7 +95,7 @@ final class GDC_Log_Viewer {
 
 		$path = self::get_log_path();
 
-		if ( ! file_exists( $path ) || ! is_readable( $path ) ) {
+		if ( ! is_file( $path ) || ! is_readable( $path ) ) {
 			wp_die( esc_html__( 'Log file not found.', 'globus-debug-control' ) );
 		}
 
@@ -139,15 +139,21 @@ final class GDC_Log_Viewer {
 		$opts = Globus_Debug_Control::instance()->get_options();
 
 		$wp_debug       = GDC_WpConfig_Debug::is_wp_debug_on();
+		$wp_debug_log   = GDC_WpConfig_Debug::is_wp_debug_log_on();
 		$plugin_enabled = ! empty( $opts['enabled'] );
 		$log_enabled    = ! empty( $opts['log_enabled'] );
+
+		// WordPress core writes to debug.log when WP_DEBUG_LOG is on, even with
+		// the plugin disabled; the plugin only adds its own redirect when both
+		// the plugin and its logging option are enabled.
+		$logging_active = $wp_debug && ( ( $plugin_enabled && $log_enabled ) || $wp_debug_log );
 
 		return array(
 			'wp_debug'       => $wp_debug,
 			'wp_debug_log'   => GDC_WpConfig_Debug::get_wp_debug_log_value(),
 			'plugin_enabled' => $plugin_enabled,
 			'log_enabled'    => $log_enabled,
-			'logging_active' => $wp_debug && $plugin_enabled && $log_enabled,
+			'logging_active' => $logging_active,
 			'log_path'       => self::get_log_path(),
 		);
 	}

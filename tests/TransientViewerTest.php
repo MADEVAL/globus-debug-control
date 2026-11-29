@@ -465,4 +465,12 @@ final class TransientViewerTest extends WordPressTestCase {
 		$this->assertSame( 50, substr_count( $html, 'gdc-transient-row' ) );
 		$this->assertStringContainsString( 'Page 2 of 2', $html );
 	}
+
+	public function testGetDiagnosticsCountQueryExcludesTimeoutRows(): void {
+		\GDC_Transient_Viewer::get_diagnostics();
+
+		$queries = $this->state( 'wpdb_var_queries' );
+		$this->assertNotEmpty( $queries );
+		$this->assertStringContainsString( 'option_name NOT LIKE %s', $queries[0] );
+	}
 }

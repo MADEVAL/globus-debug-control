@@ -253,4 +253,18 @@ final class OverviewTest extends WordPressTestCase {
 		$response = $this->state( 'json_response' );
 		$this->assertFalse( $response['success'] );
 	}
+
+	public function testGetDataUsesRealAutoloadTotalsWhenAvailable(): void {
+		$GLOBALS['gdc_test_state']['wpdb_row'] = array(
+			'total_count' => '5000',
+			'total_size'  => '1200000',
+		);
+		$this->refreshOptions( array( 'enabled' => 1 ) );
+
+		$data = GDC_Overview::get_data();
+
+		$this->assertSame( 5000, $data['autoload']['count'] );
+		$this->assertSame( 1200000, $data['autoload']['total_size'] );
+		$this->assertTrue( $data['autoload']['complete'] );
+	}
 }

@@ -235,6 +235,34 @@ final class CronViewerTest extends WordPressTestCase {
 		$this->assertSame(3, $response['data']['failed']);
 	}
 
+	public function testAjaxCronBulkDeleteSkipsHooksWithCallbacks(): void {
+		$ts = time() + 3600;
+		$GLOBALS['wp_filter']['live_hook'] = [ 10 => [ 'cb' => [ 'function' => 'live_callback' ] ] ];
+		$_POST['events']                   = [
+			json_encode( [ 'hook' => 'live_hook', 'timestamp' => $ts, 'args' => [] ] ),
+		];
+
+		try {
+			\GDC_Cron_Viewer::ajax_cron_bulk_delete();
+		} catch ( \GDC_Test_WpDieException $e ) {
+		}
+
+		$response = $GLOBALS['gdc_test_state']['json_response'];
+		$this->assertSame( 0, $response['data']['deleted'] );
+		$this->assertSame( 1, $response['data']['failed'] );
+		$this->assertSame( [], $this->state( 'unscheduled' ) );
+	}
+
+	public function testFlushHookSourceCacheDeletesTransientsAndMemoryCache(): void {
+		$GLOBALS['gdc_test_state']['transients']['gdc_cron_src_' . md5( 'x' )] = [ 'type' => 'unknown' ];
+
+		\GDC_Cron_Viewer::flush_hook_source_cache();
+
+		$this->assertNotEmpty( $this->state( 'wpdb_queries' ) );
+		$this->assertStringContainsString( 'DELETE FROM', $this->state( 'wpdb_queries' )[0] );
+		$this->assertStringContainsString( 'wp_options', $this->state( 'wpdb_queries' )[0] );
+	}
+
 	public function testAjaxCronBulkDeleteForbiddenWithoutCapability(): void {
 		$GLOBALS['gdc_test_state']['current_user_can'] = false;
 		$_POST['events']                                = [];
@@ -1216,6 +1244,11 @@ final class CronViewerTest extends WordPressTestCase {
 	// -----------------------------------------------------------------------
 
 	public function testAjaxCronRunTriggersDoAction(): void {
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			time() + 60 => [
+				'my_test_run_hook' => [ 'hash' => [ 'schedule' => '', 'interval' => 0, 'args' => [] ] ],
+			],
+		];
 		$_POST['hook'] = 'my_test_run_hook';
 
 		try {
@@ -1228,6 +1261,21 @@ final class CronViewerTest extends WordPressTestCase {
 		$resp = $GLOBALS['gdc_test_state']['json_response'];
 		$this->assertTrue( $resp['success'] );
 		$this->assertSame( 'my_test_run_hook', $resp['data']['hook'] );
+	}
+
+	public function testAjaxCronRunRejectsUnscheduledHook(): void {
+		$GLOBALS['gdc_test_state']['cron_array'] = [];
+		$_POST['hook'] = 'not_in_cron_array';
+
+		try {
+			\GDC_Cron_Viewer::ajax_cron_run();
+		} catch ( \GDC_Test_WpDieException $e ) {
+			$this->assertSame( 'wp_send_json_error', $e->getMessage() );
+		}
+
+		$resp = $GLOBALS['gdc_test_state']['json_response'];
+		$this->assertFalse( $resp['success'] );
+		$this->assertNotContains( 'not_in_cron_array', $GLOBALS['gdc_test_state']['did_action'] );
 	}
 
 	public function testAjaxCronRunRejectsEmptyHook(): void {
@@ -1258,6 +1306,11 @@ final class CronViewerTest extends WordPressTestCase {
 	}
 
 	public function testAjaxCronRunSanitisesHook(): void {
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			time() + 60 => [
+				'my/valid-hook.name_123' => [ 'hash' => [ 'schedule' => '', 'interval' => 0, 'args' => [] ] ],
+			],
+		];
 		$_POST['hook'] = 'my/valid-hook.name_123';
 
 		try {
@@ -1399,7 +1452,11 @@ final class CronViewerTest extends WordPressTestCase {
 	}
 
 	public function testAjaxCronRunPassesArguments(): void {
-		$GLOBALS['gdc_test_state']['cron_array'] = [];
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			time() + 60 => [
+				'args_run_hook' => [ 'hash' => [ 'schedule' => '', 'interval' => 0, 'args' => [ 'key' => 'value' ] ] ],
+			],
+		];
 		$_POST['hook']      = 'args_run_hook';
 		$_POST['timestamp'] = (string) ( time() + 60 );
 		$_POST['args']      = wp_json_encode( [ 'key' => 'value' ] );
@@ -1442,7 +1499,11 @@ final class CronViewerTest extends WordPressTestCase {
 	#[RunInSeparateProcess]
 	public function testAjaxCronRunDefinesDoingCronForAjaxRequests(): void {
 		$GLOBALS['gdc_test_state']['doing_ajax'] = true;
-		$GLOBALS['gdc_test_state']['cron_array'] = [];
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			time() + 60 => [
+				'doing_cron_hook' => [ 'hash' => [ 'schedule' => '', 'interval' => 0, 'args' => [] ] ],
+			],
+		];
 		$_POST['hook'] = 'doing_cron_hook';
 		$_POST['args'] = '[]';
 

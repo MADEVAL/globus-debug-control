@@ -49,7 +49,16 @@ final class GDC_Overview {
 		$transient  = GDC_Transient_Viewer::get_summary( $transients );
 
 		$autoloaded = GDC_Options_Viewer::get_autoloaded();
-		$autoload   = GDC_Options_Viewer::get_stats( $autoloaded );
+		$autoload   = GDC_Options_Viewer::get_autoload_totals();
+
+		if ( empty( $autoload['complete'] ) ) {
+			$shown    = GDC_Options_Viewer::get_stats( $autoloaded );
+			$autoload = array(
+				'count'      => (int) $shown['count'],
+				'total_size' => (int) $shown['total_size'],
+				'complete'   => false,
+			);
+		}
 
 		$cron               = GDC_Cron_Viewer::get_cron_summary();
 		$http               = GDC_Http_Log::get_log();
@@ -497,7 +506,9 @@ final class GDC_Overview {
 		$labels = array();
 
 		for ( $i = 0; $i < 8; $i++ ) {
-			$labels[] = date_i18n( 'H:00', $now + ( $i * 3 * HOUR_IN_SECONDS ) );
+			// Buckets are relative to now (now + 3h), so label the real bucket
+			// start instead of rounding to the top of the hour.
+			$labels[] = date_i18n( 'H:i', $now + ( $i * 3 * HOUR_IN_SECONDS ) );
 		}
 
 		return array(

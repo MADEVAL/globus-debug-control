@@ -95,6 +95,46 @@ trait GDC_Mu_Dropin {
 	}
 
 	/**
+	 * Writes a file atomically (temp file + rename) with a direct-write fallback.
+	 *
+	 * The mu-plugin file is loaded on every request, so a half-written file
+	 * would be a parse error for the whole site.
+	 *
+	 * @param string $path    Absolute path.
+	 * @param string $content File contents.
+	 * @return bool True on success.
+	 */
+	private function write_file_atomic( string $path, string $content ): bool {
+		$dir = dirname( $path );
+
+		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
+			return false;
+		}
+
+		$tmp = $path . '.gdc-tmp-' . str_replace( '.', '', uniqid( '', true ) );
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Low-level atomic write of the mu-plugin.
+		$bytes = @file_put_contents( $tmp, $content );
+
+		if ( false === $bytes ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod
+		@chmod( $tmp, defined( 'FS_CHMOD_FILE' ) ? FS_CHMOD_FILE : 0644 );
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic replacement of the mu-plugin.
+		if ( @rename( $tmp, $path ) ) {
+			return true;
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+		@unlink( $tmp );
+
+		return $this->write_file_contents( $path, $content );
+	}
+
+	/**
 	 * Deletes a file via WP_Filesystem, falling back to direct unlink.
 	 *
 	 * @param string $path Absolute path.
@@ -198,22 +238,20 @@ trait GDC_Mu_Dropin {
 			'if ( empty( $gdc_opts[\'log_enabled\'] ) ) {',
 			"\t" . 'ini_set( \'log_errors\', \'0\' );',
 			"\t" . 'ini_set( \'error_log\', DIRECTORY_SEPARATOR === \'\\\\\' ? \'NUL\' : \'/dev/null\' );',
-			'} else {',
-			"\t" . '$gdc_log_path = isset( $gdc_opts[\'log_path\'] ) ? trim( (string) $gdc_opts[\'log_path\'] ) : \'\';',
-			"\t" . 'if ( \'\' !== $gdc_log_path ) {',
-			"\t\t" . 'if ( \'/\' !== $gdc_log_path[0] && ! preg_match( \'/^[a-zA-Z]:[\\\\\\\\\\/]/\', $gdc_log_path ) ) {',
-			"\t\t\t" . '$gdc_log_path = WP_CONTENT_DIR . \'/\' . ltrim( $gdc_log_path, \'/\' );',
-			"\t\t" . '}',
-			"\t\t" . '$gdc_log_norm = str_replace( \'\\\\\', \'/\', $gdc_log_path );',
-			"\t\t" . 'if ( false === strpos( $gdc_log_norm, \'..\' ) && preg_match( \'/\\.log$/i\', $gdc_log_norm ) && 0 === stripos( $gdc_log_norm, rtrim( str_replace( \'\\\\\', \'/\', WP_CONTENT_DIR ), \'/\' ) . \'/\' ) ) {',
-			"\t\t\t" . 'ini_set( \'log_errors\', \'1\' );',
-			"\t\t\t" . 'ini_set( \'error_log\', $gdc_log_norm );',
-			"\t\t" . '}',
-			"\t" . '} else {',
-			"\t\t" . 'ini_set( \'log_errors\', \'1\' );',
-			"\t\t" . 'ini_set( \'error_log\', rtrim( str_replace( \'\\\\\', \'/\', WP_CONTENT_DIR ), \'/\' ) . \'/debug.log\' );',
-			"\t" . '}',
-			'}',
+			"} else {\n" .
+				"\t" . '$gdc_log_path = isset( $gdc_opts[\'log_path\'] ) ? trim( (string) $gdc_opts[\'log_path\'] ) : \'\';' . "\n" .
+				"\t" . 'if ( \'\' !== $gdc_log_path && \'/\' !== $gdc_log_path[0] && ! preg_match( \'/^[a-zA-Z]:[\\\\\\\\\\/]/\', $gdc_log_path ) ) {' . "\n" .
+				"\t\t" . '$gdc_log_path = WP_CONTENT_DIR . \'/\' . ltrim( $gdc_log_path, \'/\' );' . "\n" .
+				"\t" . '}' . "\n" .
+				"\t" . '$gdc_log_norm = str_replace( \'\\\\\', \'/\', (string) $gdc_log_path );' . "\n" .
+				"\t" . '$gdc_content    = rtrim( str_replace( \'\\\\\', \'/\', WP_CONTENT_DIR ), \'/\' );' . "\n" .
+				"\t" . '$gdc_log_final  = rtrim( $gdc_content . \'/debug.log\', \'/\' );' . "\n" .
+				"\t" . 'if (\'\' !== $gdc_log_norm && false === strpos( $gdc_log_norm, \'..\' ) && preg_match( \'/\\.log$/i\', $gdc_log_norm ) && 0 === stripos( $gdc_log_norm, $gdc_content . \'/\' ) ) {' . "\n" .
+				"\t\t" . '$gdc_log_final = $gdc_log_norm;' . "\n" .
+				"\t" . '}' . "\n" .
+				"\t" . 'ini_set( \'log_errors\', \'1\' );' . "\n" .
+				"\t" . 'ini_set( \'error_log\', $gdc_log_final );' . "\n" .
+				'}',
 			'',
 			'$gdc_display = isset( $gdc_opts[\'display_errors_mode\'] ) ? $gdc_opts[\'display_errors_mode\'] : \'inherit\';',
 			'if ( \'on\' === $gdc_display ) {',
@@ -283,7 +321,7 @@ trait GDC_Mu_Dropin {
 			return false;
 		}
 
-		$written = $this->write_file_contents( $path, $this->generate_mu_content() );
+		$written = $this->write_file_atomic( $path, $this->generate_mu_content() );
 
 		if ( $written ) {
 			update_option( self::MU_VERSION_OPT, self::VERSION, false );
@@ -326,6 +364,7 @@ trait GDC_Mu_Dropin {
 			// reality in the option so the settings screen cannot lie about it.
 			$opts['install_mu_dropin'] = 0;
 			update_option( self::OPT, $opts, false );
+			$this->get_options( true );
 		}
 	}
 

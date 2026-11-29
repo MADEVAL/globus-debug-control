@@ -109,7 +109,10 @@ await rpc( {
 await rpc( { jsonrpc: '2.0', method: 'notifications/initialized' } );
 
 const schema = await ability( 'gdc/get-schema' );
-check( Array.isArray( schema.abilities ) && schema.abilities.length === 12, 'schema lists 12 abilities' );
+check(
+	Array.isArray( schema.abilities ) && schema.abilities.length >= 12 && schema.abilities.length === new Set( schema.abilities ).size,
+	'schema lists a unique ability list'
+);
 check( schema.abilities.includes( 'gdc/get-transients' ), 'schema lists gdc/get-transients' );
 check( schema.abilities.includes( 'gdc/get-constants' ), 'schema lists gdc/get-constants' );
 
@@ -129,7 +132,7 @@ check( transients.summary && typeof transients.summary.total === 'number', 'get-
 check( transients.diagnostics && 'external_cache' in transients.diagnostics, 'get-transients returns diagnostics' );
 
 const constants = await ability( 'gdc/get-constants' );
-check( constants.total > 0 && constants.groups.Debug, 'get-constants returns runtime groups' );
-check( constants.groups[ 'Plugin & Theme' ]?.GDC_FILE, 'get-constants includes plugin constants' );
+check( constants.total > 0 && constants.groups.debug && constants.labels.debug === 'Debug', 'get-constants returns runtime groups' );
+check( constants.groups[ 'plugin-theme' ]?.GDC_FILE, 'get-constants includes plugin constants' );
 
 console.log( '\nMCP smoke test passed.' );

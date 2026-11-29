@@ -217,7 +217,11 @@ final class GDC_Transient_Viewer {
 	}
 
 	/**
-	 * Purges expired transients from one table.
+	 * Purges expired transients one row at a time.
+	 *
+	 * Each entry goes through delete_transient()/delete_site_transient() so
+	 * object-cache copies are invalidated too. A leftover timeout row without a
+	 * value row is deleted directly and still counted.
 	 *
 	 * @param bool $site Whether these are network (site) transients.
 	 * @return int Deleted count, or -1 on failure.
@@ -271,14 +275,27 @@ final class GDC_Transient_Viewer {
 
 			if ( $result ) {
 				++$deleted;
+				continue;
 			}
+
+			// delete_transient() returns false when only the timeout row exists
+			// (or the value row is already gone). Remove the leftover row so the
+			// expired entry does not stay in the table forever.
+			if ( $site ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Removing a leftover network timeout row.
+				$wpdb->delete( $wpdb->sitemeta, array( 'meta_key' => $name ) );
+			} else {
+				delete_option( $name );
+			}
+
+			++$deleted;
 		}
 
 		return $deleted;
 	}
 
 	/**
-	 * AJAX handler: purges all expired transients via a single bulk DELETE JOIN.
+	 * AJAX handler: purges all expired transients row by row.
 	 */
 	public static function ajax_purge_expired(): void {
 		check_ajax_referer( self::NONCE_PURGE );
@@ -325,8 +342,9 @@ final class GDC_Transient_Viewer {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin diagnostic count.
 			$count               = $wpdb->get_var(
 				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s",
-					$wpdb->esc_like( '_transient' ) . '%'
+					"SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s AND option_name NOT LIKE %s",
+					$wpdb->esc_like( '_transient' ) . '%',
+					$wpdb->esc_like( '_transient_timeout_' ) . '%'
 				)
 			);
 			$transient_like_rows = null === $count ? 0 : (int) $count;

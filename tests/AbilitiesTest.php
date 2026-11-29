@@ -522,6 +522,8 @@ final class AbilitiesTest extends WordPressTestCase {
 		$result = $this->execute('gdc/get-transients', ['only_expired' => true]);
 
 		$this->assertSame(1, $result['total']);
+		$this->assertSame(2, $result['summary']['total'], 'summary describes the full table, not the filtered slice');
+		$this->assertSame(1, $result['summary']['expired']);
 		$this->assertSame('old', $result['transients'][0]['key']);
 	}
 
@@ -634,5 +636,29 @@ final class AbilitiesTest extends WordPressTestCase {
 		$this->assertIsArray($result);
 		$content = (string) file_get_contents($config);
 		$this->assertStringContainsString("define( 'WP_DEBUG_LOG', '/custom/path/debug.log' );", $content);
+	}
+
+	public function testGetSchemaListsEveryRegisteredAbility(): void {
+		$schema    = $this->execute('gdc/get-schema');
+		$registered = array_keys($this->state('abilities'));
+
+		$this->assertSame($registered, $schema['abilities']);
+	}
+
+	public function testUpdateWpConfigTreatsStringFalseAsFalse(): void {
+		if (! is_dir(ABSPATH)) {
+			mkdir(ABSPATH, 0777, true);
+		}
+
+		$config = rtrim(ABSPATH, '/\\') . '/wp-config.php';
+		file_put_contents($config, "<?php\ndefine( 'WP_DEBUG', true );\n");
+
+		$result = $this->execute('gdc/update-wp-config', [
+			'confirm'   => true,
+			'constants' => [ 'WP_DEBUG' => 'false' ],
+		]);
+
+		$this->assertIsArray($result);
+		$this->assertFalse($result['constants']['WP_DEBUG']['value']);
 	}
 }

@@ -28,6 +28,13 @@ final class GDC_Abilities {
 	private const MAX_LOG_LINES = 1000;
 
 	/**
+	 * Ability names in registration order.
+	 *
+	 * @var string[]
+	 */
+	private static array $registered_abilities = array();
+
+	/**
 	 * Registers the ability category.
 	 */
 	public static function register_categories(): void {
@@ -52,6 +59,8 @@ final class GDC_Abilities {
 			return;
 		}
 
+		self::$registered_abilities = array();
+
 		self::add(
 			'gdc/get-schema',
 			array(
@@ -62,23 +71,7 @@ final class GDC_Abilities {
 					return array(
 						'options'   => self::options_schema(),
 						'constants' => self::wp_config_schema(),
-						'abilities' => array(
-							'gdc/get-schema',
-							'gdc/get-options',
-							'gdc/update-options',
-							'gdc/reset-options',
-							'gdc/get-log',
-							'gdc/clear-log',
-							'gdc/get-wp-config',
-							'gdc/update-wp-config',
-							'gdc/enable-debug-logging',
-							'gdc/get-transients',
-							'gdc/purge-expired-transients',
-							'gdc/get-cron-events',
-							'gdc/get-http-log',
-							'gdc/get-autoloaded-options',
-							'gdc/get-constants',
-						),
+						'abilities' => self::registered_abilities(),
 						'log_lines' => self::MAX_LOG_LINES,
 					);
 				},
@@ -253,6 +246,10 @@ final class GDC_Abilities {
 						);
 					}
 
+					if ( ! is_file( $path ) ) {
+						return new \WP_Error( 'gdc_log_clear_failed', __( 'The log path is not a regular file.', 'globus-debug-control' ) );
+					}
+
 					$size = (int) @filesize( $path );
 					// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Direct truncation of the configured log file.
 					$ok = false !== @file_put_contents( $path, '' );
@@ -348,16 +345,18 @@ final class GDC_Abilities {
 							continue;
 						}
 
-						if ( 'bool_or_string' === $schema[ $name ]['type'] && is_string( $value ) ) {
+						$is_bool_or_string = 'bool_or_string' === $schema[ $name ]['type'];
+
+						if ( $is_bool_or_string && is_string( $value ) ) {
 							$path_value = trim( sanitize_text_field( $value ) );
 							$raw        = '' === $path_value ? 'true' : "'" . addslashes( $path_value ) . "'";
 						} else {
-							$raw = $value ? 'true' : 'false';
+							$raw = self::to_bool( $value ) ? 'true' : 'false';
 						}
 
 						// Preserve an existing custom WP_DEBUG_LOG path when the
 						// caller only asks to enable logging.
-						if ( 'WP_DEBUG_LOG' === $name && true === $value ) {
+						if ( 'WP_DEBUG_LOG' === $name && true === self::to_bool( $value ) ) {
 							$current = \GDC_WpConfig_Debug::read_constants( $path );
 
 							if ( ! empty( $current['WP_DEBUG_LOG']['defined'] ) && is_string( $current['WP_DEBUG_LOG']['value'] ?? null ) ) {
@@ -450,6 +449,7 @@ final class GDC_Abilities {
 					$limit        = max( 1, min( 5000, $limit ) );
 					$only_expired = ! empty( $input['only_expired'] );
 					$transients   = \GDC_Transient_Viewer::get_transients();
+					$summary      = \GDC_Transient_Viewer::get_summary( $transients );
 
 					if ( $only_expired ) {
 						$transients = array_values(
@@ -461,8 +461,6 @@ final class GDC_Abilities {
 							)
 						);
 					}
-
-					$summary = \GDC_Transient_Viewer::get_summary( $transients );
 
 					return array(
 						'summary'     => $summary,
@@ -653,6 +651,19 @@ final class GDC_Abilities {
 		}
 
 		wp_register_ability( $name, $args );
+
+		if ( ! in_array( $name, self::$registered_abilities, true ) ) {
+			self::$registered_abilities[] = $name;
+		}
+	}
+
+	/**
+	 * Returns the names of every ability registered in this request.
+	 *
+	 * @return string[]
+	 */
+	private static function registered_abilities(): array {
+		return self::$registered_abilities;
 	}
 
 	/**
@@ -802,6 +813,28 @@ final class GDC_Abilities {
 	}
 
 	/**
+	 * Normalises a JSON-schema boolean value.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return bool
+	 */
+	private static function to_bool( $value ): bool {
+		if ( is_bool( $value ) ) {
+			return $value;
+		}
+
+		if ( is_int( $value ) || is_float( $value ) ) {
+			return 0.0 !== (float) $value;
+		}
+
+		if ( is_string( $value ) ) {
+			return in_array( strtolower( trim( $value ) ), array( '1', 'true', 'on', 'yes' ), true );
+		}
+
+		return (bool) $value;
+	}
+
+	/**
 	 * Reads the last lines of a file without loading the whole file.
 	 *
 	 * @param string $path  File path.
@@ -840,12 +873,20 @@ final class GDC_Abilities {
 			$buffer = $data . $buffer;
 		}
 
+		$reached_top = 0 === $pos;
+
 		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 
 		$all = preg_split( '/\r\n|\r|\n/', $buffer );
 
 		if ( ! is_array( $all ) ) {
 			$all = array();
+		}
+
+		// The first line is partial when the read started mid-file; drop it so
+		// callers never receive a truncated log entry.
+		if ( ! $reached_top && ! empty( $all ) ) {
+			array_shift( $all );
 		}
 
 		if ( $all && '' === end( $all ) ) {

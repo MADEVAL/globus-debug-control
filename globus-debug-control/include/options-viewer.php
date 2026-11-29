@@ -65,6 +65,40 @@ final class GDC_Options_Viewer {
 	}
 
 	/**
+	 * Returns the real totals for every autoloaded option.
+	 *
+	 * The list from get_autoloaded() is capped at the heaviest rows; health
+	 * checks must not assume those rows are the whole payload.
+	 *
+	 * @return array{count: int, total_size: int, complete: bool}
+	 */
+	public static function get_autoload_totals(): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Admin diagnostic aggregate without user input.
+		$row = $wpdb->get_row(
+			"SELECT COUNT(*) AS total_count, COALESCE(SUM(LENGTH(option_value)), 0) AS total_size
+				 FROM {$wpdb->options}
+				 WHERE autoload IN ('yes', 'on', 'auto', 'auto-on')",
+			ARRAY_A
+		);
+
+		if ( ! is_array( $row ) ) {
+			return array(
+				'count'      => 0,
+				'total_size' => 0,
+				'complete'   => false,
+			);
+		}
+
+		return array(
+			'count'      => (int) ( $row['total_count'] ?? 0 ),
+			'total_size' => (int) ( $row['total_size'] ?? 0 ),
+			'complete'   => true,
+		);
+	}
+
+	/**
 	 * Returns aggregate stats for a set of autoloaded options.
 	 *
 	 * @param array $options Output of get_autoloaded().

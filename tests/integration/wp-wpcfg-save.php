@@ -33,7 +33,7 @@ $nonce = wp_create_nonce( 'gdc_wp_config_debug' );
 $_POST['gdc_wpcfg_save'] = '1';
 $_POST['_wpnonce']       = $nonce;
 $_REQUEST['_wpnonce']    = $nonce;
-$_POST['gdc_wpcfg']      = array( 'WP_DEBUG_LOG' => 'true' );
+$_POST['gdc_wpcfg']      = array( 'WP_DEBUG_LOG' => '1' );
 
 register_shutdown_function(
 	static function () use ( $marker ) {

@@ -53,7 +53,7 @@ final class WpConfigDebugTest extends WordPressTestCase {
 		$this->assertSame('', $found);
 	}
 
-	public function testBackupWpConfigCreatesAndReusesTimestampedCopy(): void {
+	public function testBackupWpConfigCreatesUniqueTimestampedCopies(): void {
 		$this->assertSame('', \GDC_WpConfig_Debug::backup_wp_config($this->config_path));
 
 		$this->writeConfig("<?php\n// config\n");
@@ -63,7 +63,13 @@ final class WpConfigDebugTest extends WordPressTestCase {
 		$this->assertNotSame('', $first);
 		$this->assertFileExists($first);
 		$this->assertSame("<?php\n// config\n", (string) file_get_contents($first));
-		$this->assertSame($first, \GDC_WpConfig_Debug::backup_wp_config($this->config_path));
+
+		$this->writeConfig("<?php\n// updated\n");
+
+		$second = \GDC_WpConfig_Debug::backup_wp_config($this->config_path);
+
+		$this->assertNotSame($first, $second, 'two saves inside one second must not share a backup');
+		$this->assertSame("<?php\n// updated\n", (string) file_get_contents($second));
 	}
 
 	public function testReadConstantsDetectsDefinedTrueConstant(): void {
@@ -328,7 +334,7 @@ final class WpConfigDebugTest extends WordPressTestCase {
 		$_POST['gdc_wpcfg_save'] = '1';
 		$_POST['_wpnonce']       = 'test_nonce';
 		$_POST['gdc_wpcfg']     = [
-			'WP_DEBUG_LOG'         => 'true',
+			'WP_DEBUG_LOG'         => '1',
 			'WP_DEBUG_LOG_value'   => 'custom/debug.log',
 		];
 
@@ -347,7 +353,7 @@ final class WpConfigDebugTest extends WordPressTestCase {
 		$_POST['gdc_wpcfg_save'] = '1';
 		$_POST['_wpnonce']       = 'test_nonce';
 		$_POST['gdc_wpcfg']     = [
-			'WP_DEBUG_LOG'       => 'true',
+			'WP_DEBUG_LOG'       => '1',
 			'WP_DEBUG_LOG_value' => '',
 		];
 
@@ -455,7 +461,7 @@ final class WpConfigDebugTest extends WordPressTestCase {
 
 		$_POST['gdc_wpcfg_save'] = '1';
 		$_POST['_wpnonce']       = 'test_nonce';
-		$_POST['gdc_wpcfg']      = [ 'WP_DEBUG_LOG' => 'true', 'WP_DEBUG_LOG_value' => '' ];
+		$_POST['gdc_wpcfg']      = [ 'WP_DEBUG_LOG' => '1', 'WP_DEBUG_LOG_value' => '' ];
 
 		try {
 			\GDC_WpConfig_Debug::handle_action();
@@ -481,7 +487,7 @@ final class WpConfigDebugTest extends WordPressTestCase {
 
 		$_POST['gdc_wpcfg_save'] = '1';
 		$_POST['_wpnonce']       = 'test_nonce';
-		$_POST['gdc_wpcfg']      = [ 'WP_DEBUG' => 'true' ];
+		$_POST['gdc_wpcfg']      = [ 'WP_DEBUG' => '1' ];
 
 		try {
 			\GDC_WpConfig_Debug::handle_action();
@@ -542,5 +548,82 @@ final class WpConfigDebugTest extends WordPressTestCase {
 		} catch (\GDC_Test_WpDieException $e) {
 			$this->assertSame($original, (string) file_get_contents($this->config_path));
 		}
+	}
+
+	public function testHandleActionEnablesMissingConstantFromRealCheckboxValue(): void {
+		$this->writeConfig("<?php\n// no debug constants\n");
+
+		$_POST['gdc_wpcfg_save'] = '1';
+		$_POST['_wpnonce']       = 'test_nonce';
+		$_POST['gdc_wpcfg']      = [ 'WP_DEBUG' => '1' ];
+
+		try {
+			\GDC_WpConfig_Debug::handle_action();
+		} catch (\GDC_Test_RedirectException $e) {
+		}
+
+		$constants = \GDC_WpConfig_Debug::read_constants($this->config_path);
+		$this->assertTrue($constants['WP_DEBUG']['defined']);
+		$this->assertTrue($constants['WP_DEBUG']['value']);
+	}
+
+	public function testHandleActionKeepsTrueConstantWhenChecked(): void {
+		$this->writeConfig("<?php\ndefine( 'WP_DEBUG', true );\n");
+
+		$_POST['gdc_wpcfg_save'] = '1';
+		$_POST['_wpnonce']       = 'test_nonce';
+		$_POST['gdc_wpcfg']      = [ 'WP_DEBUG' => '1' ];
+
+		try {
+			\GDC_WpConfig_Debug::handle_action();
+		} catch (\GDC_Test_RedirectException $e) {
+		}
+
+		$constants = \GDC_WpConfig_Debug::read_constants($this->config_path);
+		$this->assertTrue($constants['WP_DEBUG']['value']);
+	}
+
+	public function testIsFieldCheckedAcceptsFormAndApiValues(): void {
+		foreach ([ '1', 1, 'true', true, 'on', 'yes' ] as $value) {
+			$this->assertTrue(\GDC_WpConfig_Debug::is_field_checked($value));
+		}
+
+		foreach ([ '', '0', 0, 'false', false, 'off', null, [] ] as $value) {
+			$this->assertFalse(\GDC_WpConfig_Debug::is_field_checked($value));
+		}
+	}
+
+	public function testReadConstantsDetectsInlineDefine(): void {
+		$this->writeConfig("<?php\nif ( ! defined( 'WP_DEBUG' ) ) { define( 'WP_DEBUG', true ); }\n");
+
+		$constants = \GDC_WpConfig_Debug::read_constants($this->config_path);
+
+		$this->assertTrue($constants['WP_DEBUG']['defined']);
+		$this->assertTrue($constants['WP_DEBUG']['value']);
+	}
+
+	public function testSetConstantUpdatesInlineDefine(): void {
+		$this->writeConfig("<?php\nif ( ! defined( 'WP_DEBUG' ) ) { define( 'WP_DEBUG', true ); }\n");
+
+		$this->assertTrue(\GDC_WpConfig_Debug::set_constant($this->config_path, 'WP_DEBUG', 'false'));
+
+		$content = (string) file_get_contents($this->config_path);
+		$this->assertStringContainsString("define( 'WP_DEBUG', false );", $content);
+		$this->assertStringNotContainsString("define( 'WP_DEBUG', true );", $content);
+		$this->assertSame(1, substr_count($content, "define( 'WP_DEBUG'"));
+	}
+
+	public function testReadConstantsIgnoresCommentedAndStringContent(): void {
+		$this->writeConfig(
+			"<?php\n" .
+			"// define( 'WP_DEBUG', true );\n" .
+			"# define( 'WP_DEBUG', true );\n" .
+			"/* define( 'WP_DEBUG', true ); */\n" .
+			"\$url = 'https://example.test/#anchor';\n"
+		);
+
+		$constants = \GDC_WpConfig_Debug::read_constants($this->config_path);
+
+		$this->assertFalse($constants['WP_DEBUG']['defined']);
 	}
 }

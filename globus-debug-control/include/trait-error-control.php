@@ -59,7 +59,11 @@ trait GDC_Error_Control {
 		$this->apply_display_settings( $opts );
 		$this->apply_log_settings( $opts );
 
-		register_shutdown_function( array( $this, 'capture_fatal_error' ) );
+		// The mu-plugin dropin registers its own shutdown handler; avoid writing
+		// the same fatal record twice when both are active.
+		if ( ! $this->is_mu_dropin_installed() ) {
+			register_shutdown_function( array( $this, 'capture_fatal_error' ) );
+		}
 	}
 
 	/**
@@ -229,7 +233,7 @@ trait GDC_Error_Control {
 			}
 		}
 
-		$clean = $this->sanitize_options( $form );
+		$clean = $this->sanitize_options_array( $form, false );
 
 		update_option( self::OPT, $clean, false );
 

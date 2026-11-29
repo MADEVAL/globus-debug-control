@@ -124,7 +124,7 @@ final class GDC_UI {
 	/**
 	 * Module registry: one source for tabs, sidebar nav and search.
 	 *
-	 * @return array<string, array{label: string, icon: string, group: string}>
+	 * @return array<string, array{label: string, desc: string, icon: string, group: string, slug: string}>
 	 */
 	public static function modules(): array {
 		return array(

@@ -110,6 +110,10 @@ trait GDC_Admin_Page {
 	 * Registers the "Recent Errors" dashboard widget.
 	 */
 	public function add_dashboard_widgets() {
+		if ( ! current_user_can( self::manage_capability( 'dashboard' ) ) ) {
+			return;
+		}
+
 		wp_add_dashboard_widget(
 			'gdc_recent_errors',
 			__( 'GLOBUS: Recent Errors', 'globus-debug-control' ),
@@ -336,7 +340,11 @@ trait GDC_Admin_Page {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * Re-registers body class filters at higher priority after theme setup.
+	 * Moves the body class filters to the end of the PHP_INT_MAX bucket.
+	 *
+	 * Themes usually register their own body_class filters from functions.php;
+	 * re-adding ours during after_setup_theme keeps them running last so the
+	 * final class list is the one that gets filtered.
 	 */
 	public function early_body_class_filter() {
 		remove_filter( 'body_class', array( $this, 'filter_body_class' ), PHP_INT_MAX );
@@ -480,7 +488,13 @@ trait GDC_Admin_Page {
 		}
 
 		if ( isset( $_GET['gdc_cfg_error'] ) ) {
-			$gdc_toasts[] = array( 'error', __( 'wp-config.php is not writable.', 'globus-debug-control' ) );
+			$gdc_error = sanitize_key( wp_unslash( (string) $_GET['gdc_cfg_error'] ) );
+
+			if ( 'backup' === $gdc_error ) {
+				$gdc_toasts[] = array( 'error', __( 'Could not create a wp-config.php backup, so no changes were written.', 'globus-debug-control' ) );
+			} else {
+				$gdc_toasts[] = array( 'error', __( 'wp-config.php is not writable.', 'globus-debug-control' ) );
+			}
 		}
 
 		if ( isset( $_GET['gdc_debug_enabled'] ) ) {

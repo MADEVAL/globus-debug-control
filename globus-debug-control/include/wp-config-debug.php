@@ -83,18 +83,15 @@ final class GDC_WpConfig_Debug {
 			return array();
 		}
 
-		$active = preg_replace( '#/\*.*?\*/#s', '', $content );
-		if ( null === $active ) {
-			$active = $content;
-		}
+		$active = self::strip_php_comments( $content );
 
 		$result = array();
 
 		foreach ( self::CONSTANTS as $name => $meta ) {
-			$pattern = '/^\s*define\s*\(\s*[\'"\']' . preg_quote( $name, '/' ) . '[\'"\']\s*,\s*(.+?)\s*\)\s*;/m';
+			$pattern = '/(?<![A-Za-z0-9_])define\s*\(\s*([\'"])' . preg_quote( $name, '/' ) . '\1\s*,\s*(.+?)\s*\)\s*;/s';
 
 			if ( preg_match( $pattern, $active, $m ) ) {
-				$raw             = trim( $m[1] );
+				$raw             = trim( $m[2] );
 				$result[ $name ] = array(
 					'defined' => true,
 					'raw'     => $raw,
@@ -114,6 +111,104 @@ final class GDC_WpConfig_Debug {
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Removes PHP comments while keeping string literals intact.
+	 *
+	 * Unlike a plain regex, this walks the source so a "//" or "/*" inside a
+	 * quoted string (URLs, paths, regexes) is not treated as a comment.
+	 *
+	 * @param string $code Raw PHP source.
+	 * @return string Source without comments.
+	 */
+	private static function strip_php_comments( string $code ): string {
+		$out   = '';
+		$len   = strlen( $code );
+		$quote = null;
+		$i     = 0;
+
+		while ( $i < $len ) {
+			$char = $code[ $i ];
+			$next = $i + 1 < $len ? $code[ $i + 1 ] : '';
+
+			if ( null !== $quote ) {
+				$out .= $char;
+
+				if ( '\\' === $char && '' !== $next ) {
+					$out .= $next;
+					$i   += 2;
+					continue;
+				}
+
+				if ( $char === $quote ) {
+					$quote = null;
+				}
+
+				++$i;
+				continue;
+			}
+
+			if ( '"' === $char || "'" === $char ) {
+				$quote = $char;
+				$out  .= $char;
+				++$i;
+				continue;
+			}
+
+			if ( '/' === $char && '/' === $next ) {
+				while ( $i < $len && "\n" !== $code[ $i ] ) {
+					++$i;
+				}
+				continue;
+			}
+
+			if ( '#' === $char ) {
+				while ( $i < $len && "\n" !== $code[ $i ] ) {
+					++$i;
+				}
+				continue;
+			}
+
+			if ( '/' === $char && '*' === $next ) {
+				$i += 2;
+				while ( $i < $len && ! ( '*' === $code[ $i ] && $i + 1 < $len && '/' === $code[ $i + 1 ] ) ) {
+					++$i;
+				}
+				$i += 2;
+				continue;
+			}
+
+			$out .= $char;
+			++$i;
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Returns true when an admin form field is checked.
+	 *
+	 * Checkboxes render value="1" (GDC_UI::switch_control), while API callers
+	 * and older clients may send "true"; both are accepted.
+	 *
+	 * @param mixed $value Raw field value.
+	 * @return bool
+	 */
+	public static function is_field_checked( $value ): bool {
+		if ( true === $value ) {
+			return true;
+		}
+
+		if ( is_int( $value ) ) {
+			return 1 === $value;
+		}
+
+		if ( ! is_string( $value ) ) {
+			return false;
+		}
+
+		return in_array( strtolower( trim( $value ) ), array( '1', 'true', 'on', 'yes' ), true );
 	}
 
 	/**
@@ -141,7 +236,7 @@ final class GDC_WpConfig_Debug {
 		}
 
 		$new_line_body  = "define( '" . $name . "', " . $new_raw_value . ' );';
-		$define_pattern = '/^(\s*)define\s*\(\s*[\'"]' . preg_quote( $name, '/' ) . '[\'"]\s*,\s*.+?\s*\)\s*;/';
+		$define_pattern = '/(?<![A-Za-z0-9_])define\s*\(\s*([\'"])' . preg_quote( $name, '/' ) . '\1\s*,\s*.+?\s*\)\s*;/';
 		$lines          = explode( "\n", $content );
 		$in_block       = false;
 		$replaced       = false;
@@ -170,8 +265,17 @@ final class GDC_WpConfig_Debug {
 				continue;
 			}
 
-			if ( ! $replaced && preg_match( $define_pattern, $line, $match ) ) {
-				$out[]    = $match[1] . $new_line_body;
+			if ( ! $replaced && preg_match( $define_pattern, $line ) ) {
+				// Replace only the define() call so inline conditionals keep
+				// their surrounding code: `if ( ... ) { define( ... ); }`.
+				$out[]    = (string) preg_replace_callback(
+					$define_pattern,
+					static function () use ( $new_line_body ) {
+						return $new_line_body;
+					},
+					$line,
+					1
+				);
 				$replaced = true;
 				continue;
 			}
@@ -194,8 +298,7 @@ final class GDC_WpConfig_Debug {
 			}
 		}
 
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		$written = false !== @file_put_contents( $config_path, $output );
+		$written = self::write_file_atomic( $config_path, $output );
 
 		if ( $written ) {
 			clearstatcache( true, $config_path );
@@ -212,24 +315,68 @@ final class GDC_WpConfig_Debug {
 	}
 
 	/**
-	 * Creates a timestamped backup copy of wp-config.php before a write.
+	 * Writes a file atomically (temp file + rename) so a concurrent request
+	 * never loads a half-written wp-config.php.
+	 *
+	 * @param string $path    Absolute path.
+	 * @param string $content File contents.
+	 * @return bool True on success.
+	 */
+	private static function write_file_atomic( string $path, string $content ): bool {
+		$tmp = $path . '.gdc-tmp-' . str_replace( '.', '', uniqid( '', true ) );
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Low-level atomic write of wp-config.php.
+		$bytes = @file_put_contents( $tmp, $content );
+
+		if ( false === $bytes ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_chmod
+		@chmod( $tmp, defined( 'FS_CHMOD_FILE' ) ? FS_CHMOD_FILE : 0644 );
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Atomic replacement of wp-config.php.
+		if ( @rename( $tmp, $path ) ) {
+			return true;
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
+		@unlink( $tmp );
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Fallback when rename() is unavailable.
+		return false !== @file_put_contents( $path, $content );
+	}
+
+	/**
+	 * Creates a unique timestamped backup copy of wp-config.php before a write.
+	 *
+	 * The suffix includes microseconds so two saves inside the same second
+	 * never share (and silently overwrite) one backup.
 	 *
 	 * @param string $config_path Absolute path to wp-config.php.
 	 * @return string Backup path, or empty string when no backup was created.
 	 */
 	public static function backup_wp_config( string $config_path ): string {
-		if ( '' === $config_path || ! file_exists( $config_path ) ) {
+		if ( '' === $config_path || ! is_file( $config_path ) ) {
 			return '';
 		}
 
-		$backup_path = $config_path . '.gdc-backup-' . gmdate( 'Ymd-His' );
+		$micro   = (int) round( fmod( microtime( true ), 1 ) * 1000000 );
+		$suffix  = gmdate( 'Ymd-His' ) . '-' . sprintf( '%06d', $micro );
+		$backup  = $config_path . '.gdc-backup-' . $suffix;
+		$counter = 0;
 
-		if ( file_exists( $backup_path ) ) {
-			return $backup_path;
+		while ( file_exists( $backup ) && $counter < 100 ) {
+			++$counter;
+			$backup = $config_path . '.gdc-backup-' . $suffix . '-' . $counter;
+		}
+
+		if ( file_exists( $backup ) ) {
+			return '';
 		}
 
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_copy -- Backup copy of wp-config.php before modification.
-		return @copy( $config_path, $backup_path ) ? $backup_path : '';
+		return @copy( $config_path, $backup ) ? $backup : '';
 	}
 
 	/**
@@ -271,6 +418,9 @@ final class GDC_WpConfig_Debug {
 
 			if ( function_exists( 'wp_opcache_invalidate' ) ) {
 				wp_opcache_invalidate( $config_path, true );
+			} elseif ( function_exists( 'opcache_invalidate' ) ) {
+				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- OPcache may be restricted per directory.
+				@opcache_invalidate( $config_path, true );
 			}
 		}
 
@@ -369,7 +519,7 @@ final class GDC_WpConfig_Debug {
 		$pending           = array();
 
 		foreach ( self::CONSTANTS as $name => $meta ) {
-			$is_checked = isset( $fields[ $name ] ) && 'true' === $fields[ $name ];
+			$is_checked = isset( $fields[ $name ] ) && self::is_field_checked( $fields[ $name ] );
 			$is_defined = ! empty( $current_constants[ $name ]['defined'] );
 
 			if ( ! $is_checked && ! $is_defined ) {
@@ -430,6 +580,11 @@ final class GDC_WpConfig_Debug {
 		// be rolled back if a later write fails.
 		$backup = self::backup_wp_config( $config_path );
 
+		if ( '' === $backup ) {
+			wp_safe_redirect( GDC_UI::module_url( 'wpcfg', array( 'gdc_cfg_error' => 'backup' ) ) );
+			exit;
+		}
+
 		foreach ( $pending as $name => $raw_value ) {
 			if ( self::set_constant( $config_path, $name, $raw_value ) ) {
 				continue;
@@ -476,12 +631,16 @@ final class GDC_WpConfig_Debug {
 	/**
 	 * Returns true when WP_DEBUG_LOG points at a file (true or a path).
 	 *
+	 * Filterable so runtime checks (and tests) can reflect a value defined
+	 * outside this process.
+	 *
 	 * @return bool
 	 */
 	public static function is_wp_debug_log_on(): bool {
 		$value = self::get_wp_debug_log_value();
+		$on    = true === $value || 1 === $value || ( is_string( $value ) && '' !== $value );
 
-		return true === $value || 1 === $value || ( is_string( $value ) && '' !== $value );
+		return (bool) apply_filters( 'gdc_wp_debug_log_on', $on, $value );
 	}
 
 	/**
@@ -505,7 +664,13 @@ final class GDC_WpConfig_Debug {
 		$backup       = self::backup_wp_config( $config_path );
 		$updated      = array();
 
+		if ( '' === $backup ) {
+			return new \WP_Error( 'gdc_wp_config_backup_failed', __( 'Could not create a wp-config.php backup. No changes were written.', 'globus-debug-control' ) );
+		}
+
 		if ( ! self::set_constant( $config_path, 'WP_DEBUG', 'true' ) ) {
+			self::restore_backup( $config_path, $backup );
+
 			return new \WP_Error( 'gdc_wp_config_write_failed', __( 'Could not update WP_DEBUG in wp-config.php.', 'globus-debug-control' ) );
 		}
 		$updated['WP_DEBUG'] = true;
@@ -564,7 +729,8 @@ final class GDC_WpConfig_Debug {
 		$args = array();
 
 		if ( is_wp_error( $result ) ) {
-			$args['gdc_cfg_error'] = 'gdc_wp_config_not_writable' === $result->get_error_code() ? 'nowrite' : 'write';
+			$code                  = $result->get_error_code();
+			$args['gdc_cfg_error'] = 'gdc_wp_config_not_writable' === $code ? 'nowrite' : ( 'gdc_wp_config_backup_failed' === $code ? 'backup' : 'write' );
 		} else {
 			$args['gdc_debug_enabled'] = '1';
 		}

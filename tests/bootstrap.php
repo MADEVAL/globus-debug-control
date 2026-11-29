@@ -99,7 +99,10 @@ function gdc_test_default_state(): array {
 		'unschedule_result' => true,
 		'wpdb_results'   => [],
 		'wpdb_results_queue' => [],
+		'wpdb_row' => null,
+		'wpdb_row_queries' => [],
 		'wpdb_var_queue' => [],
+		'wpdb_var_queries' => [],
 		'wpdb_queries'   => [],
 		'wpdb_result_queries' => [],
 		'deleted_transients' => [],
@@ -937,11 +940,17 @@ if (! class_exists('GDC_Test_Wpdb')) {
 		}
 
 		public function get_var(?string $query = null): ?string {
+			$GLOBALS['gdc_test_state']['wpdb_var_queries'][] = (string) $query;
 			$queue = &$GLOBALS['gdc_test_state']['wpdb_var_queue'];
 			if (! empty($queue)) {
 				return (string) array_shift($queue);
 			}
 			return null;
+		}
+
+		public function get_row(?string $query = null, $output = 'OBJECT', int $y = 0) {
+			$GLOBALS['gdc_test_state']['wpdb_row_queries'][] = (string) $query;
+			return $GLOBALS['gdc_test_state']['wpdb_row'] ?? null;
 		}
 
 		public function delete(string $table, array $where): int {

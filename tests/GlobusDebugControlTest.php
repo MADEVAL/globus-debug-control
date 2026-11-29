@@ -544,6 +544,14 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->assertSame('gdc_recent_errors', $widgets[0]['widget_id']);
 	}
 
+	public function testAddDashboardWidgetsRequiresCapability(): void {
+		$GLOBALS['gdc_test_state']['current_user_can'] = false;
+
+		$this->plugin()->add_dashboard_widgets();
+
+		$this->assertSame([], $this->state('dashboard_widgets'));
+	}
+
 	public function testRenderDashboardWidgetShowsFatalError(): void {
 		$GLOBALS['gdc_test_state']['options']['gdc_last_fatal'] = [
 			'ts'      => time(),

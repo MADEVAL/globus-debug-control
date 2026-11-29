@@ -837,4 +837,26 @@ final class LogViewerTest extends WordPressTestCase {
 
 		$this->assertFalse($GLOBALS['gdc_test_state']['json_response']['success']);
 	}
+
+	public function testGetDebugStateCountsCoreLoggingWhenPluginDisabled(): void {
+		$this->refreshOptions([
+			'enabled'     => 0,
+			'log_enabled' => 0,
+		]);
+		$GLOBALS['gdc_test_state']['filter_overrides']['gdc_wp_debug_log_on'] = true;
+
+		$state = \GDC_Log_Viewer::get_debug_state();
+
+		$this->assertFalse($state['plugin_enabled']);
+		$this->assertTrue($state['logging_active'], 'core writes debug.log when WP_DEBUG_LOG is on');
+	}
+
+	public function testGetDebugStateInactiveWhenNothingWritesTheLog(): void {
+		$this->refreshOptions([
+			'enabled'     => 1,
+			'log_enabled' => 0,
+		]);
+
+		$this->assertFalse(\GDC_Log_Viewer::get_debug_state()['logging_active']);
+	}
 }

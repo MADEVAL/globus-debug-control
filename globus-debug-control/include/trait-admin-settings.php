@@ -77,17 +77,30 @@ trait GDC_Admin_Settings {
 	/**
 	 * Sanitises and validates raw settings form input.
 	 *
-	 * Also triggers mu-plugin install or removal based on the checkbox value.
+	 * Input arrives slashed from options.php, so values are unslashed first.
+	 * Programmatic updates (abilities, AJAX) use sanitize_options_array()
+	 * directly to avoid stripping backslashes a second time.
 	 *
 	 * @param mixed $input Raw value from the settings form.
 	 * @return array<string, mixed> Clean, validated options array.
 	 */
 	public function sanitize_options( $input ): array {
-		$output = $this->defaults();
-
 		if ( ! is_array( $input ) ) {
-			return $output;
+			return $this->defaults();
 		}
+
+		return $this->sanitize_options_array( $input, true );
+	}
+
+	/**
+	 * Validates an options array without assuming form input.
+	 *
+	 * @param array<string, mixed> $input     Option values.
+	 * @param bool                 $from_post Whether the values are slashed POST data.
+	 * @return array<string, mixed> Clean, validated options array.
+	 */
+	private function sanitize_options_array( array $input, bool $from_post ): array {
+		$output = $this->defaults();
 
 		$bool_fields = GDC_Options_Schema::bool_keys();
 
@@ -96,14 +109,16 @@ trait GDC_Admin_Settings {
 		}
 
 		if ( isset( $input['display_errors_mode'] ) ) {
-			$mode = sanitize_text_field( wp_unslash( $input['display_errors_mode'] ) );
+			$raw  = $from_post ? wp_unslash( $input['display_errors_mode'] ) : $input['display_errors_mode'];
+			$mode = sanitize_text_field( (string) $raw );
 			if ( in_array( $mode, array( 'inherit', 'on', 'off' ), true ) ) {
 				$output['display_errors_mode'] = $mode;
 			}
 		}
 
 		if ( isset( $input['log_path'] ) ) {
-			$path = sanitize_text_field( wp_unslash( $input['log_path'] ) );
+			$raw  = $from_post ? wp_unslash( $input['log_path'] ) : $input['log_path'];
+			$path = sanitize_text_field( (string) $raw );
 
 			// Reject traversal and restrict option paths to WP_CONTENT_DIR/*.log:
 			// a "log" pointing at wp-config.php could be truncated by Clear Log.

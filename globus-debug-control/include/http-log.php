@@ -104,8 +104,11 @@ final class GDC_Http_Log {
 
 		foreach ( $params as $name => $value ) {
 			$lower = strtolower( (string) $name );
+
 			foreach ( self::SENSITIVE_PARAMS as $needle ) {
-				if ( false !== strpos( $lower, $needle ) ) {
+				// Match whole name segments only, so "monkey" or "encode" are
+				// not masked just because they contain "key" or "code".
+				if ( preg_match( '/(^|[^a-z0-9])' . preg_quote( $needle, '/' ) . '([^a-z0-9]|$)/', $lower ) ) {
 					$params[ $name ] = '***';
 					break;
 				}
