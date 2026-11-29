@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace GDC\Tests;
 
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+
 final class CronViewerTest extends WordPressTestCase {
 
 	/**
@@ -759,7 +761,7 @@ final class CronViewerTest extends WordPressTestCase {
 			$ts => [
 				'dup_hook' => [
 					'hash1' => [ 'schedule' => 'hourly', 'interval' => 3600, 'args' => [] ],
-					'hash2' => [ 'schedule' => 'hourly', 'interval' => 3600, 'args' => ['x'] ],
+					'hash2' => [ 'schedule' => 'hourly', 'interval' => 3600, 'args' => [] ],
 				],
 			],
 		];
@@ -944,8 +946,7 @@ final class CronViewerTest extends WordPressTestCase {
 		$this->assertTrue( $events[0]['orphan'] );
 	}
 
-	public function testGetCronEventsNotOrphanWhenFilterExists(): void {
-		$ts   = time() + 3600;
+	public function testGetCronEventsNotOrphanWhenFilterExists(): void {		$ts   = time() + 3600;
 		$hook = 'gdc_has_filter_cron_hook';
 		$GLOBALS['gdc_test_state']['cron_array'] = [
 			$ts => [
@@ -987,7 +988,7 @@ final class CronViewerTest extends WordPressTestCase {
 			$ts => [
 				'multi_instance_hook' => [
 					'hash1' => [ 'schedule' => '', 'interval' => 0, 'args' => [] ],
-					'hash2' => [ 'schedule' => '', 'interval' => 0, 'args' => ['x'] ],
+					'hash2' => [ 'schedule' => '', 'interval' => 0, 'args' => [] ],
 				],
 			],
 		];
@@ -995,6 +996,23 @@ final class CronViewerTest extends WordPressTestCase {
 		$events = \GDC_Cron_Viewer::get_cron_events();
 
 		$this->assertSame( 2, $events[0]['instances'] );
+	}
+
+	public function testGetCronEventsInstancesIgnoresDifferentArgs(): void {
+		$ts = time() + 3600;
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			$ts => [
+				'distinct_args_hook' => [
+					'hash1' => [ 'schedule' => '', 'interval' => 0, 'args' => [ 'key' => 'one' ] ],
+					'hash2' => [ 'schedule' => '', 'interval' => 0, 'args' => [ 'key' => 'two' ] ],
+				],
+			],
+		];
+
+		$events = \GDC_Cron_Viewer::get_cron_events();
+
+		$this->assertSame( 1, $events[0]['instances'] );
+		$this->assertSame( [ 'key' => 'one' ], $events[0]['args'] );
 	}
 
 	// -----------------------------------------------------------------------
@@ -1163,7 +1181,7 @@ final class CronViewerTest extends WordPressTestCase {
 			$ts => [
 				'dup_render_hook' => [
 					'h1' => [ 'schedule' => '', 'interval' => 0, 'args' => [] ],
-					'h2' => [ 'schedule' => '', 'interval' => 0, 'args' => ['y'] ],
+					'h2' => [ 'schedule' => '', 'interval' => 0, 'args' => [] ],
 				],
 			],
 		];
@@ -1337,5 +1355,122 @@ final class CronViewerTest extends WordPressTestCase {
 
 		$last = end( $GLOBALS['gdc_test_state']['unscheduled'] );
 		$this->assertSame( $args, $last['args'] );
+	}
+
+	public function testGetCronEventsPreservesAssociativeArgs(): void {
+		$ts = time() + 3600;
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			$ts => [
+				'assoc_args_hook' => [
+					'hash' => [ 'schedule' => '', 'interval' => 0, 'args' => [ 'mode' => 'full', 'id' => 7 ] ],
+				],
+			],
+		];
+
+		$events = \GDC_Cron_Viewer::get_cron_events();
+
+		$this->assertSame( [ 'mode' => 'full', 'id' => 7 ], $events[0]['args'] );
+	}
+
+	public function testGetCronEventsNotOrphanWhenHookAppearsInPluginFiles(): void {
+		\GDC_Cron_Viewer::reset_hook_source_cache();
+		$dir = WP_PLUGIN_DIR . '/acme';
+		mkdir( $dir, 0777, true );
+		file_put_contents( $dir . '/acme.php', "<?php\nadd_action( 'in_file_only_hook', 'cb' );\n" );
+
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			time() + 3600 => [
+				'in_file_only_hook' => [
+					'hash' => [ 'schedule' => '', 'interval' => 0, 'args' => [] ],
+				],
+			],
+		];
+
+		$events = \GDC_Cron_Viewer::get_cron_events();
+
+		$this->assertFalse( $events[0]['orphan'] );
+		$this->assertSame( 0, \GDC_Cron_Viewer::get_cron_summary()['orphans'] );
+	}
+
+	public function testHookExistsInFilesReturnsFalseForUnknownHook(): void {
+		\GDC_Cron_Viewer::reset_hook_source_cache();
+
+		$this->assertFalse( \GDC_Cron_Viewer::hook_exists_in_files( 'definitely_not_in_tree_42' ) );
+	}
+
+	public function testAjaxCronRunPassesArguments(): void {
+		$GLOBALS['gdc_test_state']['cron_array'] = [];
+		$_POST['hook']      = 'args_run_hook';
+		$_POST['timestamp'] = (string) ( time() + 60 );
+		$_POST['args']      = wp_json_encode( [ 'key' => 'value' ] );
+
+		try {
+			\GDC_Cron_Viewer::ajax_cron_run();
+		} catch ( \GDC_Test_WpDieException $e ) {
+			$this->assertSame( 'wp_send_json_success', $e->getMessage() );
+		}
+
+		$this->assertSame(
+			[ 'key' => 'value' ],
+			$GLOBALS['gdc_test_state']['did_action_args']['args_run_hook']
+		);
+	}
+
+	public function testAjaxCronRunUnschedulesOneOffEvent(): void {
+		$ts = time() + 60;
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			$ts => [
+				'one_off_hook' => [
+					'hash' => [ 'schedule' => '', 'interval' => 0, 'args' => [ 'x' => 1 ] ],
+				],
+			],
+		];
+		$_POST['hook']      = 'one_off_hook';
+		$_POST['timestamp'] = (string) $ts;
+		$_POST['args']      = wp_json_encode( [ 'x' => 1 ] );
+
+		try {
+			\GDC_Cron_Viewer::ajax_cron_run();
+		} catch ( \GDC_Test_WpDieException $e ) {
+		}
+
+		$last = end( $GLOBALS['gdc_test_state']['unscheduled'] );
+		$this->assertSame( $ts, $last['timestamp'] );
+		$this->assertSame( 'one_off_hook', $last['hook'] );
+	}
+
+	#[RunInSeparateProcess]
+	public function testAjaxCronRunDefinesDoingCronForAjaxRequests(): void {
+		$GLOBALS['gdc_test_state']['doing_ajax'] = true;
+		$GLOBALS['gdc_test_state']['cron_array'] = [];
+		$_POST['hook'] = 'doing_cron_hook';
+		$_POST['args'] = '[]';
+
+		try {
+			\GDC_Cron_Viewer::ajax_cron_run();
+		} catch ( \GDC_Test_WpDieException $e ) {
+		}
+
+		$this->assertTrue( defined( 'DOING_CRON' ) && DOING_CRON );
+	}
+
+	public function testAjaxCronRunKeepsRecurringEventScheduled(): void {		$ts = time() + 60;
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			$ts => [
+				'recurring_hook' => [
+					'hash' => [ 'schedule' => 'hourly', 'interval' => 3600, 'args' => [] ],
+				],
+			],
+		];
+		$_POST['hook']      = 'recurring_hook';
+		$_POST['timestamp'] = (string) $ts;
+		$_POST['args']      = '[]';
+
+		try {
+			\GDC_Cron_Viewer::ajax_cron_run();
+		} catch ( \GDC_Test_WpDieException $e ) {
+		}
+
+		$this->assertSame( [], $GLOBALS['gdc_test_state']['unscheduled'] );
 	}
 }

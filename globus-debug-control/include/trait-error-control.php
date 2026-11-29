@@ -22,6 +22,8 @@ trait GDC_Error_Control {
 	 * Applies error control settings at plugin load time.
 	 */
 	private function early_init() {
+		$this->migrate_legacy_options();
+
 		$opts = $this->get_options();
 
 		if ( empty( $opts['enabled'] ) ) {
@@ -37,6 +39,16 @@ trait GDC_Error_Control {
 	 * Re-applies error control settings after all plugins have loaded.
 	 */
 	public function plugins_loaded() {
+		add_action( 'parse_request', array( $this, 'on_request_context_ready' ), 20 );
+		add_action( 'rest_api_init', array( $this, 'on_request_context_ready' ), 0 );
+
+		if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+			GDC_Log_Viewer::register_ajax_hooks();
+			GDC_Cron_Viewer::register_ajax_hooks();
+			GDC_Transient_Viewer::register_ajax_hooks();
+			GDC_Http_Log::register_ajax_hooks();
+		}
+
 		$opts = $this->get_options();
 
 		if ( empty( $opts['enabled'] ) ) {
@@ -99,6 +111,23 @@ trait GDC_Error_Control {
 		$this->install_error_handler( $opts );
 	}
 
+	/**
+	 * Re-applies display and log settings once the request context is known.
+	 *
+	 * REST_REQUEST is defined on parse_request, which runs after wp_loaded, so
+	 * API-context detection has to be repeated here.
+	 */
+	public function on_request_context_ready(): void {
+		$opts = $this->get_options();
+
+		if ( empty( $opts['enabled'] ) ) {
+			return;
+		}
+
+		$this->apply_display_settings( $opts );
+		$this->apply_log_settings( $opts );
+	}
+
 	// -------------------------------------------------------------------------
 	// Options
 	// -------------------------------------------------------------------------
@@ -109,20 +138,7 @@ trait GDC_Error_Control {
 	 * @return array<string, mixed>
 	 */
 	private function defaults(): array {
-		return array(
-			'enabled'                    => 1,
-			'suppress_notices'           => 1,
-			'suppress_deprecated'        => 1,
-			'suppress_warnings'          => 0,
-			'suppress_strict'            => 1,
-			'display_errors_mode'        => 'inherit',
-			'log_enabled'                => 1,
-			'log_path'                   => '',
-			'log_max_size_mb'            => 10,
-			'remove_php_error_bodyclass' => 1,
-			'force_in_api_contexts'      => 0,
-			'install_mu_dropin'          => 0,
-		);
+		return GDC_Options_Schema::defaults();
 	}
 
 	/**
@@ -140,16 +156,8 @@ trait GDC_Error_Control {
 
 		$saved = get_option( self::OPT, null );
 
-		// Migrate from legacy option key 'gdc_options'.
-		if ( null === $saved ) {
-			$legacy = get_option( 'gdc_options', null );
-			if ( is_array( $legacy ) ) {
-				update_option( self::OPT, $legacy );
-				delete_option( 'gdc_options' );
-				$saved = $legacy;
-			} else {
-				$saved = array();
-			}
+		if ( ! is_array( $saved ) ) {
+			$saved = array();
 		}
 
 		$opts = wp_parse_args( $saved, $this->defaults() );
@@ -171,22 +179,33 @@ trait GDC_Error_Control {
 	}
 
 	/**
+	 * Copies options from the legacy 'gdc_options' key into the current key.
+	 *
+	 * Runs once during bootstrap instead of inside get_options(), so reading
+	 * options stays free of database writes.
+	 */
+	public function migrate_legacy_options(): void {
+		if ( null !== get_option( self::OPT, null ) ) {
+			return;
+		}
+
+		$legacy = get_option( 'gdc_options', null );
+
+		if ( ! is_array( $legacy ) ) {
+			return;
+		}
+
+		update_option( self::OPT, $legacy );
+		delete_option( 'gdc_options' );
+	}
+
+	/**
 	 * Returns the option keys that are stored as booleans.
 	 *
 	 * @return string[]
 	 */
 	private function bool_option_keys(): array {
-		return array(
-			'enabled',
-			'suppress_notices',
-			'suppress_deprecated',
-			'suppress_warnings',
-			'suppress_strict',
-			'log_enabled',
-			'remove_php_error_bodyclass',
-			'force_in_api_contexts',
-			'install_mu_dropin',
-		);
+		return GDC_Options_Schema::bool_keys();
 	}
 
 	/**
@@ -220,15 +239,23 @@ trait GDC_Error_Control {
 			$this->apply_log_settings( $clean );
 		}
 
+		$this->maybe_upgrade_mu_dropin( $clean );
+
 		return $this->get_options( true );
 	}
 
 	/**
 	 * Restores every plugin option to its default value.
 	 *
+	 * Also disables HTTP capture, which lives in its own option.
+	 *
 	 * @return array<string, mixed> Fresh, sanitised options.
 	 */
 	public function reset_options(): array {
+		if ( class_exists( 'GDC_Http_Log' ) ) {
+			GDC_Http_Log::set_capturing( false );
+		}
+
 		return $this->update_options( $this->defaults() );
 	}
 
@@ -376,9 +403,20 @@ trait GDC_Error_Control {
 	/**
 	 * Configures log_errors and error_log ini settings.
 	 *
-	 * @param array<string, mixed> $opts Plugin options.
+	 * Logging is only configured when WP_DEBUG is on, matching
+	 * GDC_Log_Viewer::get_debug_state() and the admin UI. Otherwise the plugin
+	 * would redirect direct error_log() calls even though PHP reports nothing.
+	 *
+	 * @param array<string, mixed> $opts     Plugin options.
+	 * @param bool|null            $wp_debug Optional WP_DEBUG override (tests).
 	 */
-	private function apply_log_settings( array $opts ) {
+	private function apply_log_settings( array $opts, ?bool $wp_debug = null ) {
+		$wp_debug = null === $wp_debug ? ( defined( 'WP_DEBUG' ) && WP_DEBUG ) : $wp_debug;
+
+		if ( ! $wp_debug ) {
+			return;
+		}
+
 		if ( empty( $opts['log_enabled'] ) ) {
 			ini_set( 'log_errors', '0' ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged -- Required for log control.
 			// Direct error_log() calls ignore log_errors and still append to the
@@ -428,7 +466,7 @@ trait GDC_Error_Control {
 				$path = WP_CONTENT_DIR . '/' . ltrim( $path, '/' );
 			}
 
-			return $this->sanitize_path( $path );
+			return $this->sanitize_option_path( $path );
 		}
 
 		if ( defined( 'WP_DEBUG_LOG' ) ) {
@@ -482,6 +520,69 @@ trait GDC_Error_Control {
 		}
 
 		return $path;
+	}
+
+	/**
+	 * Validates and normalises a log path from the options form.
+	 *
+	 * Relative paths are stored as-is but validated as if they were resolved
+	 * below WP_CONTENT_DIR, so the same allowlist applies to both forms.
+	 *
+	 * @param string $path Raw option value.
+	 * @return string Stored path, or '' when unsafe.
+	 */
+	private function sanitize_option_log_path( string $path ): string {
+		$path = trim( $path );
+
+		if ( '' === $path ) {
+			return '';
+		}
+
+		$normalized = $this->sanitize_path( $path );
+
+		if ( '' === $normalized || ! preg_match( '/\.log$/i', $normalized ) ) {
+			return '';
+		}
+
+		if ( ! $this->is_absolute_path( $normalized ) ) {
+			$absolute = WP_CONTENT_DIR . '/' . ltrim( $normalized, '/' );
+
+			return '' === $this->sanitize_option_path( $absolute ) ? '' : ltrim( $normalized, '/' );
+		}
+
+		return $this->sanitize_option_path( $normalized );
+	}
+
+	/**
+	 * Validates a log path coming from plugin options.
+	 *
+	 * Option paths must stay inside WP_CONTENT_DIR and use a .log extension;
+	 * otherwise an administrator could point Clear/Download at arbitrary files
+	 * such as wp-config.php.
+	 *
+	 * @param string $path Absolute, normalised path.
+	 * @return string Sanitised path, or '' when the path is unsafe.
+	 */
+	private function sanitize_option_path( string $path ): string {
+		$path = $this->sanitize_path( $path );
+
+		if ( '' === $path ) {
+			return '';
+		}
+
+		if ( ! preg_match( '/\.log$/i', $path ) ) {
+			return '';
+		}
+
+		$content_dir = rtrim( str_replace( '\\', '/', WP_CONTENT_DIR ), '/' );
+
+		if ( 'Windows' === PHP_OS_FAMILY ) {
+			$inside = 0 === strpos( strtolower( $path ), strtolower( $content_dir . '/' ) );
+		} else {
+			$inside = 0 === strpos( $path, $content_dir . '/' );
+		}
+
+		return $inside ? $path : '';
 	}
 
 	/**

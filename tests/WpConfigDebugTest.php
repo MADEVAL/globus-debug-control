@@ -435,4 +435,112 @@ final class WpConfigDebugTest extends WordPressTestCase {
 		$this->assertStringContainsString('gdc_return_tab', $html);
 	}
 
+	public function testParseRawValueReturnsUnquotedString(): void {
+		$this->assertSame('/custom/path/debug.log', \GDC_WpConfig_Debug::parse_raw_value("'/custom/path/debug.log'"));
+		$this->assertSame('C:/logs/debug.log', \GDC_WpConfig_Debug::parse_raw_value('"C:/logs/debug.log"'));
+		$this->assertTrue(\GDC_WpConfig_Debug::parse_raw_value('true'));
+		$this->assertFalse(\GDC_WpConfig_Debug::parse_raw_value('false'));
+	}
+
+	public function testReadConstantsReturnsStringValueForLogPath(): void {
+		$this->writeConfig("<?php\ndefine( 'WP_DEBUG_LOG', '/custom/path/debug.log' );\n");
+
+		$constants = \GDC_WpConfig_Debug::read_constants($this->config_path);
+
+		$this->assertSame('/custom/path/debug.log', $constants['WP_DEBUG_LOG']['value']);
+	}
+
+	public function testHandleActionPreservesExistingCustomLogPathWhenFieldEmpty(): void {
+		$this->writeConfig("<?php\ndefine( 'WP_DEBUG', true );\ndefine( 'WP_DEBUG_LOG', '/custom/path/debug.log' );\n");
+
+		$_POST['gdc_wpcfg_save'] = '1';
+		$_POST['_wpnonce']       = 'test_nonce';
+		$_POST['gdc_wpcfg']      = [ 'WP_DEBUG_LOG' => 'true', 'WP_DEBUG_LOG_value' => '' ];
+
+		try {
+			\GDC_WpConfig_Debug::handle_action();
+		} catch (\GDC_Test_RedirectException $e) {
+		}
+
+		$content = (string) file_get_contents($this->config_path);
+		$this->assertStringContainsString("define( 'WP_DEBUG_LOG', '/custom/path/debug.log' )", $content);
+	}
+
+	public function testRenderPrefillsCustomLogPath(): void {
+		$this->writeConfig("<?php\ndefine( 'WP_DEBUG_LOG', '/custom/path/debug.log' );\n");
+
+		ob_start();
+		\GDC_WpConfig_Debug::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('value="/custom/path/debug.log"', $html);
+	}
+
+	public function testHandleActionDoesNotBackupWhenNothingChanges(): void {
+		$this->writeConfig("<?php\ndefine( 'WP_DEBUG', true );\n");
+
+		$_POST['gdc_wpcfg_save'] = '1';
+		$_POST['_wpnonce']       = 'test_nonce';
+		$_POST['gdc_wpcfg']      = [ 'WP_DEBUG' => 'true' ];
+
+		try {
+			\GDC_WpConfig_Debug::handle_action();
+		} catch (\GDC_Test_RedirectException $e) {
+		}
+
+		$this->assertSame([], glob($this->config_path . '.gdc-backup-*') ?: []);
+	}
+
+	public function testPruneBackupsKeepsNewestFive(): void {
+		$this->writeConfig("<?php\n");
+
+		for ($i = 0; $i < 7; $i++) {
+			file_put_contents($this->config_path . '.gdc-backup-2026010' . $i . '-000000', 'x');
+		}
+
+		\GDC_WpConfig_Debug::prune_backups($this->config_path, 5);
+
+		$this->assertCount(5, glob($this->config_path . '.gdc-backup-*') ?: []);
+	}
+
+	public function testRestoreBackupRestoresOriginalContent(): void {
+		$this->writeConfig("<?php\n// original\n");
+		$backup = \GDC_WpConfig_Debug::backup_wp_config($this->config_path);
+		$this->writeConfig("<?php\n// changed\n");
+
+		$method = new \ReflectionMethod(\GDC_WpConfig_Debug::class, 'restore_backup');
+		$method->invoke(null, $this->config_path, $backup);
+
+		$this->assertSame("<?php\n// original\n", (string) file_get_contents($this->config_path));
+	}
+
+	public function testHandleActionRequiresCapability(): void {
+		$original = "<?php\ndefine( 'WP_DEBUG', true );\n";
+		$this->writeConfig($original);
+
+		$_POST['gdc_wpcfg_save'] = '1';
+		$_POST['_wpnonce']       = 'test_nonce';
+		$_POST['gdc_wpcfg']      = [];
+		$GLOBALS['gdc_test_state']['current_user_can'] = false;
+
+		\GDC_WpConfig_Debug::handle_action();
+
+		$this->assertSame($original, (string) file_get_contents($this->config_path));
+	}
+
+	public function testHandleActionStopsOnInvalidNonce(): void {
+		$original = "<?php\ndefine( 'WP_DEBUG', true );\n";
+		$this->writeConfig($original);
+
+		$_POST['gdc_wpcfg_save'] = '1';
+		$_POST['gdc_wpcfg']      = [];
+		$GLOBALS['gdc_test_state']['referer_fails'] = true;
+
+		try {
+			\GDC_WpConfig_Debug::handle_action();
+			$this->fail('Expected a nonce failure.');
+		} catch (\GDC_Test_WpDieException $e) {
+			$this->assertSame($original, (string) file_get_contents($this->config_path));
+		}
+	}
 }

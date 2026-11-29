@@ -40,6 +40,7 @@ final class GDC_Overview {
 			'exists'   => $log_exists,
 			'size'     => $log_size,
 			'lines'    => self::count_lines( $log_path, $log_exists ),
+			'partial'  => $log_size > GDC_Log_Viewer::TAIL_BYTES,
 			'severity' => self::log_severity( $log_path, $log_exists ),
 			'writable' => '' !== $log_path && wp_is_writable( dirname( $log_path ) ),
 		);
@@ -105,7 +106,7 @@ final class GDC_Overview {
 			return null;
 		}
 
-		$limit = 512 * 1024;
+		$limit = GDC_Log_Viewer::TAIL_BYTES;
 		$size  = (int) @filesize( $path );
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Bounded read of the log file for the dashboard counter.
@@ -150,7 +151,7 @@ final class GDC_Overview {
 		}
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Bounded read of the log tail.
-		$content = @file_get_contents( $path, false, null, max( 0, (int) @filesize( $path ) - 262144 ) );
+		$content = @file_get_contents( $path, false, null, max( 0, (int) @filesize( $path ) - GDC_Log_Viewer::TAIL_BYTES ) );
 		if ( false === $content ) {
 			return $result;
 		}
@@ -173,41 +174,67 @@ final class GDC_Overview {
 	}
 
 	/**
+	 * Default shape consumed by health().
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function health_defaults(): array {
+		return array(
+			'options'    => array(),
+			'wp_config'  => array(
+				'wp_debug'     => false,
+				'wp_debug_log' => false,
+			),
+			'log'        => array(
+				'exists'   => false,
+				'writable' => false,
+				'size'     => 0,
+			),
+			'cron'       => array(
+				'orphans'    => 0,
+				'stuck_cron' => false,
+			),
+			'transients' => array( 'expired' => 0 ),
+			'autoload'   => array(
+				'count'      => 0,
+				'total_size' => 0,
+			),
+			'http'       => array( 'capturing' => false ),
+			'mu'         => array(
+				'installed' => false,
+				'current'   => false,
+			),
+		);
+	}
+
+	/**
+	 * Recursively merges arrays so partial input keeps nested defaults.
+	 *
+	 * @param array<string, mixed> $defaults Default values.
+	 * @param array<string, mixed> $input    Partial data.
+	 * @return array<string, mixed>
+	 */
+	private static function deep_merge( array $defaults, array $input ): array {
+		foreach ( $input as $key => $value ) {
+			if ( is_array( $value ) && isset( $defaults[ $key ] ) && is_array( $defaults[ $key ] ) ) {
+				$defaults[ $key ] = self::deep_merge( $defaults[ $key ], $value );
+				continue;
+			}
+
+			$defaults[ $key ] = $value;
+		}
+
+		return $defaults;
+	}
+
+	/**
 	 * Health model: checklist groups, counters and the score.
 	 *
 	 * @param array<string, mixed> $data Output of get_data() before health.
 	 * @return array<string, mixed>
 	 */
 	public static function health( array $data ): array {
-		$data = array_merge(
-			array(
-				'options'    => array(),
-				'wp_config'  => array(
-					'wp_debug'     => false,
-					'wp_debug_log' => false,
-				),
-				'log'        => array(
-					'exists'   => false,
-					'writable' => false,
-					'size'     => 0,
-				),
-				'cron'       => array(
-					'orphans'    => 0,
-					'stuck_cron' => false,
-				),
-				'transients' => array( 'expired' => 0 ),
-				'autoload'   => array(
-					'count'      => 0,
-					'total_size' => 0,
-				),
-				'http'       => array( 'capturing' => false ),
-				'mu'         => array(
-					'installed' => false,
-					'current'   => false,
-				),
-			),
-			$data
-		);
+		$data = self::deep_merge( self::health_defaults(), $data );
 
 		$options = is_array( $data['options'] ) ? $data['options'] : array();
 		$options = array_merge(
@@ -321,8 +348,8 @@ final class GDC_Overview {
 					self::item(
 						(int) $data['autoload']['total_size'] <= self::AUTOLOAD_WARN_BYTES
 							&& (int) $data['autoload']['count'] <= self::AUTOLOAD_WARN_COUNT,
-						__( 'Autoload payload is lean', 'globus-debug-control' ),
-						__( 'Autoloaded options are heavier than recommended.', 'globus-debug-control' ),
+						__( 'Top autoload rows are lean', 'globus-debug-control' ),
+						__( 'The largest autoloaded options are heavier than recommended.', 'globus-debug-control' ),
 						array( 'tab' => 'autoloaded' ),
 						'warn'
 					),
@@ -432,20 +459,7 @@ final class GDC_Overview {
 	 * @return string
 	 */
 	public static function score_label( int $score ): string {
-		if ( $score >= 90 ) {
-			return __( 'Secure', 'globus-debug-control' );
-		}
-		if ( $score >= 70 ) {
-			return __( 'Strong', 'globus-debug-control' );
-		}
-		if ( $score >= 50 ) {
-			return __( 'Moderate', 'globus-debug-control' );
-		}
-		if ( $score >= 30 ) {
-			return __( 'Weak', 'globus-debug-control' );
-		}
-
-		return __( 'Critical', 'globus-debug-control' );
+		return GDC_UI::score_label( $score );
 	}
 
 	/**
@@ -455,20 +469,7 @@ final class GDC_Overview {
 	 * @return string
 	 */
 	public static function score_color( int $score ): string {
-		if ( $score >= 90 ) {
-			return 'gdc-gauge--secure';
-		}
-		if ( $score >= 70 ) {
-			return 'gdc-gauge--strong';
-		}
-		if ( $score >= 50 ) {
-			return 'gdc-gauge--moderate';
-		}
-		if ( $score >= 30 ) {
-			return 'gdc-gauge--weak';
-		}
-
-		return 'gdc-gauge--critical';
+		return GDC_UI::score_color( $score );
 	}
 
 	/**

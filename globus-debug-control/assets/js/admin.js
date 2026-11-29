@@ -317,10 +317,14 @@
 							return;
 						}
 						var hook = btn.getAttribute( 'data-hook' );
+						var ts   = btn.getAttribute( 'data-ts' );
+						var args = btn.getAttribute( 'data-args' ) || '[]';
 						var body = new FormData();
 						body.append( 'action', 'gdc_cron_run' );
 						body.append( '_ajax_nonce', gdcCron.nonceRun );
 						body.append( 'hook', hook );
+						body.append( 'timestamp', ts );
+						body.append( 'args', args );
 
 						btn.disabled = true;
 						btn.classList.add( 'is-busy' );

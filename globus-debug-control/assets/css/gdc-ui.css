@@ -1947,7 +1947,6 @@ body.wp-admin #wpbody-content .gdc-snav.has-search .gdc-snav-search-clear { disp
 	.gdc-pal { width: 100vw; max-height: 100dvh; border-radius: 0; margin: 0; }
 	.gdc-settings-layout { align-items: stretch; }
 	.gdc-settings-content { width: 100%; }
-	.gdc-settings-save-top { display: none; }
 	.gdc-settings-actions { flex-direction: column; align-items: stretch; }
 	.gdc-settings-actions .gdc-btn { justify-content: center; }
 	.gdc-http-table .gdc-http-url { overflow-wrap: anywhere; word-break: normal; }

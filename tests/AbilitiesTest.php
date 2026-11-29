@@ -113,7 +113,7 @@ final class AbilitiesTest extends WordPressTestCase {
 
 		$this->assertSame(['inherit', 'on', 'off'], $options['display_errors_mode']['enum']);
 		$this->assertArrayHasKey('WP_DEBUG_LOG', $result['constants']);
-		$this->assertCount(12, $result['abilities']);
+		$this->assertCount(15, $result['abilities']);
 	}
 
 	public function testEveryPluginOptionCanBeChangedThroughAbility(): void {
@@ -259,7 +259,7 @@ final class AbilitiesTest extends WordPressTestCase {
 	}
 
 	public function testGetLogReturnsTailWithSeverityLevels(): void {
-		$path = $this->runtimePath('debug.log');
+		$path = $this->runtimePath('wp-content/debug.log');
 		file_put_contents($path, "line-one\nPHP Warning: two\nPHP Fatal error: three\nPHP Notice: four\ncron five\n");
 		$this->refreshOptions(['log_path' => $path]);
 
@@ -278,7 +278,7 @@ final class AbilitiesTest extends WordPressTestCase {
 	}
 
 	public function testGetLogFiltersByContains(): void {
-		$path = $this->runtimePath('debug.log');
+		$path = $this->runtimePath('wp-content/debug.log');
 		file_put_contents($path, "alpha\nfatal beta\ngamma\n");
 		$this->refreshOptions(['log_path' => $path]);
 
@@ -289,7 +289,7 @@ final class AbilitiesTest extends WordPressTestCase {
 	}
 
 	public function testGetLogHandlesMissingFile(): void {
-		$this->refreshOptions(['log_path' => $this->runtimePath('missing.log')]);
+		$this->refreshOptions(['log_path' => $this->runtimePath('wp-content/missing.log')]);
 
 		$result = $this->execute('gdc/get-log');
 
@@ -298,7 +298,7 @@ final class AbilitiesTest extends WordPressTestCase {
 	}
 
 	public function testGetLogClampsLineLimit(): void {
-		$path = $this->runtimePath('debug.log');
+		$path = $this->runtimePath('wp-content/debug.log');
 		file_put_contents($path, "one\ntwo\nthree\n");
 		$this->refreshOptions(['log_path' => $path]);
 
@@ -311,7 +311,7 @@ final class AbilitiesTest extends WordPressTestCase {
 	}
 
 	public function testClearLogHandlesMissingFile(): void {
-		$this->refreshOptions(['log_path' => $this->runtimePath('missing.log')]);
+		$this->refreshOptions(['log_path' => $this->runtimePath('wp-content/missing.log')]);
 
 		$result = $this->execute('gdc/clear-log', ['confirm' => true]);
 
@@ -320,7 +320,8 @@ final class AbilitiesTest extends WordPressTestCase {
 	}
 
 	public function testClearLogReportsFailureForDirectoryPath(): void {
-		$this->refreshOptions(['log_path' => $this->runtimePath()]);
+		mkdir($this->runtimePath('wp-content/blocked.log'));
+		$this->refreshOptions(['log_path' => 'blocked.log']);
 
 		$result = $this->execute('gdc/clear-log', ['confirm' => true]);
 
@@ -329,7 +330,8 @@ final class AbilitiesTest extends WordPressTestCase {
 	}
 
 	public function testGetLogHandlesDirectoryPath(): void {
-		$this->refreshOptions(['log_path' => $this->runtimePath()]);
+		mkdir($this->runtimePath('wp-content/blocked.log'));
+		$this->refreshOptions(['log_path' => 'blocked.log']);
 
 		$result = $this->execute('gdc/get-log');
 
@@ -423,7 +425,7 @@ final class AbilitiesTest extends WordPressTestCase {
 	}
 
 	public function testClearLogRequiresConfirmAndTruncatesFile(): void {
-		$path = $this->runtimePath('debug.log');
+		$path = $this->runtimePath('wp-content/debug.log');
 		file_put_contents($path, "something\n");
 		$this->refreshOptions(['log_path' => $path]);
 
@@ -478,7 +480,7 @@ final class AbilitiesTest extends WordPressTestCase {
 	}
 
 	public function testGetOptionsReturnsOptionsAndRuntimeState(): void {
-		$path = $this->runtimePath('debug.log');
+		$path = $this->runtimePath('wp-content/debug.log');
 		file_put_contents($path, "one\ntwo\n");
 		$this->refreshOptions(['enabled' => 1, 'suppress_warnings' => 1, 'log_path' => $path]);
 
@@ -531,7 +533,7 @@ final class AbilitiesTest extends WordPressTestCase {
 		$result = $this->execute('gdc/purge-expired-transients', ['confirm' => true]);
 		$this->assertTrue($result['purged']);
 		$this->assertArrayHasKey('rows_deleted', $result);
-		$this->assertNotEmpty($GLOBALS['gdc_test_state']['wpdb_queries']);
+		$this->assertSame(0, $result['rows_deleted']);
 	}
 
 	public function testGetConstantsAbilityIncludesPluginConstantsAndMasksSecrets(): void {
@@ -540,14 +542,14 @@ final class AbilitiesTest extends WordPressTestCase {
 		}
 
 		$result = $this->execute('gdc/get-constants');
-		$this->assertArrayHasKey('Debug', $result['groups']);
-		$this->assertArrayHasKey('Plugin & Theme', $result['groups']);
-		$this->assertSame('*** (masked)', $result['groups']['Plugin & Theme']['GDC_ABILITY_TEST_SECRET']);
+		$this->assertArrayHasKey('debug', $result['groups']);
+		$this->assertArrayHasKey('plugin-theme', $result['groups']);
+		$this->assertSame('*** (masked)', $result['groups']['plugin-theme']['GDC_ABILITY_TEST_SECRET']);
 
-		$filtered = $this->execute('gdc/get-constants', ['group' => 'Debug', 'search' => 'DEBUG']);
-		$this->assertSame(['Debug'], array_keys($filtered['groups']));
-		$this->assertNotEmpty($filtered['groups']['Debug']);
-		foreach (array_keys($filtered['groups']['Debug']) as $name) {
+		$filtered = $this->execute('gdc/get-constants', ['group' => 'debug', 'search' => 'DEBUG']);
+		$this->assertSame(['debug'], array_keys($filtered['groups']));
+		$this->assertNotEmpty($filtered['groups']['debug']);
+		foreach (array_keys($filtered['groups']['debug']) as $name) {
 			$this->assertStringContainsString('DEBUG', $name);
 		}
 	}
@@ -575,5 +577,62 @@ final class AbilitiesTest extends WordPressTestCase {
 		$content = (string) file_get_contents($config);
 		$this->assertStringContainsString("define( 'WP_DEBUG', true );", $content);
 		$this->assertStringContainsString("define( 'WP_DEBUG_LOG', true );", $content);
+	}
+
+	public function testGetCronEventsAbilityReturnsEventsAndSummary(): void {
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			time() + 600 => [
+				'ability_cron_hook' => [
+					'hash' => [ 'schedule' => '', 'interval' => 0, 'args' => [] ],
+				],
+			],
+		];
+
+		$result = $this->execute('gdc/get-cron-events');
+
+		$this->assertArrayHasKey('events', $result);
+		$this->assertSame('ability_cron_hook', $result['events'][0]['hook']);
+		$this->assertArrayHasKey('summary', $result);
+	}
+
+	public function testGetHttpLogAbilityReturnsCapturingFlagAndRequests(): void {
+		$GLOBALS['gdc_test_state']['transients']['gdc_http_log'] = [
+			[ 'ts' => time(), 'method' => 'GET', 'url' => 'https://x.test', 'status' => 200, 'error' => '' ],
+		];
+
+		$result = $this->execute('gdc/get-http-log');
+
+		$this->assertFalse($result['capturing']);
+		$this->assertCount(1, $result['requests']);
+	}
+
+	public function testGetAutoloadedOptionsAbilityReturnsShownStats(): void {
+		$GLOBALS['gdc_test_state']['wpdb_results'] = [
+			[ 'option_name' => 'big_option', 'value_size' => '2048' ],
+		];
+
+		$result = $this->execute('gdc/get-autoloaded-options');
+
+		$this->assertSame('big_option', $result['options'][0]['name']);
+		$this->assertSame(1, $result['stats']['count']);
+		$this->assertSame(2048, $result['stats']['total_size']);
+	}
+
+	public function testUpdateWpConfigPreservesExistingLogPathWhenEnabling(): void {
+		if (! is_dir(ABSPATH)) {
+			mkdir(ABSPATH, 0777, true);
+		}
+
+		$config = rtrim(ABSPATH, '/\\') . '/wp-config.php';
+		file_put_contents($config, "<?php\ndefine( 'WP_DEBUG_LOG', '/custom/path/debug.log' );\n");
+
+		$result = $this->execute('gdc/update-wp-config', [
+			'confirm'   => true,
+			'constants' => [ 'WP_DEBUG_LOG' => true ],
+		]);
+
+		$this->assertIsArray($result);
+		$content = (string) file_get_contents($config);
+		$this->assertStringContainsString("define( 'WP_DEBUG_LOG', '/custom/path/debug.log' );", $content);
 	}
 }

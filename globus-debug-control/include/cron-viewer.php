@@ -184,7 +184,8 @@ final class GDC_Cron_Viewer {
 												title="<?php echo esc_attr( sprintf( /* translators: %s: cron hook name */ __( 'Trigger now: %s', 'globus-debug-control' ), $event['hook'] ) ); ?>"
 												aria-label="<?php echo esc_attr( sprintf( /* translators: %s: cron hook name */ __( 'Trigger now: %s', 'globus-debug-control' ), $event['hook'] ) ); ?>"
 												data-hook="<?php echo esc_attr( $event['hook'] ); ?>"
-												data-ts="<?php echo esc_attr( (string) $event['timestamp'] ); ?>">
+												data-ts="<?php echo esc_attr( (string) $event['timestamp'] ); ?>"
+												data-args="<?php echo esc_attr( wp_json_encode( $event['args'] ) ); ?>">
 												<?php echo GDC_UI::icon( 'play', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 											</button>
 											<button type="button"
@@ -325,11 +326,16 @@ final class GDC_Cron_Viewer {
 			return array();
 		}
 
-		// Count instances per hook so the table can show ×N badges.
-		$hook_counts = array();
+		// Count instances per hook+args so the table can show ×N badges for
+		// genuinely duplicated events, not for distinct argument sets.
+		$instance_counts = array();
 		foreach ( $crons as $hooks ) {
 			foreach ( $hooks as $hook => $hook_events ) {
-				$hook_counts[ $hook ] = ( $hook_counts[ $hook ] ?? 0 ) + count( $hook_events );
+				foreach ( $hook_events as $event ) {
+					$args                             = isset( $event['args'] ) && is_array( $event['args'] ) ? $event['args'] : array();
+					$instance_key                     = $hook . '|' . md5( (string) wp_json_encode( $args ) );
+					$instance_counts[ $instance_key ] = ( $instance_counts[ $instance_key ] ?? 0 ) + 1;
+				}
 			}
 		}
 
@@ -339,19 +345,22 @@ final class GDC_Cron_Viewer {
 		foreach ( $crons as $timestamp => $hooks ) {
 			foreach ( $hooks as $hook => $hook_events ) {
 				foreach ( $hook_events as $event ) {
-					$callbacks = self::collect_callbacks( $hook );
-					$has_cb    = ! empty( $callbacks ) || ! empty( $wp_filter[ $hook ] );
+					$callbacks    = self::collect_callbacks( $hook );
+					$args         = isset( $event['args'] ) && is_array( $event['args'] ) ? $event['args'] : array();
+					$instance_key = $hook . '|' . md5( (string) wp_json_encode( $args ) );
+					$has_cb       = ! empty( $callbacks ) || ! empty( $wp_filter[ $hook ] );
+					$in_files     = $has_cb ? true : self::hook_exists_in_files( $hook );
 
 					$events[] = array(
 						'timestamp' => (int) $timestamp,
 						'hook'      => (string) $hook,
 						'schedule'  => isset( $event['schedule'] ) ? (string) $event['schedule'] : '',
 						'interval'  => isset( $event['interval'] ) ? (int) $event['interval'] : 0,
-						'args'      => isset( $event['args'] ) && is_array( $event['args'] ) ? array_values( $event['args'] ) : array(),
+						'args'      => $args,
 						'overdue'   => (int) $timestamp < $now - 60,
-						'orphan'    => ! $has_cb,
+						'orphan'    => ! $has_cb && ! $in_files,
 						'callbacks' => $callbacks,
-						'instances' => $hook_counts[ $hook ] ?? 1,
+						'instances' => $instance_counts[ $instance_key ] ?? 1,
 					);
 				}
 			}
@@ -384,13 +393,13 @@ final class GDC_Cron_Viewer {
 	public static function get_cron_summary(): array {
 		$crons = _get_cron_array();
 
-		$unique_hooks = array();
-		$overdue      = 0;
-		$orphans      = 0;
-		$duplicates   = 0;
-		$hook_counts  = array();
-		$now          = time();
-		$next_ts      = null;
+		$unique_hooks    = array();
+		$overdue         = 0;
+		$orphans         = 0;
+		$duplicates      = 0;
+		$instance_counts = array();
+		$now             = time();
+		$next_ts         = null;
 
 		if ( is_array( $crons ) ) {
 			foreach ( $crons as $timestamp => $hooks ) {
@@ -400,9 +409,14 @@ final class GDC_Cron_Viewer {
 				foreach ( $hooks as $hook => $hook_events ) {
 					$unique_hooks[ $hook ] = true;
 					$cnt                   = count( $hook_events );
-					$hook_counts[ $hook ]  = ( $hook_counts[ $hook ] ?? 0 ) + $cnt;
 					if ( (int) $timestamp < $now - 60 ) {
 						$overdue += $cnt;
+					}
+
+					foreach ( $hook_events as $event ) {
+						$args                             = isset( $event['args'] ) && is_array( $event['args'] ) ? $event['args'] : array();
+						$instance_key                     = $hook . '|' . md5( (string) wp_json_encode( $args ) );
+						$instance_counts[ $instance_key ] = ( $instance_counts[ $instance_key ] ?? 0 ) + 1;
 					}
 				}
 			}
@@ -410,10 +424,13 @@ final class GDC_Cron_Viewer {
 			// Orphan + duplicate pass (needs full list).
 			global $wp_filter;
 			foreach ( array_keys( $unique_hooks ) as $hook ) {
-				if ( empty( $wp_filter[ $hook ] ) ) {
+				if ( empty( $wp_filter[ $hook ] ) && ! self::hook_exists_in_files( $hook ) ) {
 					++$orphans;
 				}
-				if ( ( $hook_counts[ $hook ] ?? 1 ) > 1 ) {
+			}
+
+			foreach ( $instance_counts as $count ) {
+				if ( $count > 1 ) {
 					++$duplicates;
 				}
 			}
@@ -679,9 +696,12 @@ final class GDC_Cron_Viewer {
 	}
 
 	/**
-	 * AJAX handler: triggers a scheduled cron hook immediately via do_action.
+	 * AJAX handler: triggers a scheduled cron hook immediately.
 	 *
-	 * Required POST params: hook (string), _ajax_nonce.
+	 * Mirrors wp-cron by setting DOING_CRON and passing the stored arguments.
+	 * One-off events are unscheduled afterwards so they do not run twice.
+	 *
+	 * Required POST params: hook (string), _ajax_nonce. Optional: timestamp, args.
 	 */
 	public static function ajax_cron_run(): void {
 		check_ajax_referer( self::NONCE_RUN );
@@ -698,9 +718,56 @@ final class GDC_Cron_Viewer {
 			wp_send_json_error( 'Invalid hook', 400 );
 		}
 
-		do_action( $hook ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+		$timestamp = isset( $_POST['timestamp'] ) ? (int) $_POST['timestamp'] : 0;
+		$raw_args  = isset( $_POST['args'] )
+			? json_decode( wp_unslash( (string) $_POST['args'] ), true ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			: array();
+		$args      = is_array( $raw_args ) ? $raw_args : array();
 
-		wp_send_json_success( array( 'hook' => $hook ) );
+		if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() && ! defined( 'DOING_CRON' ) ) {
+			define( 'DOING_CRON', true );
+		}
+
+		do_action_ref_array( $hook, $args ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+		if ( self::is_one_off_event( $hook, $timestamp, $args ) ) {
+			wp_unschedule_event( $timestamp, $hook, $args );
+		}
+
+		wp_send_json_success(
+			array(
+				'hook'      => $hook,
+				'timestamp' => $timestamp,
+			)
+		);
+	}
+
+	/**
+	 * Returns true when the given event exists and has no recurrence.
+	 *
+	 * @param string $hook      Hook name.
+	 * @param int    $timestamp Scheduled timestamp.
+	 * @param array  $args      Event arguments.
+	 * @return bool
+	 */
+	private static function is_one_off_event( string $hook, int $timestamp, array $args ): bool {
+		$crons = _get_cron_array();
+
+		if ( ! is_array( $crons ) || empty( $crons[ $timestamp ][ $hook ] ) ) {
+			return false;
+		}
+
+		foreach ( $crons[ $timestamp ][ $hook ] as $event ) {
+			$event_args = isset( $event['args'] ) && is_array( $event['args'] ) ? $event['args'] : array();
+
+			if ( wp_json_encode( $event_args ) !== wp_json_encode( $args ) ) {
+				continue;
+			}
+
+			return empty( $event['schedule'] );
+		}
+
+		return false;
 	}
 
 	/**
@@ -1019,6 +1086,21 @@ final class GDC_Cron_Viewer {
 	 */
 	private static function hook_source_cache_key( string $hook ): string {
 		return 'gdc_cron_src_' . md5( $hook );
+	}
+
+	/**
+	 * Returns true when the hook name appears in plugin, theme or core files.
+	 *
+	 * Used by the orphan badge so a hook whose callbacks are only registered
+	 * on the front end is not reported as orphaned.
+	 *
+	 * @param string $hook Hook name.
+	 * @return bool
+	 */
+	public static function hook_exists_in_files( string $hook ): bool {
+		$source = self::find_hook_in_files( $hook );
+
+		return isset( $source['type'] ) && 'unknown' !== $source['type'];
 	}
 
 	/**

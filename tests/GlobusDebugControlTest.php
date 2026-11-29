@@ -576,7 +576,8 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 
 		$this->plugin()->handle_module_actions();
 
-		$this->assertTrue(true);
+		$this->assertArrayNotHasKey('json_response', $this->state());
+		$this->assertSame([], $this->state('deleted_options'));
 	}
 
 	public function testResolveLogPathReturnsEmptyWhenNoConfig(): void {
@@ -641,16 +642,16 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 	}
 
 	public function testSanitizeOptionsMuDropinInstallsDropin(): void {
-		$this->plugin()->sanitize_options(['enabled' => '1', 'install_mu_dropin' => '1']);
+		$this->plugin()->update_options(['enabled' => 1, 'install_mu_dropin' => true]);
 
 		$this->assertTrue($this->plugin()->is_mu_dropin_installed());
 	}
 
 	public function testSanitizeOptionsMuDropinRemovesWhenUnchecked(): void {
-		$this->plugin()->install_mu_dropin();
+		$this->plugin()->update_options(['enabled' => 1, 'install_mu_dropin' => true]);
 		$this->assertTrue($this->plugin()->is_mu_dropin_installed());
 
-		$this->plugin()->sanitize_options(['enabled' => '1']);
+		$this->plugin()->update_options(['install_mu_dropin' => false]);
 
 		$this->assertFalse($this->plugin()->is_mu_dropin_installed());
 	}
@@ -718,5 +719,263 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 
 		$this->assertFalse($this->plugin()->install_mu_dropin());
 		$this->assertSame("<?php\n// foreign dropin\n", (string) file_get_contents($path));
+	}
+
+	// -----------------------------------------------------------------------
+	// Log path allowlist
+	// -----------------------------------------------------------------------
+
+	public function testLogPathAllowsAbsolutePathInsideWpContent(): void {
+		$path = str_replace('\\', '/', WP_CONTENT_DIR . '/logs/custom.log');
+
+		$this->assertSame($path, $this->plugin()->sanitize_options(['log_path' => $path])['log_path']);
+	}
+
+	public function testLogPathRejectsAbsolutePathOutsideWpContent(): void {
+		$this->assertSame('', $this->plugin()->sanitize_options(['log_path' => '/var/www/wp-config.php'])['log_path']);
+		$this->assertSame('', $this->plugin()->sanitize_options(['log_path' => 'C:/site/wp-config.php'])['log_path']);
+	}
+
+	public function testLogPathRejectsNonLogExtension(): void {
+		$this->assertSame('', $this->plugin()->sanitize_options(['log_path' => 'custom/debug.txt'])['log_path']);
+	}
+
+	public function testLogPathKeepsSafeRelativePath(): void {
+		$this->assertSame('custom/debug.log', $this->plugin()->sanitize_options(['log_path' => 'custom/debug.log'])['log_path']);
+	}
+
+	public function testResolveLogPathRejectsAbsoluteOutsideWpContent(): void {
+		$this->assertSame('', $this->plugin()->resolve_log_path(['log_path' => '/etc/passwd.log']));
+	}
+
+	// -----------------------------------------------------------------------
+	// WP_DEBUG gating and context re-application
+	// -----------------------------------------------------------------------
+
+	public function testApplyLogSettingsDoesNothingWhenWpDebugIsOff(): void {
+		$opts = $this->refreshOptions(['enabled' => 1, 'log_enabled' => 1]);
+		$original_log_errors = ini_get('log_errors');
+		$original_error_log  = ini_get('error_log');
+
+		try {
+			$this->invokePrivate('apply_log_settings', [$opts, false]);
+
+			$this->assertSame($original_log_errors, ini_get('log_errors'));
+			$this->assertSame($original_error_log, ini_get('error_log'));
+		} finally {
+			ini_set('log_errors', false === $original_log_errors ? '' : $original_log_errors);
+			ini_set('error_log', false === $original_error_log ? '' : $original_error_log);
+		}
+	}
+
+	public function testContextReadyHooksAreRegistered(): void {
+		$this->plugin()->plugins_loaded();
+		$hooks = array_column($this->state('actions'), 'hook');
+
+		$this->assertContains('parse_request', $hooks);
+		$this->assertContains('rest_api_init', $hooks);
+	}
+
+	public function testOnRequestContextReadyAppliesDisplayAndLogSettings(): void {
+		$this->refreshOptions([
+			'enabled'             => 1,
+			'log_enabled'         => 0,
+			'display_errors_mode' => 'off',
+		]);
+
+		$log_errors       = ini_get('log_errors');
+		$display_errors   = ini_get('display_errors');
+
+		try {
+			$this->plugin()->on_request_context_ready();
+
+			$this->assertSame('0', ini_get('log_errors'));
+			$this->assertSame('0', ini_get('display_errors'));
+		} finally {
+			ini_set('log_errors', false === $log_errors ? '' : $log_errors);
+			ini_set('display_errors', false === $display_errors ? '' : $display_errors);
+			ini_set('error_log', '');
+		}
+	}
+
+	// -----------------------------------------------------------------------
+	// Settings capability, toggle handler, option side effects
+	// -----------------------------------------------------------------------
+
+	public function testOptionPageCapabilityUsesFilter(): void {
+		$GLOBALS['gdc_test_state']['filter_overrides']['gdc_manage_capability'] = 'edit_posts';
+
+		$this->assertSame('edit_posts', $this->plugin()->option_page_capability());
+	}
+
+	public function testRegisterSettingsRegistersCapabilityFilter(): void {
+		$this->plugin()->register_settings();
+		$filters = array_column($this->state('filters'), 'hook');
+
+		$this->assertContains('option_page_capability_globus_debug_control', $filters);
+	}
+
+	public function testAjaxToggleSettingRefreshesCacheAndSanitises(): void {
+		$this->refreshOptions(['enabled' => 0, 'log_enabled' => 1]);
+		$_POST['_ajax_nonce'] = 'test_nonce';
+		$_POST['key']         = 'enabled';
+		$_POST['value']       = '1';
+
+		try {
+			$this->plugin()->ajax_toggle_setting();
+		} catch (\GDC_Test_WpDieException $e) {
+		}
+
+		$this->assertSame(1, $this->plugin()->get_options()['enabled']);
+		$this->assertSame(1, $GLOBALS['gdc_test_state']['json_response']['data']['value']);
+	}
+
+	public function testResetOptionsDisablesHttpCapture(): void {
+		\GDC_Http_Log::set_capturing(true);
+
+		$this->plugin()->reset_options();
+
+		$this->assertFalse(\GDC_Http_Log::is_capturing());
+	}
+
+	public function testSanitizeOptionsHasNoDropinSideEffects(): void {
+		$this->plugin()->sanitize_options(['enabled' => '1', 'install_mu_dropin' => '1']);
+
+		$this->assertFalse($this->plugin()->is_mu_dropin_installed());
+	}
+
+	public function testGetOptionsDoesNotWriteDuringMigrationLookup(): void {
+		unset($GLOBALS['gdc_test_state']['options']['globus_debug_control_options']);
+		$GLOBALS['gdc_test_state']['options']['gdc_options'] = ['enabled' => 1];
+
+		$this->plugin()->get_options(true);
+
+		$this->assertArrayNotHasKey('globus_debug_control_options', $this->state('updated_options'));
+	}
+
+	public function testMigrateLegacyOptionsCopiesAndDeletesLegacyKey(): void {
+		unset($GLOBALS['gdc_test_state']['options']['globus_debug_control_options']);
+		$GLOBALS['gdc_test_state']['options']['gdc_options'] = ['enabled' => 1];
+
+		$this->plugin()->migrate_legacy_options();
+
+		$this->assertSame(['enabled' => 1], $this->state('updated_options')['globus_debug_control_options']);
+		$this->assertContains('gdc_options', $this->state('deleted_options'));
+	}
+
+	public function testMaybeUpgradeMuDropinReflectsFailedInstallInOption(): void {
+		$path = WPMU_PLUGIN_DIR . '/gdc-early-loader.php';
+		file_put_contents($path, "<?php\n// foreign dropin\n");
+
+		$this->plugin()->maybe_upgrade_mu_dropin(['enabled' => 1, 'install_mu_dropin' => 1]);
+
+		$saved = $GLOBALS['gdc_test_state']['options']['globus_debug_control_options'];
+		$this->assertSame(0, (int) $saved['install_mu_dropin']);
+	}
+
+	public function testMaybeUpgradeMuDropinRegeneratesCorruptedOwnedFile(): void {
+		$this->plugin()->install_mu_dropin();
+		$path = WPMU_PLUGIN_DIR . '/gdc-early-loader.php';
+		file_put_contents($path, "<?php\n/* GLOBUS Debug Control */\n// broken\n");
+
+		$this->plugin()->maybe_upgrade_mu_dropin(['enabled' => 1, 'install_mu_dropin' => 1]);
+
+		$content = (string) file_get_contents($path);
+		$this->assertStringContainsString('Early Loader', $content);
+		$this->assertStringContainsString('WP_DEBUG', $content);
+	}
+
+	public function testIconSpriteContainsChevronsDownUp(): void {
+		ob_start();
+		\GDC_UI::sprite();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('gdc-i-chevrons-down-up', $html);
+	}
+
+	public function testSettingsTabHasSinglePrimaryButton(): void {
+		$content = (string) file_get_contents( GDC_INCLUDES . '/ui/partials/settings-tab.php' );
+
+		$this->assertSame( 1, substr_count( $content, 'gdc-btn--pri' ) );
+	}
+
+	public function testGeneratedDropinMirrorsWpDebugGateAndLogPath(): void {
+		$method = new \ReflectionMethod( \Globus_Debug_Control::class, 'generate_mu_content' );
+		$code   = (string) $method->invoke( $this->plugin() );
+
+		$this->assertStringContainsString( "! defined( 'WP_DEBUG' )", $code );
+		$this->assertStringContainsString( 'error_log', $code );
+		$this->assertStringContainsString( 'register_shutdown_function', $code );
+		$this->assertStringContainsString( 'display_errors', $code );
+	}
+
+	public function testMaybeRedirectLegacyUrlSendsLegacyModuleToNewPage(): void {
+		$GLOBALS['pagenow'] = 'admin.php';
+		$GLOBALS['gdc_test_state']['is_admin'] = true;
+		$_GET['page'] = 'gdc-log';
+
+		try {
+			$this->plugin()->maybe_redirect_legacy_url();
+		} catch ( \GDC_Test_RedirectException $e ) {
+			$this->assertStringContainsString( 'page=globus-debug-control', $e->location );
+			$this->assertStringContainsString( 'tab=log', $e->location );
+			return;
+		}
+
+		$this->fail( 'Expected a redirect.' );
+	}
+
+	public function testEnsureLogWritableCreatesFile(): void {
+		$path = $this->runtimePath( 'wp-content/new-dir/debug.log' );
+
+		$this->assertTrue( $this->invokePrivate( 'ensure_log_writable', [ $path ] ) );
+		$this->assertFileExists( $path );
+	}
+
+	public function testEnsureLogWritableFailsWhenParentIsAFile(): void {
+		$blocker = $this->runtimePath( 'wp-content/blocker' );
+		file_put_contents( $blocker, 'x' );
+
+		$this->assertFalse( $this->invokePrivate( 'ensure_log_writable', [ $blocker . '/debug.log' ] ) );
+	}
+
+	public function testRotateLogIfNeededRenamesOversizedFile(): void {
+		$path = $this->runtimePath( 'wp-content/big.log' );
+		file_put_contents( $path, str_repeat( 'x', 1024 * 1024 + 10 ) );
+
+		$this->invokePrivate( 'rotate_log_if_needed', [ $path, 1 ] );
+
+		$backups = glob( $path . '.*.old' );
+		$this->assertNotEmpty( $backups );
+		$this->assertLessThan( 1024 * 1024 + 10, (int) filesize( $path ) );
+	}
+
+	public function testInstallErrorHandlerSwallowsSuppressedTypes(): void {
+		$this->refreshOptions( [
+			'enabled'           => 1,
+			'suppress_notices'  => 1,
+			'suppress_warnings' => 0,
+		] );
+
+		$seen = [];
+		set_error_handler(
+			static function ( $errno ) use ( &$seen ) {
+				$seen[] = $errno;
+				return true;
+			}
+		);
+
+		try {
+			$this->invokePrivate( 'install_error_handler', [ $this->plugin()->get_options( true ) ] );
+
+			trigger_error( 'suppressed notice', E_USER_NOTICE );
+			$this->assertSame( [], $seen );
+
+			trigger_error( 'delegated warning', E_USER_WARNING );
+			$this->assertContains( E_USER_WARNING, $seen );
+		} finally {
+			restore_error_handler();
+			restore_error_handler();
+		}
 	}
 }

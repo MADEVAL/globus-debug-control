@@ -490,6 +490,10 @@ trait GDC_Admin_Page {
 		if ( isset( $_GET['cleared'] ) ) {
 			$gdc_toasts[] = array( 'success', __( 'Log file cleared.', 'globus-debug-control' ) );
 		}
+
+		if ( isset( $_GET['gdc_clear_error'] ) ) {
+			$gdc_toasts[] = array( 'error', __( 'Log file could not be cleared. Check file permissions.', 'globus-debug-control' ) );
+		}
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		if ( ! empty( $gdc_toasts ) ) {
@@ -500,7 +504,7 @@ trait GDC_Admin_Page {
 			}
 
 			$gdc_toast_js .= 'if(window.history&&window.history.replaceState){var u=new URL(window.location.href);'
-				. '["settings-updated","gdc_cfg_saved","gdc_cfg_error","gdc_debug_enabled","cleared"].forEach(function(k){u.searchParams.delete(k);});'
+				. '["settings-updated","gdc_cfg_saved","gdc_cfg_error","gdc_debug_enabled","cleared","gdc_clear_error"].forEach(function(k){u.searchParams.delete(k);});'
 				. 'window.history.replaceState({},document.title,u.toString());}';
 
 			wp_add_inline_script( 'gdc-ui', $gdc_toast_js, 'after' );

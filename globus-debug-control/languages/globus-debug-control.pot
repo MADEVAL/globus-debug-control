@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T16:38:10+00:00\n"
+"POT-Creation-Date: 2026-11-29T22:25:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: globus-debug-control\n"
@@ -40,7 +40,7 @@ msgstr ""
 msgid "https://leonidov.dev"
 msgstr ""
 
-#: globus-debug-control.php:173
+#: globus-debug-control.php:185
 msgid "Dashboard"
 msgstr ""
 
@@ -60,276 +60,332 @@ msgstr ""
 msgid "Returns every plugin option with its type and default, plus the wp-config debug constants and the list of GDC abilities. Call this first to discover field names."
 msgstr ""
 
-#: include/abilities.php:89
+#: include/abilities.php:92
 msgid "Get debug control options"
 msgstr ""
 
-#: include/abilities.php:90
+#: include/abilities.php:93
 msgid "Returns all plugin options and the effective runtime state: error_reporting, display_errors, log_errors, error_log path, resolved log file, mu-plugin dropin status and API context."
 msgstr ""
 
-#: include/abilities.php:107
+#: include/abilities.php:110
 msgid "Update debug control options"
 msgstr ""
 
-#: include/abilities.php:108
+#: include/abilities.php:111
 msgid "Updates any plugin option by key. Only provided keys change; booleans are real booleans. Settings are sanitised and applied immediately. Setting install_mu_dropin installs or removes the early-loader dropin."
 msgstr ""
 
-#: include/abilities.php:115
+#: include/abilities.php:118
 msgid "No known option keys supplied."
 msgstr ""
 
-#: include/abilities.php:133
+#: include/abilities.php:136
 msgid "Reset debug control options"
 msgstr ""
 
-#: include/abilities.php:134
+#: include/abilities.php:137
 msgid "Restores every plugin option to its default value and reapplies runtime settings. Requires confirm=true."
 msgstr ""
 
-#: include/abilities.php:140
+#: include/abilities.php:143
 msgid "Must be true to reset all options."
 msgstr ""
 
-#: include/abilities.php:151
+#: include/abilities.php:154
 msgid "Pass confirm=true to reset all options."
 msgstr ""
 
-#: include/abilities.php:163
+#: include/abilities.php:166
 msgid "Read error log"
 msgstr ""
 
-#: include/abilities.php:164
+#: include/abilities.php:167
 msgid "Returns the tail of the configured error log with a severity level per line. Optionally filters lines by a case-insensitive substring."
 msgstr ""
 
-#: include/abilities.php:173
+#: include/abilities.php:176
 msgid "Number of lines to return from the end of the file."
 msgstr ""
 
-#: include/abilities.php:177
+#: include/abilities.php:180
 msgid "Optional case-insensitive substring filter."
 msgstr ""
 
-#: include/abilities.php:222
+#: include/abilities.php:225
 msgid "Clear error log"
 msgstr ""
 
-#: include/abilities.php:223
+#: include/abilities.php:226
 msgid "Truncates the configured error log file. Requires confirm=true."
 msgstr ""
 
-#: include/abilities.php:229
+#: include/abilities.php:232
 msgid "Must be true to truncate the log file."
 msgstr ""
 
-#: include/abilities.php:240
+#: include/abilities.php:243
 msgid "Pass confirm=true to clear the log file."
 msgstr ""
 
-#: include/abilities.php:258
+#: include/abilities.php:261
 msgid "The log file could not be truncated."
 msgstr ""
 
-#: include/abilities.php:274
+#: include/abilities.php:277
 msgid "Get wp-config debug constants"
 msgstr ""
 
-#: include/abilities.php:275
+#: include/abilities.php:278
 msgid "Returns the located wp-config.php path and the current value of WP_DEBUG, WP_DEBUG_LOG, WP_DEBUG_DISPLAY, SCRIPT_DEBUG and SAVEQUERIES."
 msgstr ""
 
-#: include/abilities.php:281
+#: include/abilities.php:284
 msgid "wp-config.php was not found."
 msgstr ""
 
-#: include/abilities.php:297
+#: include/abilities.php:300
 msgid "Update wp-config debug constants"
 msgstr ""
 
-#: include/abilities.php:298
+#: include/abilities.php:301
 msgid "Writes debug constants into wp-config.php. Accepts a constants object with any of WP_DEBUG, WP_DEBUG_LOG, WP_DEBUG_DISPLAY, SCRIPT_DEBUG, SAVEQUERIES. WP_DEBUG_LOG also accepts a log file path. Requires confirm=true."
 msgstr ""
 
-#: include/abilities.php:305
+#: include/abilities.php:308
 msgid "Map of constant name to boolean, or to a string for WP_DEBUG_LOG."
 msgstr ""
 
-#: include/abilities.php:309
-#: include/abilities.php:388
+#: include/abilities.php:312
+#: include/abilities.php:403
 msgid "Must be true to modify wp-config.php."
 msgstr ""
 
-#: include/abilities.php:320
+#: include/abilities.php:323
 msgid "Pass confirm=true to modify wp-config.php."
 msgstr ""
 
-#: include/abilities.php:326
+#: include/abilities.php:329
 msgid "No constants supplied."
 msgstr ""
 
-#: include/abilities.php:332
-#: include/wp-config-debug.php:361
+#: include/abilities.php:335
+#: include/wp-config-debug.php:500
 msgid "wp-config.php is missing or not writable."
 msgstr ""
 
 #. translators: %s: constant name.
-#: include/abilities.php:359
+#: include/abilities.php:374
 #, php-format
 msgid "Could not update %s in wp-config.php."
 msgstr ""
 
-#: include/abilities.php:381
+#: include/abilities.php:396
 msgid "Enable debug logging"
 msgstr ""
 
-#: include/abilities.php:382
+#: include/abilities.php:397
 msgid "One-click debug setup: enables WP_DEBUG and WP_DEBUG_LOG in wp-config.php after a timestamped backup. Preserves a custom WP_DEBUG_LOG path and turns WP_DEBUG_DISPLAY off when debug mode was previously off. Requires confirm=true."
 msgstr ""
 
-#: include/abilities.php:399
+#: include/abilities.php:414
 msgid "Pass confirm=true to enable debug logging."
 msgstr ""
 
-#: include/abilities.php:411
+#: include/abilities.php:426
 msgid "List transients"
 msgstr ""
 
-#: include/abilities.php:412
+#: include/abilities.php:427
 msgid "Returns database-stored transients with size and expiry, aggregate summary, and storage diagnostics. Diagnostics explain an empty list: persistent object cache, database error, or transient-like rows that could not be read."
 msgstr ""
 
-#: include/abilities.php:421
+#: include/abilities.php:436
 msgid "Maximum number of rows to return."
 msgstr ""
 
-#: include/abilities.php:426
+#: include/abilities.php:441
 msgid "Return only transients whose timeout has passed."
 msgstr ""
 
-#: include/abilities.php:467
-#: include/ui/partials/overview-tab.php:295
+#: include/abilities.php:482
+#: include/ui/partials/overview-tab.php:300
 msgid "Purge expired transients"
 msgstr ""
 
-#: include/abilities.php:468
+#: include/abilities.php:483
 msgid "Deletes every expired transient from the options table in one query. Requires confirm=true."
 msgstr ""
 
-#: include/abilities.php:474
+#: include/abilities.php:489
 msgid "Must be true to delete expired transients."
 msgstr ""
 
-#: include/abilities.php:485
+#: include/abilities.php:500
 msgid "Pass confirm=true to purge expired transients."
 msgstr ""
 
-#: include/abilities.php:491
+#: include/abilities.php:506
 msgid "The purge query failed."
 msgstr ""
 
-#: include/abilities.php:506
+#: include/abilities.php:521
+msgid "List cron events"
+msgstr ""
+
+#: include/abilities.php:522
+msgid "Returns scheduled WP-Cron events with hook, next run, schedule, arguments and orphan flag, plus the summary counters shown on the Cron screen."
+msgstr ""
+
+#: include/abilities.php:537
+msgid "Read HTTP API log"
+msgstr ""
+
+#: include/abilities.php:538
+msgid "Returns captured outgoing WP_HTTP requests (max 100, newest first) and whether capturing is enabled."
+msgstr ""
+
+#: include/abilities.php:553
+msgid "List autoloaded options"
+msgstr ""
+
+#: include/abilities.php:554
+msgid "Returns the largest autoloaded options (top 200 by size) with the shown totals. The list is capped, so totals describe the shown rows only."
+msgstr ""
+
+#: include/abilities.php:571
 msgid "List runtime constants"
 msgstr ""
 
-#: include/abilities.php:507
+#: include/abilities.php:572
 msgid "Returns all user-defined PHP constants grouped by category, including plugin and theme constants. Sensitive values are masked. Optionally filter by group and name substring."
 msgstr ""
 
-#: include/abilities.php:513
+#: include/abilities.php:578
 msgid "Optional exact group label, e.g. Debug or Plugin & Theme."
 msgstr ""
 
-#: include/abilities.php:517
+#: include/abilities.php:582
 msgid "Optional case-insensitive constant name filter."
 msgstr ""
 
-#: include/abilities.php:705
+#: include/class-gdc-options-schema.php:33
 msgid "Master switch: apply any plugin settings at all."
 msgstr ""
 
-#: include/abilities.php:710
+#: include/class-gdc-options-schema.php:38
 msgid "Suppress E_NOTICE and E_USER_NOTICE."
 msgstr ""
 
-#: include/abilities.php:715
+#: include/class-gdc-options-schema.php:43
 msgid "Suppress E_DEPRECATED and E_USER_DEPRECATED."
 msgstr ""
 
-#: include/abilities.php:720
+#: include/class-gdc-options-schema.php:48
 msgid "Suppress E_WARNING and E_USER_WARNING."
 msgstr ""
 
-#: include/abilities.php:725
+#: include/class-gdc-options-schema.php:53
 msgid "Suppress E_STRICT (PHP below 8.0 only)."
 msgstr ""
 
-#: include/abilities.php:731
+#: include/class-gdc-options-schema.php:59
 msgid "On-screen error display: inherit from WP_DEBUG_DISPLAY, always on, or always off."
 msgstr ""
 
-#: include/abilities.php:736
+#: include/class-gdc-options-schema.php:64
 msgid "Write PHP errors and error_log() calls to the log file. Disabling also points error_log at the OS null device."
 msgstr ""
 
-#: include/abilities.php:741
-msgid "Absolute log file path or path relative to wp-content. Empty uses WP_DEBUG_LOG or wp-content/debug.log."
+#: include/class-gdc-options-schema.php:69
+msgid "Absolute log file path inside wp-content, or a path relative to wp-content. Empty uses WP_DEBUG_LOG or wp-content/debug.log."
 msgstr ""
 
-#: include/abilities.php:748
+#: include/class-gdc-options-schema.php:76
 msgid "Rotate the log file when it exceeds this size in megabytes."
 msgstr ""
 
-#: include/abilities.php:753
+#: include/class-gdc-options-schema.php:81
 msgid "Remove the php-error CSS class from body."
 msgstr ""
 
-#: include/abilities.php:758
+#: include/class-gdc-options-schema.php:86
 msgid "Keep error display enabled in AJAX, REST, cron and CLI contexts."
 msgstr ""
 
-#: include/abilities.php:763
+#: include/class-gdc-options-schema.php:91
 msgid "Install the early-loader mu-plugin dropin so settings apply before regular plugins load."
 msgstr ""
 
-#: include/constants-viewer.php:210
+#: include/constants-viewer.php:107
+msgid "Debug"
+msgstr ""
+
+#: include/constants-viewer.php:118
+msgid "Performance"
+msgstr ""
+
+#: include/constants-viewer.php:131
+msgid "Security"
+msgstr ""
+
+#: include/constants-viewer.php:140
+msgid "Database"
+msgstr ""
+
+#: include/constants-viewer.php:144
+msgid "Auth & Salts"
+msgstr ""
+
+#: include/constants-viewer.php:157
+msgid "Paths"
+msgstr ""
+
+#: include/constants-viewer.php:173
+msgid "Other WP_*"
+msgstr ""
+
+#: include/constants-viewer.php:177
+msgid "Plugin & Theme"
+msgstr ""
+
+#: include/constants-viewer.php:253
 msgid "No constants found."
 msgstr ""
 
-#: include/constants-viewer.php:217
+#: include/constants-viewer.php:260
 msgid "Filter constants"
 msgstr ""
 
-#: include/constants-viewer.php:218
+#: include/constants-viewer.php:261
 msgid "Filter by constant name..."
 msgstr ""
 
 #. translators: %s: number of constants
-#: include/constants-viewer.php:224
+#: include/constants-viewer.php:267
 #, php-format
 msgid "%s constant"
 msgid_plural "%s constants"
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/constants-viewer.php:233
+#: include/constants-viewer.php:276
 msgid "Expand all"
 msgstr ""
 
-#: include/constants-viewer.php:236
+#: include/constants-viewer.php:279
 msgid "Collapse all"
 msgstr ""
 
-#: include/constants-viewer.php:240
+#: include/constants-viewer.php:283
 msgid "Copy all"
 msgstr ""
 
-#: include/constants-viewer.php:244
+#: include/constants-viewer.php:287
 msgid "WP_DEBUG settings"
 msgstr ""
 
-#: include/constants-viewer.php:265
+#: include/constants-viewer.php:308
 msgid "*** (masked)"
 msgstr ""
 
@@ -354,7 +410,7 @@ msgid "Triggered"
 msgstr ""
 
 #: include/cron-viewer.php:80
-#: include/http-log.php:321
+#: include/http-log.php:375
 msgid "Error"
 msgstr ""
 
@@ -427,94 +483,94 @@ msgid "Trigger now: %s"
 msgstr ""
 
 #. translators: %s: cron hook name
-#: include/cron-viewer.php:192
 #: include/cron-viewer.php:193
+#: include/cron-viewer.php:194
 #, php-format
 msgid "Delete event: %s"
 msgstr ""
 
-#: include/cron-viewer.php:223
+#: include/cron-viewer.php:224
 #: include/ui/class-gdc-ui.php:472
-#: include/ui/partials/overview-tab.php:232
+#: include/ui/partials/overview-tab.php:237
 msgid "Disabled"
 msgstr ""
 
-#: include/cron-viewer.php:224
+#: include/cron-viewer.php:225
 msgid "Alternate"
 msgstr ""
 
-#: include/cron-viewer.php:224
+#: include/cron-viewer.php:225
 #: include/ui/class-gdc-ui.php:472
 msgid "Enabled"
 msgstr ""
 
-#: include/cron-viewer.php:225
+#: include/cron-viewer.php:226
 msgid "Scheduler"
 msgstr ""
 
-#: include/cron-viewer.php:231
-#: include/ui/partials/overview-tab.php:184
+#: include/cron-viewer.php:232
+#: include/ui/partials/overview-tab.php:189
 msgid "Events"
 msgstr ""
 
-#: include/cron-viewer.php:233
+#: include/cron-viewer.php:234
 msgid "Scheduled"
 msgstr ""
 
-#: include/cron-viewer.php:239
+#: include/cron-viewer.php:240
 msgid "Unique hooks"
 msgstr ""
 
-#: include/cron-viewer.php:241
+#: include/cron-viewer.php:242
 msgid "Distinct callbacks"
 msgstr ""
 
-#: include/cron-viewer.php:248
+#: include/cron-viewer.php:249
 msgid "Overdue"
 msgstr ""
 
-#: include/cron-viewer.php:250
+#: include/cron-viewer.php:251
 msgid "Late events"
 msgstr ""
 
-#: include/cron-viewer.php:258
+#: include/cron-viewer.php:259
 msgid "Orphaned"
 msgstr ""
 
-#: include/cron-viewer.php:260
+#: include/cron-viewer.php:261
 msgid "No callback"
 msgstr ""
 
-#: include/cron-viewer.php:268
+#: include/cron-viewer.php:269
 msgid "Cron lock"
 msgstr ""
 
-#: include/cron-viewer.php:269
+#: include/cron-viewer.php:270
 msgid "Stuck"
 msgstr ""
 
-#: include/cron-viewer.php:270
+#: include/cron-viewer.php:271
 msgid "A cron run is in progress"
 msgstr ""
 
-#: include/cron-viewer.php:278
+#: include/cron-viewer.php:279
 msgid "Next run"
 msgstr ""
 
-#: include/cron-viewer.php:452
+#: include/cron-viewer.php:469
 msgid "DISABLE_WP_CRON is true - WP-Cron will not fire automatically on page load. Make sure a real system cron job is configured."
 msgstr ""
 
-#: include/cron-viewer.php:460
+#: include/cron-viewer.php:477
 msgid "ALTERNATE_WP_CRON is true - cron runs via a redirect instead of a non-blocking HTTP call."
 msgstr ""
 
-#: include/cron-viewer.php:468
+#: include/cron-viewer.php:485
 msgid "The doing_cron transient is older than 10 minutes - WP-Cron appears to be stuck. Consider clearing it."
 msgstr ""
 
 #. translators: %d: number of orphaned hooks
-#: include/cron-viewer.php:478
+#: include/cron-viewer.php:495
 #, php-format
 msgid "%d orphaned cron hook found - its plugin may have been deactivated without cleaning up."
 msgid_plural "%d orphaned cron hooks found - their plugins may have been deactivated without cleaning up."
@@ -522,7 +578,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of duplicated hooks
-#: include/cron-viewer.php:495
+#: include/cron-viewer.php:512
 #, php-format
 msgid "%d hook has multiple scheduled instances."
 msgid_plural "%d hooks have multiple scheduled instances."
@@ -530,189 +586,195 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: hook name
-#: include/cron-viewer.php:514
+#: include/cron-viewer.php:531
 #, php-format
 msgid "\"%s\" is scheduled with an interval shorter than 1 minute."
 msgstr ""
 
-#: include/cron-viewer.php:1198
+#: include/cron-viewer.php:1280
 msgid "ago"
 msgstr ""
 
-#: include/cron-viewer.php:1201
+#: include/cron-viewer.php:1283
 msgid "in"
 msgstr ""
 
-#: include/http-log.php:261
+#: include/http-log.php:315
 msgid "HTTP capture"
 msgstr ""
 
-#: include/http-log.php:266
+#: include/http-log.php:320
 msgid "Capturing"
 msgstr ""
 
-#: include/http-log.php:266
-#: include/ui/partials/settings-tab.php:62
+#: include/http-log.php:320
+#: include/ui/partials/settings-tab.php:58
 msgid "Paused"
 msgstr ""
 
-#: include/http-log.php:267
+#: include/http-log.php:321
 msgid "Outgoing API requests"
 msgstr ""
 
-#: include/http-log.php:272
+#: include/http-log.php:326
 msgid "Requests logged"
 msgstr ""
 
-#: include/http-log.php:276
+#: include/http-log.php:330
 msgid "Most recent first"
 msgstr ""
 
-#: include/http-log.php:282
+#: include/http-log.php:336
 msgid "Captured requests are stored in a transient and capped at 100 entries."
 msgstr ""
 
-#: include/http-log.php:288
+#: include/http-log.php:342
 msgid "Stop capturing"
 msgstr ""
 
-#: include/http-log.php:288
+#: include/http-log.php:342
 msgid "Start capturing"
 msgstr ""
 
-#: include/http-log.php:293
-#: include/log-viewer.php:337
+#: include/http-log.php:347
+#: include/log-viewer.php:360
 msgid "Clear log"
 msgstr ""
 
-#: include/http-log.php:303
+#: include/http-log.php:357
 msgid "No requests captured yet. Browse other pages to record HTTP API calls."
 msgstr ""
 
-#: include/http-log.php:305
+#: include/http-log.php:359
 msgid "Capturing is disabled. Click \"Start capturing\" to begin recording outgoing HTTP requests."
 msgstr ""
 
-#: include/http-log.php:317
+#: include/http-log.php:371
 msgid "Time"
 msgstr ""
 
-#: include/http-log.php:318
+#: include/http-log.php:372
 msgid "Request"
 msgstr ""
 
-#: include/http-log.php:319
+#: include/http-log.php:373
 msgid "Status"
 msgstr ""
 
-#: include/http-log.php:320
+#: include/http-log.php:374
 msgid "Transport"
 msgstr ""
 
-#: include/log-viewer.php:79
+#: include/log-viewer.php:93
 msgid "Insufficient permissions."
 msgstr ""
 
-#: include/log-viewer.php:85
+#: include/log-viewer.php:99
 msgid "Log file not found."
 msgstr ""
 
-#: include/log-viewer.php:302
+#: include/log-viewer.php:325
 msgid "Copy log path"
 msgstr ""
 
 #. translators: %s: number of log lines
-#: include/log-viewer.php:307
-#: include/log-viewer.php:434
-#: include/ui/partials/overview-tab.php:111
+#: include/log-viewer.php:330
+#: include/log-viewer.php:458
+#: include/ui/partials/overview-tab.php:112
 #, php-format
 msgid "%s line"
 msgid_plural "%s lines"
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/log-viewer.php:309
+#: include/log-viewer.php:332
 msgid "Log file does not exist."
 msgstr ""
 
-#: include/log-viewer.php:317
+#: include/log-viewer.php:340
 msgid "Word wrap"
 msgstr ""
 
-#: include/log-viewer.php:330
+#: include/log-viewer.php:353
 msgid "Download"
 msgstr ""
 
-#: include/log-viewer.php:335
+#: include/log-viewer.php:358
 msgid "Clear the log file?"
 msgstr ""
 
-#: include/log-viewer.php:348
+#: include/log-viewer.php:371
 msgid "Test error"
 msgstr ""
 
-#: include/log-viewer.php:354
+#: include/log-viewer.php:378
 msgid "Enable WP_DEBUG and error logging first."
 msgstr ""
 
-#: include/log-viewer.php:356
+#: include/log-viewer.php:380
 msgid "Generate"
 msgstr ""
 
-#: include/log-viewer.php:360
+#: include/log-viewer.php:384
 msgid "Auto-refresh when log file changes"
 msgstr ""
 
-#: include/log-viewer.php:362
+#: include/log-viewer.php:386
 msgid "Live tail"
 msgstr ""
 
-#: include/log-viewer.php:370
+#: include/log-viewer.php:394
 msgid "Test errors are disabled because WP_DEBUG or error logging is off. Enable both to confirm that log writing works."
 msgstr ""
 
-#: include/log-viewer.php:387
+#: include/log-viewer.php:411
 msgid "Last fatal error:"
 msgstr ""
 
-#: include/log-viewer.php:404
+#: include/log-viewer.php:428
 msgid "The log file is larger than the render limit - only the last 2 MB are shown. Download the full file to inspect everything."
 msgstr ""
 
-#: include/log-viewer.php:438
+#: include/log-viewer.php:462
+#: include/transient-viewer.php:529
 msgid "Previous page"
 msgstr ""
 
-#: include/log-viewer.php:444
+#: include/log-viewer.php:468
+#: include/transient-viewer.php:534
 msgid "Next page"
 msgstr ""
 
-#: include/log-viewer.php:456
+#: include/log-viewer.php:480
 msgid "Log file is empty. WP_DEBUG is off, so PHP does not report new errors."
 msgstr ""
 
-#: include/log-viewer.php:458
+#: include/log-viewer.php:482
 msgid "Log file is empty. Error logging is disabled in the plugin settings."
 msgstr ""
 
-#: include/log-viewer.php:460
+#: include/log-viewer.php:484
 msgid "Log file is empty."
 msgstr ""
 
 #: include/options-viewer.php:93
-msgid "Autoloaded rows"
+msgid "Rows shown"
 msgstr ""
 
+#. translators: %d: row limit
 #: include/options-viewer.php:97
-msgid "Rows loaded on every request"
+#, php-format
+msgid "Top %d rows by size"
 msgstr ""
 
 #: include/options-viewer.php:102
-msgid "Total autoloaded"
+msgid "Shown total"
 msgstr ""
 
+#. translators: %d: row limit
 #: include/options-viewer.php:106
-msgid "Recommended under 800 KB"
+#, php-format
+msgid "Top %d rows; recommended under 800 KB"
 msgstr ""
 
 #. translators: %d: row limit
@@ -722,7 +784,7 @@ msgid "Showing the top %d rows by size."
 msgstr ""
 
 #: include/options-viewer.php:126
-#: include/ui/partials/overview-tab.php:211
+#: include/ui/partials/overview-tab.php:216
 msgid "No autoloaded options found."
 msgstr ""
 
@@ -731,7 +793,7 @@ msgid "Option name"
 msgstr ""
 
 #: include/options-viewer.php:135
-#: include/transient-viewer.php:419
+#: include/transient-viewer.php:471
 msgid "Size"
 msgstr ""
 
@@ -739,150 +801,130 @@ msgstr ""
 msgid "Relative size"
 msgstr ""
 
-#: include/overview.php:234
+#: include/overview.php:261
 msgid "Runtime"
 msgstr ""
 
-#: include/overview.php:238
+#: include/overview.php:265
 msgid "Debug control enabled"
 msgstr ""
 
-#: include/overview.php:239
+#: include/overview.php:266
 msgid "Master switch is off."
 msgstr ""
 
-#: include/overview.php:245
+#: include/overview.php:272
 msgid "PHP does not report debug errors."
 msgstr ""
 
-#: include/overview.php:251
+#: include/overview.php:278
 msgid "WordPress does not write debug.log on its own."
 msgstr ""
 
-#: include/overview.php:257
+#: include/overview.php:284
 msgid "Error filtering configured"
 msgstr ""
 
-#: include/overview.php:258
+#: include/overview.php:285
 msgid "No error types are suppressed."
 msgstr ""
 
-#: include/overview.php:265
-#: include/ui/partials/settings-tab.php:176
+#: include/overview.php:292
+#: include/ui/partials/settings-tab.php:172
 msgid "Logging"
 msgstr ""
 
-#: include/overview.php:269
+#: include/overview.php:296
 msgid "Plugin logging enabled"
 msgstr ""
 
-#: include/overview.php:270
+#: include/overview.php:297
 msgid "Errors are not written by the plugin."
 msgstr ""
 
-#: include/overview.php:275
+#: include/overview.php:302
 msgid "Log file ready"
 msgstr ""
 
-#: include/overview.php:276
+#: include/overview.php:303
 msgid "The log file is missing or the directory is not writable."
 msgstr ""
 
-#: include/overview.php:282
+#: include/overview.php:309
 msgid "Log rotation headroom"
 msgstr ""
 
-#: include/overview.php:283
+#: include/overview.php:310
 msgid "The log is close to the rotation limit."
 msgstr ""
 
-#: include/overview.php:290
+#: include/overview.php:317
 #: include/ui/class-gdc-ui.php:214
 msgid "Diagnostics"
 msgstr ""
 
-#: include/overview.php:294
+#: include/overview.php:321
 msgid "No orphaned cron hooks"
 msgstr ""
 
 #. translators: %d: number of orphaned hooks
-#: include/overview.php:297
+#: include/overview.php:324
 #, php-format
 msgid "%d cron hooks have no callback."
 msgstr ""
 
-#: include/overview.php:305
+#: include/overview.php:332
 msgid "Cron lock is free"
 msgstr ""
 
-#: include/overview.php:306
+#: include/overview.php:333
 msgid "A cron run appears to be stuck."
 msgstr ""
 
-#: include/overview.php:312
+#: include/overview.php:339
 msgid "No expired transients"
 msgstr ""
 
 #. translators: %d: number of expired transients
-#: include/overview.php:315
+#: include/overview.php:342
 #, php-format
 msgid "%d expired transients can be purged."
 msgstr ""
 
-#: include/overview.php:324
-msgid "Autoload payload is lean"
+#: include/overview.php:351
+msgid "Top autoload rows are lean"
 msgstr ""
 
-#: include/overview.php:325
-msgid "Autoloaded options are heavier than recommended."
+#: include/overview.php:352
+msgid "The largest autoloaded options are heavier than recommended."
 msgstr ""
 
-#: include/overview.php:331
+#: include/overview.php:358
 msgid "HTTP capture is off"
 msgstr ""
 
-#: include/overview.php:332
+#: include/overview.php:359
 msgid "HTTP capture is on. Turn it off after debugging."
 msgstr ""
 
-#: include/overview.php:339
+#: include/overview.php:366
 msgid "Early loading"
 msgstr ""
 
-#: include/overview.php:343
+#: include/overview.php:370
 msgid "MU dropin installed"
 msgstr ""
 
-#: include/overview.php:344
+#: include/overview.php:371
 msgid "Errors from earlier plugins are not intercepted."
 msgstr ""
 
-#: include/overview.php:353
+#: include/overview.php:380
 msgid "Dropin is up to date"
 msgstr ""
 
-#: include/overview.php:354
+#: include/overview.php:381
 msgid "The dropin version is older than the plugin."
-msgstr ""
-
-#: include/overview.php:436
-msgid "Secure"
-msgstr ""
-
-#: include/overview.php:439
-msgid "Strong"
-msgstr ""
-
-#: include/overview.php:442
-msgid "Moderate"
-msgstr ""
-
-#: include/overview.php:445
-msgid "Weak"
-msgstr ""
-
-#: include/overview.php:448
-msgid "Critical"
 msgstr ""
 
 #: include/trait-admin-page.php:41
@@ -894,12 +936,12 @@ msgid "GLOBUS: Recent Errors"
 msgstr ""
 
 #: include/trait-admin-page.php:133
-#: include/ui/partials/overview-tab.php:276
+#: include/ui/partials/overview-tab.php:281
 msgid "Last fatal error"
 msgstr ""
 
 #: include/trait-admin-page.php:141
-#: include/ui/partials/overview-tab.php:287
+#: include/ui/partials/overview-tab.php:292
 msgid "No fatal errors recorded."
 msgstr ""
 
@@ -939,7 +981,7 @@ msgstr ""
 #: include/ui/class-gdc-ui.php:273
 #: include/ui/partials/overview-tab.php:35
 #: include/ui/partials/settings-tab.php:29
-#: include/ui/partials/settings-tab.php:47
+#: include/ui/partials/settings-tab.php:43
 #: include/ui/partials/snav.php:17
 msgid "Settings"
 msgstr ""
@@ -1035,114 +1077,124 @@ msgstr ""
 msgid "Log file cleared."
 msgstr ""
 
-#: include/trait-admin-settings.php:46
+#: include/trait-admin-page.php:495
+msgid "Log file could not be cleared. Check file permissions."
+msgstr ""
+
+#: include/trait-admin-settings.php:57
 msgid "Forbidden"
 msgstr ""
 
-#: include/trait-admin-settings.php:52
+#: include/trait-admin-settings.php:63
 msgid "Unknown setting."
 msgstr ""
 
-#: include/transient-viewer.php:315
+#: include/transient-viewer.php:367
 msgid "Transient query failed:"
 msgstr ""
 
-#: include/transient-viewer.php:322
+#: include/transient-viewer.php:374
 msgid "A persistent object cache is active."
 msgstr ""
 
-#: include/transient-viewer.php:323
+#: include/transient-viewer.php:375
 msgid "Transients are stored in the object cache (for example Redis or Memcached), not in the wp_options table. This viewer lists database rows only, so an empty table is expected and is not an error."
 msgstr ""
 
-#: include/transient-viewer.php:334
+#: include/transient-viewer.php:386
 msgid "Total"
 msgstr ""
 
-#: include/transient-viewer.php:338
+#: include/transient-viewer.php:390
 msgid "Stored transients"
 msgstr ""
 
-#: include/transient-viewer.php:343
-#: include/transient-viewer.php:434
+#: include/transient-viewer.php:395
+#: include/transient-viewer.php:486
 msgid "Expired"
 msgstr ""
 
-#: include/transient-viewer.php:347
+#: include/transient-viewer.php:399
 msgid "Can be purged"
 msgstr ""
 
-#: include/transient-viewer.php:352
+#: include/transient-viewer.php:404
 msgid "Total size"
 msgstr ""
 
-#: include/transient-viewer.php:356
+#: include/transient-viewer.php:408
 msgid "Database rows"
 msgstr ""
 
 #. translators: %s: number of expired transients
-#: include/transient-viewer.php:368
+#: include/transient-viewer.php:420
 #, php-format
 msgid "%s expired transient can be removed."
 msgid_plural "%s expired transients can be removed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/transient-viewer.php:376
+#: include/transient-viewer.php:428
 msgid "Purge expired"
 msgstr ""
 
-#: include/transient-viewer.php:385
+#: include/transient-viewer.php:437
 msgid "No database-stored transients. Transients are kept in the active object cache."
 msgstr ""
 
 #. translators: %d: number of database rows
-#: include/transient-viewer.php:389
+#: include/transient-viewer.php:441
 #, php-format
 msgid "Found %d transient-like option but could not list it. Check the database error above."
 msgid_plural "Found %d transient-like options but could not list them. Check the database error above."
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/transient-viewer.php:393
+#: include/transient-viewer.php:445
 msgid "No transients found in the database. Expired entries may already have been removed, or the site may not use database transients."
 msgstr ""
 
 #. translators: %d: number of database rows
-#: include/transient-viewer.php:404
+#: include/transient-viewer.php:456
 #, php-format
 msgid "Database check: %d row with a transient prefix."
 msgid_plural "Database check: %d rows with a transient prefix."
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/transient-viewer.php:418
+#: include/transient-viewer.php:470
 msgid "Key"
 msgstr ""
 
-#: include/transient-viewer.php:420
+#: include/transient-viewer.php:472
 msgid "Expires"
 msgstr ""
 
-#: include/transient-viewer.php:432
+#: include/transient-viewer.php:484
 msgid "No expiry"
 msgstr ""
 
 #. translators: %s: human-readable time difference
-#: include/transient-viewer.php:439
+#: include/transient-viewer.php:491
 #, php-format
 msgid "in %s"
 msgstr ""
 
 #. translators: %s: transient key
-#: include/transient-viewer.php:448
-#: include/transient-viewer.php:449
+#: include/transient-viewer.php:500
+#: include/transient-viewer.php:501
 #, php-format
 msgid "Delete transient: %s"
 msgstr ""
 
-#: include/transient-viewer.php:451
+#: include/transient-viewer.php:503
 msgid "Delete"
+msgstr ""
+
+#. translators: 1: current page, 2: total pages
+#: include/transient-viewer.php:520
+#, php-format
+msgid "Page %1$d of %2$d"
 msgstr ""
 
 #: include/ui/class-gdc-ui.php:132
@@ -1224,7 +1276,7 @@ msgid "Error type filtering"
 msgstr ""
 
 #: include/ui/class-gdc-ui.php:260
-#: include/ui/partials/settings-tab.php:141
+#: include/ui/partials/settings-tab.php:137
 msgid "display_errors mode"
 msgstr ""
 
@@ -1233,12 +1285,12 @@ msgid "Error logging"
 msgstr ""
 
 #: include/ui/class-gdc-ui.php:262
-#: include/ui/partials/settings-tab.php:194
+#: include/ui/partials/settings-tab.php:190
 msgid "Log file path"
 msgstr ""
 
 #: include/ui/class-gdc-ui.php:263
-#: include/ui/partials/settings-tab.php:209
+#: include/ui/partials/settings-tab.php:205
 msgid "Maximum log size"
 msgstr ""
 
@@ -1255,7 +1307,7 @@ msgid "Early error interception"
 msgstr ""
 
 #: include/ui/class-gdc-ui.php:267
-#: include/ui/partials/settings-tab.php:243
+#: include/ui/partials/settings-tab.php:239
 msgid "System information"
 msgstr ""
 
@@ -1269,6 +1321,26 @@ msgstr ""
 
 #: include/ui/class-gdc-ui.php:365
 msgid "Help"
+msgstr ""
+
+#: include/ui/class-gdc-ui.php:513
+msgid "Secure"
+msgstr ""
+
+#: include/ui/class-gdc-ui.php:516
+msgid "Strong"
+msgstr ""
+
+#: include/ui/class-gdc-ui.php:519
+msgid "Moderate"
+msgstr ""
+
+#: include/ui/class-gdc-ui.php:522
+msgid "Weak"
+msgstr ""
+
+#: include/ui/class-gdc-ui.php:525
+msgid "Critical"
 msgstr ""
 
 #: include/ui/partials/header.php:25
@@ -1314,7 +1386,7 @@ msgid "Master switch"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:96
-#: include/ui/partials/overview-tab.php:257
+#: include/ui/partials/overview-tab.php:262
 msgid "Environment"
 msgstr ""
 
@@ -1322,160 +1394,166 @@ msgstr ""
 msgid "Log size"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:116
+#. translators: %s: number of log lines
+#: include/ui/partials/overview-tab.php:110
+#, php-format
+msgid "%s lines (tail)"
+msgstr ""
+
+#: include/ui/partials/overview-tab.php:121
 msgid "No log file"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:123
+#: include/ui/partials/overview-tab.php:128
 msgid "Cron orphans"
 msgstr ""
 
 #. translators: %s: number of scheduled hooks
-#: include/ui/partials/overview-tab.php:130
+#: include/ui/partials/overview-tab.php:135
 #, php-format
 msgid "%s scheduled hook"
 msgid_plural "%s scheduled hooks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/ui/partials/overview-tab.php:139
+#: include/ui/partials/overview-tab.php:144
 msgid "Expired transients"
 msgstr ""
 
 #. translators: %s: number of stored transients
-#: include/ui/partials/overview-tab.php:146
+#: include/ui/partials/overview-tab.php:151
 #, php-format
 msgid "of %s stored transient"
 msgid_plural "of %s stored transients"
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/ui/partials/overview-tab.php:155
+#: include/ui/partials/overview-tab.php:160
 msgid "Autoload payload"
 msgstr ""
 
 #. translators: %s: number of autoloaded options
-#: include/ui/partials/overview-tab.php:162
+#: include/ui/partials/overview-tab.php:167
 #, php-format
 msgid "%s autoloaded option"
 msgid_plural "%s autoloaded options"
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/ui/partials/overview-tab.php:175
+#: include/ui/partials/overview-tab.php:180
 msgid "Cron events, next 24 hours"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:176
+#: include/ui/partials/overview-tab.php:181
 msgid "Scheduled events grouped in 3-hour buckets."
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:178
+#: include/ui/partials/overview-tab.php:183
 msgid "events"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:189
+#: include/ui/partials/overview-tab.php:194
 msgid "Nothing scheduled in the next 24 hours."
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:196
+#: include/ui/partials/overview-tab.php:201
 msgid "Heaviest autoloaded options"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:197
+#: include/ui/partials/overview-tab.php:202
 msgid "Top rows that load on every request, in KB."
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:199
+#: include/ui/partials/overview-tab.php:204
 msgid "Top 8"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:206
+#: include/ui/partials/overview-tab.php:211
 msgid "KB"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:221
+#: include/ui/partials/overview-tab.php:226
 msgid "System health"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:222
+#: include/ui/partials/overview-tab.php:227
 msgid "Every check below opens the screen where it can be fixed."
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:228
-#: include/ui/partials/settings-tab.php:62
+#: include/ui/partials/overview-tab.php:233
+#: include/ui/partials/settings-tab.php:58
 msgid "Active"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:236
+#: include/ui/partials/overview-tab.php:241
 msgid "Attention"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:260
-#: include/ui/partials/settings-tab.php:250
+#: include/ui/partials/overview-tab.php:265
+#: include/ui/partials/settings-tab.php:246
 msgid "Plugin version"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:261
+#: include/ui/partials/overview-tab.php:266
 msgid "WordPress"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:262
+#: include/ui/partials/overview-tab.php:267
 msgid "PHP"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:265
-#: include/ui/partials/settings-tab.php:264
+#: include/ui/partials/overview-tab.php:270
+#: include/ui/partials/settings-tab.php:260
 msgid "MU dropin"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:265
-#: include/ui/partials/settings-tab.php:220
-#: include/ui/partials/settings-tab.php:264
+#: include/ui/partials/overview-tab.php:270
+#: include/ui/partials/settings-tab.php:216
+#: include/ui/partials/settings-tab.php:260
 msgid "Installed"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:265
-#: include/ui/partials/settings-tab.php:220
-#: include/ui/partials/settings-tab.php:264
+#: include/ui/partials/overview-tab.php:270
+#: include/ui/partials/settings-tab.php:216
+#: include/ui/partials/settings-tab.php:260
 msgid "Not installed"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:266
-#: include/ui/partials/settings-tab.php:265
+#: include/ui/partials/overview-tab.php:271
+#: include/ui/partials/settings-tab.php:261
 msgid "Log file"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:266
-#: include/ui/partials/settings-tab.php:265
+#: include/ui/partials/overview-tab.php:271
+#: include/ui/partials/settings-tab.php:261
 msgid "Not configured"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:272
+#: include/ui/partials/overview-tab.php:277
 msgid "Recent activity"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:283
+#: include/ui/partials/overview-tab.php:288
 msgid "Open log"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:291
+#: include/ui/partials/overview-tab.php:296
 msgid "Quick actions"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:293
+#: include/ui/partials/overview-tab.php:298
 msgid "Toggle wp-config constants"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:294
+#: include/ui/partials/overview-tab.php:299
 msgid "Review cron tasks"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:296
+#: include/ui/partials/overview-tab.php:301
 msgid "Inspect HTTP requests"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:297
+#: include/ui/partials/overview-tab.php:302
 msgid "Browse constants"
 msgstr ""
 
@@ -1503,173 +1581,172 @@ msgstr ""
 msgid "Filter PHP errors, control display and logging, and load the filter before other plugins."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:39
-#: include/ui/partials/settings-tab.php:276
-msgid "Save changes"
-msgstr ""
-
-#: include/ui/partials/settings-tab.php:61
+#: include/ui/partials/settings-tab.php:57
 msgid "Plugin status"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:69
+#: include/ui/partials/settings-tab.php:65
 msgid "Enable debug control"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:70
+#: include/ui/partials/settings-tab.php:66
 msgid "When disabled, the plugin does not change PHP or WordPress behaviour."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:79
+#: include/ui/partials/settings-tab.php:75
 msgid "Plugin logging on"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:79
+#: include/ui/partials/settings-tab.php:75
 msgid "Plugin logging off"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:82
+#: include/ui/partials/settings-tab.php:78
 msgid "Error filtering has no effect while WP_DEBUG is off."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:88
+#: include/ui/partials/settings-tab.php:84
 msgid "Error filtering"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:89
+#: include/ui/partials/settings-tab.php:85
 msgid "Selected types are neither displayed nor logged. Fatal errors are always visible."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:96
+#: include/ui/partials/settings-tab.php:92
 msgid "Also hides E_USER_NOTICE."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:104
+#: include/ui/partials/settings-tab.php:100
 msgid "Also hides E_USER_DEPRECATED."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:115
+#: include/ui/partials/settings-tab.php:111
 msgid "Also hides E_USER_WARNING. Use with caution."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:127
+#: include/ui/partials/settings-tab.php:123
 msgid "Not available in PHP 8.0 and newer."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:128
+#: include/ui/partials/settings-tab.php:124
 msgid "Legacy strict standards messages."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:138
+#: include/ui/partials/settings-tab.php:134
 msgid "Display"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:141
+#: include/ui/partials/settings-tab.php:137
 msgid "Controls on-screen error output. API contexts always disable display."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:143
+#: include/ui/partials/settings-tab.php:139
 msgid "Inherit from WP_DEBUG_DISPLAY"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:144
+#: include/ui/partials/settings-tab.php:140
 msgid "Always on"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:145
+#: include/ui/partials/settings-tab.php:141
 msgid "Always off"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:154
+#: include/ui/partials/settings-tab.php:150
 msgid "Remove the php-error body class"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:155
+#: include/ui/partials/settings-tab.php:151
 msgid "WordPress adds this class when errors are detected. It can break theme styling."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:166
+#: include/ui/partials/settings-tab.php:162
 msgid "Show errors in API contexts"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:167
+#: include/ui/partials/settings-tab.php:163
 msgid "By default, display is disabled for AJAX, REST, Cron and CLI requests."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:177
+#: include/ui/partials/settings-tab.php:173
 msgid "No file"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:184
+#: include/ui/partials/settings-tab.php:180
 msgid "Enable error logging"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:185
+#: include/ui/partials/settings-tab.php:181
 msgid "Writes PHP errors to the log file below."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:194
+#: include/ui/partials/settings-tab.php:190
 msgid "Absolute path, or a path relative to wp-content. Leave empty for auto-detection."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:195
+#: include/ui/partials/settings-tab.php:191
 msgid "Leave empty for auto-detection"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:200
+#: include/ui/partials/settings-tab.php:196
 msgid "file does not exist yet"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:202
+#: include/ui/partials/settings-tab.php:198
 msgid "Not configured."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:209
+#: include/ui/partials/settings-tab.php:205
 msgid "When exceeded, the file is rotated with a date suffix and a new one is created."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:212
+#: include/ui/partials/settings-tab.php:208
 msgid "MB"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:219
+#: include/ui/partials/settings-tab.php:215
 msgid "Early interception"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:227
+#: include/ui/partials/settings-tab.php:223
 msgid "Install the mu-plugin dropin"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:228
+#: include/ui/partials/settings-tab.php:224
 msgid "Loads the error filter before regular plugins, so errors from plugins loaded earlier are intercepted too."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:236
+#: include/ui/partials/settings-tab.php:232
 msgid "Dropin file"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:244
+#: include/ui/partials/settings-tab.php:240
 msgid "API context"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:244
+#: include/ui/partials/settings-tab.php:240
 msgid "Normal request"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:251
+#: include/ui/partials/settings-tab.php:247
 msgid "PHP version"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:261
+#: include/ui/partials/settings-tab.php:257
 msgid "error_reporting"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:272
+#: include/ui/partials/settings-tab.php:268
 msgid "Unsaved changes"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:273
+#: include/ui/partials/settings-tab.php:269
 msgid "Changes are stored in a single option and sanitized on save."
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:272
+msgid "Save changes"
 msgstr ""
 
 #: include/ui/partials/snav.php:19
@@ -1692,132 +1769,136 @@ msgstr ""
 msgid "Quick search"
 msgstr ""
 
-#: include/wp-config-debug.php:370
+#: include/wp-config-debug.php:509
 msgid "Could not update WP_DEBUG in wp-config.php."
 msgstr ""
 
-#: include/wp-config-debug.php:376
+#: include/wp-config-debug.php:517
 msgid "Could not update WP_DEBUG_LOG in wp-config.php."
 msgstr ""
 
-#: include/wp-config-debug.php:454
+#: include/wp-config-debug.php:528
+msgid "Could not update WP_DEBUG_DISPLAY in wp-config.php."
+msgstr ""
+
+#: include/wp-config-debug.php:602
 msgid "WP_DEBUG is off."
 msgstr ""
 
-#: include/wp-config-debug.php:456
+#: include/wp-config-debug.php:604
 msgid "WP_DEBUG_LOG is off."
 msgstr ""
 
-#: include/wp-config-debug.php:462
+#: include/wp-config-debug.php:610
 msgid "PHP does not report debug errors, so error filtering and test errors have no effect until WP_DEBUG is enabled."
 msgstr ""
 
-#: include/wp-config-debug.php:464
+#: include/wp-config-debug.php:612
 msgid "WordPress does not write debug.log on its own. The plugin can still log to the path configured below."
 msgstr ""
 
-#: include/wp-config-debug.php:471
+#: include/wp-config-debug.php:619
 msgid "Writes to wp-config.php after creating a backup. WP_DEBUG_DISPLAY is switched off when debug mode is enabled for the first time."
 msgstr ""
 
-#: include/wp-config-debug.php:473
+#: include/wp-config-debug.php:621
 msgid "wp-config.php is not writable, so the constants must be enabled manually."
 msgstr ""
 
-#: include/wp-config-debug.php:489
+#: include/wp-config-debug.php:637
 msgid "Enable WP_DEBUG + WP_DEBUG_LOG"
 msgstr ""
 
-#: include/wp-config-debug.php:491
+#: include/wp-config-debug.php:639
 msgid "Enable WP_DEBUG_LOG"
 msgstr ""
 
-#: include/wp-config-debug.php:499
+#: include/wp-config-debug.php:647
 msgid "Open WP_DEBUG settings"
 msgstr ""
 
-#: include/wp-config-debug.php:523
+#: include/wp-config-debug.php:671
 msgid "wp-config.php not found. The constants cannot be read or changed."
 msgstr ""
 
 #. translators: %s: file path
-#: include/wp-config-debug.php:531
+#: include/wp-config-debug.php:679
 #, php-format
 msgid "%s is not writable. Changes cannot be saved until the file permissions are fixed."
 msgstr ""
 
-#: include/wp-config-debug.php:543
+#: include/wp-config-debug.php:691
 msgid "wp-config.php constants"
 msgstr ""
 
-#: include/wp-config-debug.php:548
+#: include/wp-config-debug.php:696
 msgid "Writable"
 msgstr ""
 
-#: include/wp-config-debug.php:548
+#: include/wp-config-debug.php:696
 msgid "Read-only"
 msgstr ""
 
-#: include/wp-config-debug.php:569
+#: include/wp-config-debug.php:717
 msgid "Not defined yet. It will be added on save."
 msgstr ""
 
-#: include/wp-config-debug.php:571
+#: include/wp-config-debug.php:719
 msgid "Current:"
 msgstr ""
 
-#: include/wp-config-debug.php:577
+#: include/wp-config-debug.php:725
 msgid "Custom log file path"
 msgstr ""
 
-#: include/wp-config-debug.php:577
+#: include/wp-config-debug.php:725
 msgid "Relative to wp-content or an absolute path. Leave empty to write to the default debug.log."
 msgstr ""
 
-#: include/wp-config-debug.php:584
+#: include/wp-config-debug.php:732
 msgid "e.g. custom/debug.log - leave empty for true"
 msgstr ""
 
-#: include/wp-config-debug.php:598
+#: include/wp-config-debug.php:746
 msgid "A timestamped backup is created before every write."
 msgstr ""
 
-#: include/wp-config-debug.php:601
+#: include/wp-config-debug.php:749
 msgid "Save to wp-config.php"
 msgstr ""
 
-#: include/wp-config-debug.php:610
+#: include/wp-config-debug.php:758
 msgid "How writes work"
 msgstr ""
 
-#: include/wp-config-debug.php:614
+#: include/wp-config-debug.php:762
 msgid "A backup copy named wp-config.php.gdc-backup-YYYYmmdd-HHMMSS is written next to the file."
 msgstr ""
 
-#: include/wp-config-debug.php:618
+#: include/wp-config-debug.php:766
 msgid "Commented-out defines are never touched. Only the first active define is updated."
 msgstr ""
 
-#: include/wp-config-debug.php:622
+#: include/wp-config-debug.php:770
 msgid "Missing constants are inserted before the \"stop editing\" marker."
 msgstr ""
 
-#: include/wp-config-debug.php:628
+#: include/wp-config-debug.php:776
 msgid "Related screens"
 msgstr ""
 
-#: include/wp-config-debug.php:630
+#: include/wp-config-debug.php:778
 msgid "Error log"
 msgstr ""
 
-#: include/wp-config-debug.php:631
+#: include/wp-config-debug.php:779
 msgid "All PHP constants"
 msgstr ""
 
-#: include/wp-config-debug.php:632
+#: include/wp-config-debug.php:780
 msgid "Plugin settings"
 msgstr ""
 
-#: include/wp-config-debug.php:635
+#: include/wp-config-debug.php:783
 msgid "Runtime values are read from the constants above, not from the plugin options."
 msgstr ""

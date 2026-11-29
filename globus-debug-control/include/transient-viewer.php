@@ -186,45 +186,92 @@ final class GDC_Transient_Viewer {
 	}
 
 	/**
-	 * Deletes all expired transients from the options table.
+	 * Deletes all expired transients.
 	 *
-	 * @return int Number of deleted rows, or -1 when the query failed.
+	 * Goes through delete_transient()/delete_site_transient() so object-cache
+	 * copies are invalidated as well, and always deletes the matching timeout
+	 * row even when the value row is already gone.
+	 *
+	 * @return int Number of deleted transients, or -1 when the query failed.
 	 */
 	public static function purge_expired(): int {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Bulk-delete expired transients; no safe prepared form for this JOIN DELETE.
-		$result = $wpdb->query(
-			"DELETE a, b
-			 FROM {$wpdb->options} a
-			 INNER JOIN {$wpdb->options} b
-			         ON b.option_name = REPLACE(a.option_name, '_transient_timeout_', '_transient_')
-			 WHERE a.option_name LIKE '_transient_timeout_%'
-			   AND CAST(a.option_value AS UNSIGNED) < UNIX_TIMESTAMP()"
-		);
+		$deleted = self::purge_expired_from_table( false );
 
-		if ( false === $result ) {
+		if ( $deleted < 0 ) {
 			return -1;
 		}
 
-		$deleted = (int) $result;
-
 		if ( function_exists( 'is_multisite' ) && is_multisite() && ! empty( $wpdb->sitemeta ) ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Bulk-delete expired site transients; no safe prepared form for this JOIN DELETE.
-			$site_result = $wpdb->query(
-				"DELETE a, b
-				 FROM {$wpdb->sitemeta} a
-				 INNER JOIN {$wpdb->sitemeta} b
-				         ON b.meta_key = REPLACE(a.meta_key, '_site_transient_timeout_', '_site_transient_')
-				 WHERE a.meta_key LIKE '_site_transient_timeout_%'
-				   AND CAST(a.meta_value AS UNSIGNED) < UNIX_TIMESTAMP()"
-			);
+			$site_deleted = self::purge_expired_from_table( true );
 
-			if ( false === $site_result ) {
+			if ( $site_deleted < 0 ) {
 				return -1;
 			}
 
-			$deleted += (int) $site_result;
+			$deleted += $site_deleted;
+		}
+
+		return $deleted;
+	}
+
+	/**
+	 * Purges expired transients from one table.
+	 *
+	 * @param bool $site Whether these are network (site) transients.
+	 * @return int Deleted count, or -1 on failure.
+	 */
+	private static function purge_expired_from_table( bool $site ): int {
+		global $wpdb;
+
+		$prefix = $site ? '_site_transient_timeout_' : '_transient_timeout_';
+		$like   = $wpdb->esc_like( $prefix ) . '%';
+
+		if ( $site ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin bulk cleanup.
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT meta_key AS transient_name FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s AND CAST(meta_value AS UNSIGNED) < UNIX_TIMESTAMP()",
+					$like
+				),
+				ARRAY_A
+			);
+		} else {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin bulk cleanup.
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT option_name AS transient_name FROM {$wpdb->options} WHERE option_name LIKE %s AND CAST(option_value AS UNSIGNED) < UNIX_TIMESTAMP()",
+					$like
+				),
+				ARRAY_A
+			);
+		}
+
+		if ( ! is_array( $rows ) ) {
+			return -1;
+		}
+
+		$deleted = 0;
+
+		foreach ( $rows as $row ) {
+			$name = isset( $row['transient_name'] ) ? (string) $row['transient_name'] : '';
+
+			if ( 0 !== strpos( $name, $prefix ) ) {
+				continue;
+			}
+
+			$key = substr( $name, strlen( $prefix ) );
+
+			if ( '' === $key ) {
+				continue;
+			}
+
+			$result = $site ? delete_site_transient( $key ) : delete_transient( $key );
+
+			if ( $result ) {
+				++$deleted;
+			}
 		}
 
 		return $deleted;
@@ -295,6 +342,11 @@ final class GDC_Transient_Viewer {
 		$transients  = self::get_transients();
 		$summary     = self::get_summary( $transients );
 		$diagnostics = self::get_diagnostics();
+		$per_page    = 200;
+		$page        = max( 1, isset( $_GET['tpage'] ) ? (int) $_GET['tpage'] : 1 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
+		$total_pages = max( 1, (int) ceil( $summary['total'] / $per_page ) );
+		$page        = min( $page, $total_pages );
+		$page_rows   = array_slice( $transients, ( $page - 1 ) * $per_page, $per_page );
 		?>
 		<script>var gdcTransient=
 		<?php
@@ -378,7 +430,7 @@ final class GDC_Transient_Viewer {
 				</div>
 			<?php endif; ?>
 
-			<?php if ( empty( $transients ) ) : ?>
+			<?php if ( empty( $page_rows ) ) : ?>
 				<div class="gdc-empty-state">
 					<?php
 					if ( $diagnostics['external_cache'] ) {
@@ -422,7 +474,7 @@ final class GDC_Transient_Viewer {
 								</tr>
 							</thead>
 							<tbody>
-								<?php foreach ( $transients as $t ) : ?>
+								<?php foreach ( $page_rows as $t ) : ?>
 									<tr class="gdc-transient-row<?php echo $t['is_expired'] ? ' gdc-transient-expired' : ''; ?>" data-key="<?php echo esc_attr( $t['key'] ); ?>">
 										<td><code class="gdc-transient-key" title="<?php echo esc_attr( $t['key'] ); ?>"><?php echo esc_html( $t['key'] ); ?></code></td>
 										<td class="gdc-col-num"><?php echo esc_html( size_format( $t['value_size'] ) ); ?></td>
@@ -457,6 +509,35 @@ final class GDC_Transient_Viewer {
 						</table>
 					</div>
 				</div>
+
+				<?php if ( $total_pages > 1 ) : ?>
+					<div class="gdc-row gdc-row--between gdc-mt-3">
+						<span class="gdc-dim gdc-fs-xs">
+							<?php
+							echo esc_html(
+								sprintf(
+									/* translators: 1: current page, 2: total pages */
+									__( 'Page %1$d of %2$d', 'globus-debug-control' ),
+									$page,
+									$total_pages
+								)
+							);
+							?>
+						</span>
+						<div class="gdc-pager">
+							<?php if ( $page > 1 ) : ?>
+								<a class="gdc-btn gdc-btn--sm gdc-btn--icon" href="<?php echo esc_url( GDC_UI::module_url( 'transients', array( 'tpage' => $page - 1 ) ) ); ?>" aria-label="<?php esc_attr_e( 'Previous page', 'globus-debug-control' ); ?>">
+									<?php echo GDC_UI::icon( 'arrowL', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+								</a>
+							<?php endif; ?>
+							<?php if ( $page < $total_pages ) : ?>
+								<a class="gdc-btn gdc-btn--sm gdc-btn--icon" href="<?php echo esc_url( GDC_UI::module_url( 'transients', array( 'tpage' => $page + 1 ) ) ); ?>" aria-label="<?php esc_attr_e( 'Next page', 'globus-debug-control' ); ?>">
+									<?php echo GDC_UI::icon( 'arrowR', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+								</a>
+							<?php endif; ?>
+						</div>
+					</div>
+				<?php endif; ?>
 			<?php endif; ?>
 		</div>
 		<?php

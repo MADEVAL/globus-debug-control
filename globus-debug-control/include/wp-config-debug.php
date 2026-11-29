@@ -233,16 +233,103 @@ final class GDC_WpConfig_Debug {
 	}
 
 	/**
-	 * Parses a raw define() value string to a boolean.
+	 * Returns true when a raw define() value is a quoted string literal.
 	 *
-	 * @param string $raw Raw value from source (e.g. "true", "1", "false").
-	 * @return bool Parsed boolean value.
+	 * @param string $raw Raw value from wp-config.php.
+	 * @return bool
 	 */
-	public static function parse_raw_value( string $raw ): bool {
-		$lower = strtolower( trim( $raw ) );
+	private static function raw_is_string( string $raw ): bool {
+		$raw = trim( $raw );
+
+		if ( strlen( $raw ) < 2 ) {
+			return false;
+		}
+
+		$first = $raw[0];
+		$last  = substr( $raw, -1 );
+
+		return ( "'" === $first && "'" === $last ) || ( '"' === $first && '"' === $last );
+	}
+
+	/**
+	 * Restores wp-config.php from a backup after a failed write.
+	 *
+	 * @param string $config_path Absolute path to wp-config.php.
+	 * @param string $backup_path Backup created before the write.
+	 * @return bool True when the backup was restored.
+	 */
+	public static function restore_backup( string $config_path, string $backup_path ): bool {
+		if ( '' === $backup_path || ! file_exists( $backup_path ) ) {
+			return false;
+		}
+
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_copy -- Rollback of wp-config.php.
+		$restored = @copy( $backup_path, $config_path );
+
+		if ( $restored ) {
+			clearstatcache( true, $config_path );
+
+			if ( function_exists( 'wp_opcache_invalidate' ) ) {
+				wp_opcache_invalidate( $config_path, true );
+			}
+		}
+
+		return $restored;
+	}
+
+	/**
+	 * Keeps only the newest N wp-config.php backups.
+	 *
+	 * @param string $config_path Absolute path to wp-config.php.
+	 * @param int    $keep        Number of backups to keep.
+	 */
+	public static function prune_backups( string $config_path, int $keep = 5 ): void {
+		$backups = glob( $config_path . '.gdc-backup-*' );
+
+		if ( ! is_array( $backups ) || count( $backups ) <= $keep ) {
+			return;
+		}
+
+		usort(
+			$backups,
+			static function ( string $a, string $b ): int {
+				return strcmp( $b, $a );
+			}
+		);
+
+		foreach ( array_slice( $backups, $keep ) as $stale ) {
+			wp_delete_file( $stale );
+		}
+	}
+
+	/**
+	 * Parses a raw define() value string.
+	 *
+	 * Returns true/false for boolean literals and the unquoted string for
+	 * quoted literals (for example a WP_DEBUG_LOG path).
+	 *
+	 * @param string $raw Raw value from source (e.g. "true", "1", "false", "'/path'").
+	 * @return bool|string Parsed value.
+	 */
+	public static function parse_raw_value( string $raw ) {
+		$trim  = trim( $raw );
+		$lower = strtolower( $trim );
 
 		if ( 'true' === $lower || '1' === $lower ) {
 			return true;
+		}
+
+		if ( 'false' === $lower || '0' === $lower || 'null' === $lower ) {
+			return false;
+		}
+
+		if ( strlen( $trim ) >= 2 ) {
+			$first = $trim[0];
+			$last  = substr( $trim, -1 );
+
+			if ( ( "'" === $first && "'" === $last ) || ( '"' === $first && '"' === $last ) ) {
+				return stripcslashes( substr( $trim, 1, -1 ) );
+			}
 		}
 
 		return false;
@@ -279,10 +366,7 @@ final class GDC_WpConfig_Debug {
 			: array();
 
 		$current_constants = self::read_constants( $config_path );
-
-		// Keep a timestamped backup copy before the first write so the config
-		// can always be restored if a mistake is made.
-		self::backup_wp_config( $config_path );
+		$pending           = array();
 
 		foreach ( self::CONSTANTS as $name => $meta ) {
 			$is_checked = isset( $fields[ $name ] ) && 'true' === $fields[ $name ];
@@ -292,16 +376,71 @@ final class GDC_WpConfig_Debug {
 				continue;
 			}
 
+			$current_raw = $is_defined ? trim( (string) $current_constants[ $name ]['raw'] ) : '';
+
 			if ( 'WP_DEBUG_LOG' === $name && $is_checked && isset( $fields['WP_DEBUG_LOG_value'] ) ) {
 				$str = sanitize_text_field( wp_unslash( $fields['WP_DEBUG_LOG_value'] ) );
 				if ( '' !== $str ) {
-					self::set_constant( $config_path, $name, "'" . addslashes( $str ) . "'" );
+					$candidate = "'" . addslashes( $str ) . "'";
+
+					if ( $is_defined && $current_raw === $candidate ) {
+						continue;
+					}
+
+					$pending[ $name ] = $candidate;
 					continue;
 				}
 			}
 
-			self::set_constant( $config_path, $name, $is_checked ? 'true' : 'false' );
+			// Keep an existing custom WP_DEBUG_LOG path when the field is left
+			// empty instead of flattening it to `true`.
+			if ( 'WP_DEBUG_LOG' === $name && $is_checked && self::raw_is_string( $current_raw ) ) {
+				if ( $is_defined ) {
+					continue;
+				}
+
+				$pending[ $name ] = $current_raw;
+				continue;
+			}
+
+			$raw = $is_checked ? 'true' : 'false';
+
+			if ( $is_defined && $current_raw === $raw ) {
+				continue;
+			}
+
+			$pending[ $name ] = $raw;
 		}
+
+		if ( empty( $pending ) ) {
+			wp_safe_redirect(
+				add_query_arg(
+					array(
+						'page'          => 'globus-debug-control',
+						'tab'           => 'wpcfg',
+						'gdc_cfg_saved' => '1',
+					),
+					admin_url( 'admin.php' )
+				)
+			);
+			exit;
+		}
+
+		// Keep a timestamped backup copy before writing so the whole batch can
+		// be rolled back if a later write fails.
+		$backup = self::backup_wp_config( $config_path );
+
+		foreach ( $pending as $name => $raw_value ) {
+			if ( self::set_constant( $config_path, $name, $raw_value ) ) {
+				continue;
+			}
+
+			self::restore_backup( $config_path, $backup );
+			wp_safe_redirect( GDC_UI::module_url( 'wpcfg', array( 'gdc_cfg_error' => 'write' ) ) );
+			exit;
+		}
+
+		self::prune_backups( $config_path );
 
 		wp_safe_redirect(
 			add_query_arg(
@@ -373,6 +512,8 @@ final class GDC_WpConfig_Debug {
 
 		if ( ! $log_was_on ) {
 			if ( ! self::set_constant( $config_path, 'WP_DEBUG_LOG', 'true' ) ) {
+				self::restore_backup( $config_path, $backup );
+
 				return new \WP_Error( 'gdc_wp_config_write_failed', __( 'Could not update WP_DEBUG_LOG in wp-config.php.', 'globus-debug-control' ) );
 			}
 			$updated['WP_DEBUG_LOG'] = true;
@@ -380,9 +521,16 @@ final class GDC_WpConfig_Debug {
 
 		// Only hide on-screen errors on the initial switch. Do not overwrite an
 		// explicit WP_DEBUG_DISPLAY choice the user already made.
-		if ( ! $was_debug_on && self::set_constant( $config_path, 'WP_DEBUG_DISPLAY', 'false' ) ) {
+		if ( ! $was_debug_on ) {
+			if ( ! self::set_constant( $config_path, 'WP_DEBUG_DISPLAY', 'false' ) ) {
+				self::restore_backup( $config_path, $backup );
+
+				return new \WP_Error( 'gdc_wp_config_write_failed', __( 'Could not update WP_DEBUG_DISPLAY in wp-config.php.', 'globus-debug-control' ) );
+			}
 			$updated['WP_DEBUG_DISPLAY'] = false;
 		}
+
+		self::prune_backups( $config_path );
 
 		return array(
 			'path'      => $config_path,
@@ -416,7 +564,7 @@ final class GDC_WpConfig_Debug {
 		$args = array();
 
 		if ( is_wp_error( $result ) ) {
-			$args['gdc_cfg_error'] = 'nowrite';
+			$args['gdc_cfg_error'] = 'gdc_wp_config_not_writable' === $result->get_error_code() ? 'nowrite' : 'write';
 		} else {
 			$args['gdc_debug_enabled'] = '1';
 		}
@@ -580,7 +728,7 @@ final class GDC_WpConfig_Debug {
 											id="gdc-wpcfg-log-path"
 											class="gdc-input gdc-input--mono"
 											name="gdc_wpcfg[WP_DEBUG_LOG_value]"
-											value=""
+											value="<?php echo esc_attr( $is_string_log ? (string) ( $info['value'] ?? '' ) : '' ); ?>"
 											placeholder="<?php esc_attr_e( 'e.g. custom/debug.log - leave empty for true', 'globus-debug-control' ); ?>"
 										/>
 									</label>
@@ -657,7 +805,7 @@ final class GDC_WpConfig_Debug {
 			return null;
 		}
 
-		return $constants['WP_DEBUG']['value'];
+		return (bool) $constants['WP_DEBUG']['value'];
 	}
 }
 

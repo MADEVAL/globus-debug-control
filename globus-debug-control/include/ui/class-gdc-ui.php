@@ -478,6 +478,54 @@ final class GDC_UI {
 	}
 
 	/**
+	 * Returns the gauge colour class for a 0-100 score.
+	 *
+	 * Lives in GDC_UI so the gauge does not depend on GDC_Overview.
+	 *
+	 * @param int $score 0-100.
+	 * @return string
+	 */
+	public static function score_color( int $score ): string {
+		if ( $score >= 90 ) {
+			return 'gdc-gauge--secure';
+		}
+		if ( $score >= 70 ) {
+			return 'gdc-gauge--strong';
+		}
+		if ( $score >= 50 ) {
+			return 'gdc-gauge--moderate';
+		}
+		if ( $score >= 30 ) {
+			return 'gdc-gauge--weak';
+		}
+
+		return 'gdc-gauge--critical';
+	}
+
+	/**
+	 * Returns the score caption for a 0-100 score.
+	 *
+	 * @param int $score 0-100.
+	 * @return string
+	 */
+	public static function score_label( int $score ): string {
+		if ( $score >= 90 ) {
+			return __( 'Secure', 'globus-debug-control' );
+		}
+		if ( $score >= 70 ) {
+			return __( 'Strong', 'globus-debug-control' );
+		}
+		if ( $score >= 50 ) {
+			return __( 'Moderate', 'globus-debug-control' );
+		}
+		if ( $score >= 30 ) {
+			return __( 'Weak', 'globus-debug-control' );
+		}
+
+		return __( 'Critical', 'globus-debug-control' );
+	}
+
+	/**
 	 * Conic-gradient score gauge.
 	 *
 	 * @param int    $score 0-100.
@@ -486,7 +534,7 @@ final class GDC_UI {
 	 */
 	public static function gauge( int $score, string $label ): string {
 		$score = max( 0, min( 100, $score ) );
-		$color = GDC_Overview::score_color( $score );
+		$color = self::score_color( $score );
 
 		return '<div class="gdc-gauge ' . esc_attr( $color ) . '" style="background: conic-gradient(var(--gdc-gauge-color) 0 ' . $score . '%, var(--gdc-s3) ' . $score . '% 100%);">'
 			. '<div class="gdc-gauge-inner"><span class="gdc-gauge-n">' . $score . '%</span>'

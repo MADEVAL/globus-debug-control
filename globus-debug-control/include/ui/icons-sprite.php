@@ -30,6 +30,7 @@ return static function (): void {
 	<symbol id="gdc-i-grid" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /><path d="M9 3v18" /><path d="M15 3v18" /></symbol>
 	<symbol id="gdc-i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
 	<symbol id="gdc-i-chevronR" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+	<symbol id="gdc-i-chevrons-down-up" viewBox="0 0 24 24"><path d="m7 20 5-5 5 5" /><path d="m7 4 5 5 5-5" /></symbol>
 	<symbol id="gdc-i-arrowL" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol>
 	<symbol id="gdc-i-arrowR" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
 	<symbol id="gdc-i-external" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>

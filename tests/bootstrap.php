@@ -57,6 +57,7 @@ function gdc_test_default_state(): array {
 		],
 		'updated_options' => [],
 		'deleted_options' => [],
+		'added_options' => [],
 		'actions' => [],
 		'filters' => [],
 		'removed_filters' => [],
@@ -81,18 +82,27 @@ function gdc_test_default_state(): array {
 		'admin_page_title' => 'GLOBUS Debug Control',
 		'doing_ajax' => false,
 		'json_request' => false,
+		'json_status' => 0,
 		'is_multisite' => false,
+		'is_admin' => false,
+		'referer_fails' => false,
 		'external_object_cache' => false,
 		'transients'  => [],
 		'site_transients' => [],
 		'deleted_site_transients' => [],
 		'did_action'  => [],
+		'did_action_args' => [],
+		'blog_id'     => 1,
+		'sites'       => [1],
+		'switched_blogs' => [],
 		'unscheduled' => [],
 		'unschedule_result' => true,
 		'wpdb_results'   => [],
 		'wpdb_results_queue' => [],
 		'wpdb_var_queue' => [],
 		'wpdb_queries'   => [],
+		'wpdb_result_queries' => [],
+		'deleted_transients' => [],
 		'wpdb_deleted'   => [],
 		'error_log'      => [],
 		'wp_filesystem_fail' => false,
@@ -187,8 +197,20 @@ if (! function_exists('wp_create_nonce')) {
 	}
 }
 
+if (! function_exists('check_admin_referer')) {
+	function check_admin_referer(string $action): int {
+		if (! empty($GLOBALS['gdc_test_state']['referer_fails'])) {
+			throw new GDC_Test_WpDieException('check_admin_referer');
+		}
+		return 1;
+	}
+}
+
 if (! function_exists('check_ajax_referer')) {
 	function check_ajax_referer(string $action = '', $query_arg = false, bool $die = true): int {
+		if (! empty($GLOBALS['gdc_test_state']['referer_fails'])) {
+			throw new GDC_Test_WpDieException('check_ajax_referer');
+		}
 		return 1;
 	}
 }
@@ -203,6 +225,7 @@ if (! function_exists('wp_send_json_success')) {
 if (! function_exists('wp_send_json_error')) {
 	function wp_send_json_error($data = null, int $status_code = 200): void {
 		$GLOBALS['gdc_test_state']['json_response'] = array( 'success' => false, 'data' => $data );
+		$GLOBALS['gdc_test_state']['json_status']   = $status_code;
 		throw new \GDC_Test_WpDieException('wp_send_json_error');
 	}
 }
@@ -356,6 +379,18 @@ if (! function_exists('update_option')) {
 	}
 }
 
+if (! function_exists('add_option')) {
+	function add_option($option, $value = '', $deprecated = '', $autoload = 'yes'): bool {
+		if (array_key_exists($option, $GLOBALS['gdc_test_state']['options'])) {
+			return false;
+		}
+
+		$GLOBALS['gdc_test_state']['options'][$option] = $value;
+		$GLOBALS['gdc_test_state']['added_options'][] = $option;
+		return true;
+	}
+}
+
 if (! function_exists('delete_option')) {
 	function delete_option($option): bool {
 		unset($GLOBALS['gdc_test_state']['options'][$option]);
@@ -397,7 +432,7 @@ if (! function_exists('wp_unslash')) {
 
 if (! function_exists('wp_mkdir_p')) {
 	function wp_mkdir_p($target): bool {
-		return is_dir($target) || mkdir($target, 0777, true);
+		return is_dir($target) || @mkdir($target, 0777, true);
 	}
 }
 
@@ -630,6 +665,13 @@ if (! function_exists('do_action')) {
 	}
 }
 
+if (! function_exists('do_action_ref_array')) {
+	function do_action_ref_array(string $hook, array $args = []): void {
+		$GLOBALS['gdc_test_state']['did_action'][] = $hook;
+		$GLOBALS['gdc_test_state']['did_action_args'][$hook] = $args;
+	}
+}
+
 if (! function_exists('wp_unschedule_event')) {
 	function wp_unschedule_event(int $timestamp, string $hook, array $args = []): bool {
 		$GLOBALS['gdc_test_state']['unscheduled'][] = compact('timestamp', 'hook', 'args');
@@ -643,9 +685,42 @@ if (! function_exists('wp_is_json_request')) {
 	}
 }
 
+if (! function_exists('is_admin')) {
+	function is_admin(): bool {
+		return (bool) $GLOBALS['gdc_test_state']['is_admin'];
+	}
+}
+
+if (! function_exists('is_user_logged_in')) {
+	function is_user_logged_in(): bool {
+		return true;
+	}
+}
+
 if (! function_exists('is_multisite')) {
 	function is_multisite(): bool {
 		return (bool) $GLOBALS['gdc_test_state']['is_multisite'];
+	}
+}
+
+if (! function_exists('get_sites')) {
+	function get_sites(array $args = []): array {
+		return $GLOBALS['gdc_test_state']['sites'];
+	}
+}
+
+if (! function_exists('switch_to_blog')) {
+	function switch_to_blog(int $blog_id): bool {
+		$GLOBALS['gdc_test_state']['switched_blogs'][] = $blog_id;
+		$GLOBALS['gdc_test_state']['blog_id'] = $blog_id;
+		return true;
+	}
+}
+
+if (! function_exists('restore_current_blog')) {
+	function restore_current_blog(): bool {
+		$GLOBALS['gdc_test_state']['blog_id'] = 1;
+		return true;
 	}
 }
 
@@ -821,7 +896,8 @@ if (! function_exists('is_wp_error')) {
 
 if (! function_exists('delete_transient')) {
 	function delete_transient(string $transient): bool {
-		unset($GLOBALS['gdc_test_state']['transients'][$transient]);
+		$GLOBALS['gdc_test_state']['deleted_transients'][] = $transient;
+		unset($GLOBALS['gdc_test_state']['transients'][ $transient ]);
 		return true;
 	}
 }
@@ -843,6 +919,7 @@ if (! class_exists('GDC_Test_Wpdb')) {
 		public string $last_error = '';
 
 		public function get_results(string $query, $output = 'OBJECT'): array {
+			$GLOBALS['gdc_test_state']['wpdb_result_queries'][] = $query;
 			$queue = &$GLOBALS['gdc_test_state']['wpdb_results_queue'];
 			if (! empty($queue)) {
 				return (array) array_shift($queue);

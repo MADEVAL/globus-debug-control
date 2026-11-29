@@ -90,20 +90,20 @@ final class GDC_Options_Viewer {
 			<div class="gdc-cron-summary gdc-grid gdc-grid--auto gdc-mb-3h">
 				<div class="gdc-card gdc-kpi <?php echo esc_attr( $count_class ); ?>">
 					<div class="gdc-row gdc-row--between">
-						<span class="gdc-kpi-label"><?php esc_html_e( 'Autoloaded rows', 'globus-debug-control' ); ?></span>
+						<span class="gdc-kpi-label"><?php esc_html_e( 'Rows shown', 'globus-debug-control' ); ?></span>
 						<span class="<?php echo $stats['count'] > self::WARN_COUNT ? 'gdc-tx-amber' : 'gdc-tx-green'; ?>"><?php echo GDC_UI::icon( 'list', 'gdc-ico--sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?></span>
 					</div>
 					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm"><?php echo esc_html( number_format_i18n( (int) $stats['count'] ) ); ?></span></div>
-					<div class="gdc-kpi-sub"><?php esc_html_e( 'Rows loaded on every request', 'globus-debug-control' ); ?></div>
+					<div class="gdc-kpi-sub"><?php echo esc_html( sprintf( /* translators: %d: row limit */ __( 'Top %d rows by size', 'globus-debug-control' ), self::LIMIT ) ); ?></div>
 				</div>
 
 				<div class="gdc-card gdc-kpi <?php echo esc_attr( $size_class ); ?>">
 					<div class="gdc-row gdc-row--between">
-						<span class="gdc-kpi-label"><?php esc_html_e( 'Total autoloaded', 'globus-debug-control' ); ?></span>
+						<span class="gdc-kpi-label"><?php esc_html_e( 'Shown total', 'globus-debug-control' ); ?></span>
 						<span class="<?php echo $stats['total_size'] > self::WARN_BYTES ? 'gdc-tx-amber' : 'gdc-tx-green'; ?>"><?php echo GDC_UI::icon( 'database', 'gdc-ico--sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?></span>
 					</div>
 					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm"><?php echo esc_html( size_format( (int) $stats['total_size'] ) ); ?></span></div>
-					<div class="gdc-kpi-sub"><?php esc_html_e( 'Recommended under 800 KB', 'globus-debug-control' ); ?></div>
+					<div class="gdc-kpi-sub"><?php echo esc_html( sprintf( /* translators: %d: row limit */ __( 'Top %d rows; recommended under 800 KB', 'globus-debug-control' ), self::LIMIT ) ); ?></div>
 				</div>
 			</div>
 

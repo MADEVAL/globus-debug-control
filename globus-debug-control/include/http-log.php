@@ -53,9 +53,15 @@ final class GDC_Http_Log {
 	/**
 	 * Microtime start values keyed by request URL hash.
 	 *
-	 * @var array<string, float>
+	 * A queue per URL keeps overlapping requests to the same endpoint from
+	 * overwriting each other's start time.
+	 *
+	 * @var array<string, float[]>
 	 */
 	private static array $start_times = array();
+
+	/** Option used as a short-lived write lock for the log transient. */
+	private const LOCK_OPTION = 'gdc_http_log_lock';
 
 	/**
 	 * Returns true when HTTP capturing is currently enabled.
@@ -124,7 +130,7 @@ final class GDC_Http_Log {
 	 * @return mixed
 	 */
 	public static function record_start_time( $pre, array $args, string $url ) {
-		self::$start_times[ md5( $url ) ] = microtime( true );
+		self::$start_times[ md5( $url ) ][] = microtime( true );
 		return $pre;
 	}
 
@@ -137,13 +143,17 @@ final class GDC_Http_Log {
 	private static function duration_for( string $url ): float {
 		$key = md5( $url );
 
-		if ( ! isset( self::$start_times[ $key ] ) ) {
+		if ( empty( self::$start_times[ $key ] ) ) {
 			return 0.0;
 		}
 
-		$duration = microtime( true ) - self::$start_times[ $key ];
-		unset( self::$start_times[ $key ] );
-		return $duration;
+		$start = array_shift( self::$start_times[ $key ] );
+
+		if ( empty( self::$start_times[ $key ] ) ) {
+			unset( self::$start_times[ $key ] );
+		}
+
+		return microtime( true ) - (float) $start;
 	}
 
 	/**
@@ -186,6 +196,17 @@ final class GDC_Http_Log {
 			'duration'  => self::duration_for( $url ),
 		);
 
+		$locked = false;
+
+		for ( $attempt = 0; $attempt < 3; $attempt++ ) {
+			if ( self::acquire_lock() ) {
+				$locked = true;
+				break;
+			}
+
+			usleep( 5000 );
+		}
+
 		$log = get_transient( self::TRANSIENT_LOG );
 		if ( ! is_array( $log ) ) {
 			$log = array();
@@ -193,6 +214,39 @@ final class GDC_Http_Log {
 		array_unshift( $log, $entry );
 		$log = array_slice( $log, 0, self::MAX_ENTRIES );
 		set_transient( self::TRANSIENT_LOG, $log, 6 * HOUR_IN_SECONDS );
+
+		if ( $locked ) {
+			self::release_lock();
+		}
+	}
+
+	/**
+	 * Takes a short-lived option lock around a read-modify-write cycle.
+	 *
+	 * The option API is used because it is available without a persistent
+	 * object cache; a stale lock older than 5 seconds is reclaimed.
+	 *
+	 * @return bool True when the lock was acquired.
+	 */
+	private static function acquire_lock(): bool {
+		if ( ! function_exists( 'add_option' ) ) {
+			return false;
+		}
+
+		$stale = get_option( self::LOCK_OPTION, 0 );
+
+		if ( $stale && ( time() - (int) $stale ) > 5 ) {
+			delete_option( self::LOCK_OPTION );
+		}
+
+		return (bool) add_option( self::LOCK_OPTION, time(), '', false );
+	}
+
+	/**
+	 * Releases the log write lock.
+	 */
+	private static function release_lock(): void {
+		delete_option( self::LOCK_OPTION );
 	}
 
 	/**

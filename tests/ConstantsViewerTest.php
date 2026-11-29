@@ -99,23 +99,23 @@ final class ConstantsViewerTest extends WordPressTestCase {
 		// WP_DEBUG is defined in bootstrap.php as true.
 		$groups = \GDC_Constants_Viewer::get_wp_constants();
 
-		$this->assertArrayHasKey('Debug', $groups);
-		$this->assertArrayHasKey('WP_DEBUG', $groups['Debug']);
+		$this->assertArrayHasKey('debug', $groups);
+		$this->assertArrayHasKey('WP_DEBUG', $groups['debug']);
 	}
 
 	public function testGetWpConstantsIncludesAbspathInPathsGroup(): void {
 		$groups = \GDC_Constants_Viewer::get_wp_constants();
 
-		$this->assertArrayHasKey('Paths', $groups);
-		$this->assertArrayHasKey('ABSPATH', $groups['Paths']);
+		$this->assertArrayHasKey('paths', $groups);
+		$this->assertArrayHasKey('ABSPATH', $groups['paths']);
 	}
 
 	public function testGetWpConstantsMasksDbPassword(): void {
 		// DB_PASSWORD is defined in bootstrap as 'test_password'.
 		$groups = \GDC_Constants_Viewer::get_wp_constants();
 
-		if (isset($groups['Database']['DB_PASSWORD'])) {
-			$this->assertSame('*** (masked)', $groups['Database']['DB_PASSWORD']);
+		if (isset($groups['database']['DB_PASSWORD'])) {
+			$this->assertSame('*** (masked)', $groups['database']['DB_PASSWORD']);
 		} else {
 			// DB_PASSWORD not defined — acceptable.
 			$this->assertTrue(true);
@@ -126,8 +126,8 @@ final class ConstantsViewerTest extends WordPressTestCase {
 		// AUTH_KEY is defined in bootstrap.
 		$groups = \GDC_Constants_Viewer::get_wp_constants();
 
-		if (isset($groups['Auth & Salts']['AUTH_KEY'])) {
-			$this->assertSame('*** (masked)', $groups['Auth & Salts']['AUTH_KEY']);
+		if (isset($groups['auth']['AUTH_KEY'])) {
+			$this->assertSame('*** (masked)', $groups['auth']['AUTH_KEY']);
 		} else {
 			$this->assertTrue(true);
 		}
@@ -140,8 +140,8 @@ final class ConstantsViewerTest extends WordPressTestCase {
 
 		$groups = \GDC_Constants_Viewer::get_wp_constants();
 
-		$this->assertArrayHasKey('Plugin & Theme', $groups);
-		$this->assertSame('plugin-value', $groups['Plugin & Theme']['GDC_TEST_PLUGIN_CONSTANT']);
+		$this->assertArrayHasKey('plugin-theme', $groups);
+		$this->assertSame('plugin-value', $groups['plugin-theme']['GDC_TEST_PLUGIN_CONSTANT']);
 	}
 
 	public function testGetWpConstantsSortsEachGroup(): void {
@@ -219,5 +219,11 @@ final class ConstantsViewerTest extends WordPressTestCase {
 		$html = ob_get_clean();
 
 		$this->assertStringContainsString('WP_DEBUG', $html);
+	}
+
+	public function testGroupLabelsAreSeparateFromStableSlugs(): void {
+		$this->assertSame('Debug', \GDC_Constants_Viewer::group_label('debug'));
+		$this->assertSame('Plugin & Theme', \GDC_Constants_Viewer::group_label('plugin-theme'));
+		$this->assertSame('unknown-slug', \GDC_Constants_Viewer::group_label('unknown-slug'));
 	}
 }

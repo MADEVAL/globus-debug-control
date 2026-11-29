@@ -143,6 +143,6 @@ final class OptionsViewerTest extends WordPressTestCase {
 		$html = ob_get_clean();
 
 		$this->assertStringContainsString('gdc-cron-summary', $html);
-		$this->assertStringContainsString('Autoloaded rows', $html);
+		$this->assertStringContainsString('Rows shown', $html);
 	}
 }

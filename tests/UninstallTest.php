@@ -52,4 +52,27 @@ final class UninstallTest extends WordPressTestCase {
 			'uninstall must not rely on wp_delete_file(): it is not loaded in the uninstall context'
 		);
 	}
+
+	public function testUninstallDeletesCronSourceTransients(): void {
+		include dirname(__DIR__) . '/globus-debug-control/uninstall.php';
+
+		$queries = array_filter(
+			$this->state('wpdb_queries'),
+			static function ( $query ) {
+				return false !== strpos( $query, 'gdc_cron_src' ) || false !== strpos( $query, 'LIKE %s' );
+			}
+		);
+
+		$this->assertNotEmpty( $queries );
+	}
+
+	public function testUninstallCleansEverySiteOnMultisite(): void {
+		$GLOBALS['gdc_test_state']['is_multisite'] = true;
+		$GLOBALS['gdc_test_state']['sites']        = [ 1, 2, 3 ];
+
+		include dirname(__DIR__) . '/globus-debug-control/uninstall.php';
+
+		$this->assertSame( [ 1, 2, 3 ], $this->state('switched_blogs') );
+		$this->assertSame( 1, $this->state('blog_id') );
+	}
 }

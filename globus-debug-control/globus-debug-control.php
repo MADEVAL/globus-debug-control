@@ -26,20 +26,35 @@ define( 'GDC_DIR', __DIR__ );
 define( 'GDC_INCLUDES', __DIR__ . '/include' );
 define( 'GDC_ASSETS_URL', plugin_dir_url( __FILE__ ) . 'assets/' );
 
-require_once GDC_INCLUDES . '/log-viewer.php';
-require_once GDC_INCLUDES . '/cron-viewer.php';
-require_once GDC_INCLUDES . '/wp-config-debug.php';
-require_once GDC_INCLUDES . '/transient-viewer.php';
-require_once GDC_INCLUDES . '/options-viewer.php';
-require_once GDC_INCLUDES . '/overview.php';
-require_once GDC_INCLUDES . '/http-log.php';
-require_once GDC_INCLUDES . '/constants-viewer.php';
-require_once GDC_INCLUDES . '/abilities.php';
-require_once GDC_INCLUDES . '/ui/class-gdc-ui.php';
+require_once GDC_INCLUDES . '/class-gdc-options-schema.php';
 require_once GDC_INCLUDES . '/trait-error-control.php';
 require_once GDC_INCLUDES . '/trait-mu-dropin.php';
 require_once GDC_INCLUDES . '/trait-admin-settings.php';
 require_once GDC_INCLUDES . '/trait-admin-page.php';
+
+/**
+ * Lazily loads plugin classes so front-end requests only pay for what they use.
+ */
+spl_autoload_register(
+	static function ( string $class_name ): void {
+		$map = array(
+			'GDC_Log_Viewer'       => 'log-viewer.php',
+			'GDC_Cron_Viewer'      => 'cron-viewer.php',
+			'GDC_WpConfig_Debug'   => 'wp-config-debug.php',
+			'GDC_Transient_Viewer' => 'transient-viewer.php',
+			'GDC_Options_Viewer'   => 'options-viewer.php',
+			'GDC_Overview'         => 'overview.php',
+			'GDC_Http_Log'         => 'http-log.php',
+			'GDC_Constants_Viewer' => 'constants-viewer.php',
+			'GDC_Abilities'        => 'abilities.php',
+			'GDC_UI'               => 'ui/class-gdc-ui.php',
+		);
+
+		if ( isset( $map[ $class_name ] ) ) {
+			require_once GDC_INCLUDES . '/' . $map[ $class_name ];
+		}
+	}
+);
 
 /**
  * Main plugin class.
@@ -100,6 +115,8 @@ final class Globus_Debug_Control {
 		add_action( 'wp_loaded', array( $this, 'on_wp_loaded' ), PHP_INT_MAX );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_init', array( $this, 'handle_module_actions' ) );
+		add_action( 'wp_abilities_api_categories_init', array( 'GDC_Abilities', 'register_categories' ) );
+		add_action( 'wp_abilities_api_init', array( 'GDC_Abilities', 'register' ) );
 		add_action( 'admin_init', array( $this, 'maybe_upgrade_mu_dropin' ), 1 );
 		add_action( 'upgrader_process_complete', array( $this, 'on_upgrader_process_complete' ) );
 		add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
@@ -112,12 +129,7 @@ final class Globus_Debug_Control {
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_dashboard_assets' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'frontend_enqueue_php_error_assets' ) );
 
-		GDC_Log_Viewer::register_ajax_hooks();
-		GDC_Cron_Viewer::register_ajax_hooks();
-		GDC_Transient_Viewer::register_ajax_hooks();
-		GDC_Http_Log::register_ajax_hooks();
-
-		if ( GDC_Http_Log::is_capturing() ) {
+		if ( get_option( 'gdc_http_log_capturing', false ) ) {
 			add_action( 'http_api_debug', array( 'GDC_Http_Log', 'on_request' ), 10, 5 );
 			add_filter( 'pre_http_request', array( 'GDC_Http_Log', 'record_start_time' ), 10, 3 );
 		}

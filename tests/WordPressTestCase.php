@@ -34,6 +34,7 @@ abstract class WordPressTestCase extends PolyfillTestCase {
 	protected function setLegacyOnlyOptions(array $options): array {
 		unset($GLOBALS['gdc_test_state']['options']['globus_debug_control_options']);
 		$GLOBALS['gdc_test_state']['options']['gdc_options'] = $options;
+		$this->plugin()->migrate_legacy_options();
 		return $this->plugin()->get_options(true);
 	}
 

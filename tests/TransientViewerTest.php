@@ -248,6 +248,9 @@ final class TransientViewerTest extends WordPressTestCase {
 
 	public function testAjaxPurgeExpiredSucceeds(): void {
 		$_POST['_ajax_nonce'] = 'test_nonce';
+		$GLOBALS['gdc_test_state']['wpdb_results_queue'][] = [
+			[ 'transient_name' => '_transient_timeout_old' ],
+		];
 
 		try {
 			\GDC_Transient_Viewer::ajax_purge_expired();
@@ -257,7 +260,8 @@ final class TransientViewerTest extends WordPressTestCase {
 		$response = $GLOBALS['gdc_test_state']['json_response'];
 		$this->assertTrue($response['success']);
 		$this->assertTrue($response['data']['purged']);
-		$this->assertNotEmpty($GLOBALS['gdc_test_state']['wpdb_queries']);
+		$this->assertSame(1, $response['data']['rows_deleted']);
+		$this->assertContains('old', $GLOBALS['gdc_test_state']['deleted_transients']);
 	}
 
 	public function testAjaxPurgeExpiredForbiddenWithoutCapability(): void {
@@ -274,15 +278,22 @@ final class TransientViewerTest extends WordPressTestCase {
 
 	public function testPurgeExpiredAlsoCleansSiteTransientsOnMultisite(): void {
 		$GLOBALS['gdc_test_state']['is_multisite'] = true;
+		$GLOBALS['gdc_test_state']['wpdb_results_queue'][] = [
+			[ 'transient_name' => '_transient_timeout_old' ],
+		];
+		$GLOBALS['gdc_test_state']['wpdb_results_queue'][] = [
+			[ 'transient_name' => '_site_transient_timeout_net' ],
+		];
 
 		$deleted = \GDC_Transient_Viewer::purge_expired();
-		$queries = $GLOBALS['gdc_test_state']['wpdb_queries'];
+		$queries = $GLOBALS['gdc_test_state']['wpdb_result_queries'];
 
 		$this->assertSame(2, $deleted);
 		$this->assertCount(2, $queries);
 		$this->assertStringContainsString('wp_options', $queries[0]);
 		$this->assertStringContainsString('wp_sitemeta', $queries[1]);
-		$this->assertStringContainsString('_site_transient_timeout_', $queries[1]);
+		$this->assertStringContainsString('LIKE %s', $queries[1]);
+		$this->assertContains('net', $GLOBALS['gdc_test_state']['deleted_site_transients']);
 	}
 
 	public function testPurgeExpiredStaysOptionsOnlyOnSingleSite(): void {
@@ -290,7 +301,16 @@ final class TransientViewerTest extends WordPressTestCase {
 
 		\GDC_Transient_Viewer::purge_expired();
 
-		$this->assertCount(1, $GLOBALS['gdc_test_state']['wpdb_queries']);
+		$this->assertCount(1, $GLOBALS['gdc_test_state']['wpdb_result_queries']);
+	}
+
+	public function testPurgeExpiredUsesEscapedLikePattern(): void {
+		$GLOBALS['gdc_test_state']['wpdb_results_queue'][] = [];
+
+		\GDC_Transient_Viewer::purge_expired();
+
+		$queries = $GLOBALS['gdc_test_state']['wpdb_result_queries'];
+		$this->assertStringContainsString('LIKE %s', (string) ($queries[0] ?? ''));
 	}
 
 	// -------------------------------------------------------------------------
@@ -415,5 +435,34 @@ final class TransientViewerTest extends WordPressTestCase {
 
 		$this->assertStringContainsString('transient-like', $html);
 		$this->assertStringContainsString('3', $html);
+	}
+
+	public function testRenderPaginatesLongTransientLists(): void {
+		$rows = [];
+
+		for ( $i = 0; $i < 250; $i++ ) {
+			$rows[] = [
+				'option_name'  => '_transient_key_' . $i,
+				'value_size'   => 10,
+				'timeout'      => 0,
+			];
+		}
+
+		$GLOBALS['gdc_test_state']['wpdb_results'] = $rows;
+
+		ob_start();
+		\GDC_Transient_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertSame( 200, substr_count( $html, 'gdc-transient-row' ) );
+		$this->assertStringContainsString( 'Page 1 of 2', $html );
+
+		$_GET['tpage'] = '2';
+		ob_start();
+		\GDC_Transient_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertSame( 50, substr_count( $html, 'gdc-transient-row' ) );
+		$this->assertStringContainsString( 'Page 2 of 2', $html );
 	}
 }

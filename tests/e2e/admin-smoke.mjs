@@ -163,7 +163,7 @@ try {
 		page.locator( '.gdc-settings-actions button[type="submit"]' ).click(),
 	] );
 	await page.waitForTimeout( 400 );
-	check( 'success alert appears', ( await page.locator( '.gdc-alert--success' ).count() ) >= 1 );
+	check( 'success toast appears', ( await page.locator( '.toast-success' ).count() ) >= 1 );
 	check( 'value persisted', ( await page.locator( '#gdc-opt-warnings' ).isChecked() ) === ! warningsBefore );
 
 	await page.locator( '#gdc-opt-warnings' ).setChecked( warningsBefore, { force: true } );

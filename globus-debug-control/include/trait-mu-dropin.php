@@ -190,10 +190,38 @@ trait GDC_Mu_Dropin {
 			"\treturn;",
 			'}',
 			'',
+			'if ( ! defined( \'WP_DEBUG\' ) || ! WP_DEBUG ) {',
+			"\treturn;",
+			'}',
+			'',
 			'// Disable logging early, including direct error_log() calls.',
 			'if ( empty( $gdc_opts[\'log_enabled\'] ) ) {',
 			"\t" . 'ini_set( \'log_errors\', \'0\' );',
 			"\t" . 'ini_set( \'error_log\', DIRECTORY_SEPARATOR === \'\\\\\' ? \'NUL\' : \'/dev/null\' );',
+			'} else {',
+			"\t" . '$gdc_log_path = isset( $gdc_opts[\'log_path\'] ) ? trim( (string) $gdc_opts[\'log_path\'] ) : \'\';',
+			"\t" . 'if ( \'\' !== $gdc_log_path ) {',
+			"\t\t" . 'if ( \'/\' !== $gdc_log_path[0] && ! preg_match( \'/^[a-zA-Z]:[\\\\\\\\\\/]/\', $gdc_log_path ) ) {',
+			"\t\t\t" . '$gdc_log_path = WP_CONTENT_DIR . \'/\' . ltrim( $gdc_log_path, \'/\' );',
+			"\t\t" . '}',
+			"\t\t" . '$gdc_log_norm = str_replace( \'\\\\\', \'/\', $gdc_log_path );',
+			"\t\t" . 'if ( false === strpos( $gdc_log_norm, \'..\' ) && preg_match( \'/\\.log$/i\', $gdc_log_norm ) && 0 === stripos( $gdc_log_norm, rtrim( str_replace( \'\\\\\', \'/\', WP_CONTENT_DIR ), \'/\' ) . \'/\' ) ) {',
+			"\t\t\t" . 'ini_set( \'log_errors\', \'1\' );',
+			"\t\t\t" . 'ini_set( \'error_log\', $gdc_log_norm );',
+			"\t\t" . '}',
+			"\t" . '} else {',
+			"\t\t" . 'ini_set( \'log_errors\', \'1\' );',
+			"\t\t" . 'ini_set( \'error_log\', rtrim( str_replace( \'\\\\\', \'/\', WP_CONTENT_DIR ), \'/\' ) . \'/debug.log\' );',
+			"\t" . '}',
+			'}',
+			'',
+			'$gdc_display = isset( $gdc_opts[\'display_errors_mode\'] ) ? $gdc_opts[\'display_errors_mode\'] : \'inherit\';',
+			'if ( \'on\' === $gdc_display ) {',
+			"\t" . 'ini_set( \'display_errors\', \'1\' );',
+			'} elseif ( \'off\' === $gdc_display ) {',
+			"\t" . 'ini_set( \'display_errors\', \'0\' );',
+			'} else {',
+			"\t" . 'ini_set( \'display_errors\', ( defined( \'WP_DEBUG_DISPLAY\' ) && WP_DEBUG_DISPLAY ) ? \'1\' : \'0\' );',
 			'}',
 			'',
 			'$gdc_mask = 0;',
@@ -217,6 +245,18 @@ trait GDC_Mu_Dropin {
 			'',
 			'// Prevent wp_debug_mode() from overriding our settings if called again.',
 			'add_filter( \'enable_wp_debug_mode_checks\', \'__return_false\', 1 );',
+			'',
+			'// Record the last fatal error for the admin dashboard.',
+			'register_shutdown_function( function () {',
+			"\t" . '$e = error_get_last();',
+			"\t" . 'if ( ! is_array( $e ) || empty( $e[\'type\'] ) ) {',
+			"\t\t" . 'return;',
+			"\t" . '}',
+			"\t" . 'if ( ! in_array( (int) $e[\'type\'], array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR ), true ) ) {',
+			"\t\t" . 'return;',
+			"\t" . '}',
+			"\t" . 'update_option( \'gdc_last_fatal\', array( \'ts\' => time(), \'message\' => (string) $e[\'message\'], \'file\' => isset( $e[\'file\'] ) ? (string) $e[\'file\'] : \'\', \'line\' => isset( $e[\'line\'] ) ? (int) $e[\'line\'] : 0 ), false );',
+			'} );',
 		);
 		return implode( "\n", $lines ) . "\n";
 	}
@@ -256,25 +296,39 @@ trait GDC_Mu_Dropin {
 	 * Re-generates the dropin automatically after a plugin update.
 	 *
 	 * Runs once per version change; no user action required. When the dropin
-	 * option is enabled but the file is missing, the file is restored too.
+	 * option is enabled but the file is missing or stale, the file is restored
+	 * too.
+	 *
+	 * @param array<string, mixed>|null $opts Optional options snapshot.
 	 */
-	public function maybe_upgrade_mu_dropin(): void {
-		$opts      = $this->get_options();
+	public function maybe_upgrade_mu_dropin( ?array $opts = null ): void {
+		$opts      = null === $opts ? $this->get_options() : $opts;
 		$installed = $this->is_mu_dropin_installed();
+		$path      = $this->get_mu_plugin_path();
 		$stored    = (string) get_option( self::MU_VERSION_OPT, '' );
 
 		if ( empty( $opts['install_mu_dropin'] ) ) {
-			if ( ! $installed ) {
+			if ( $installed ) {
+				$this->remove_mu_dropin();
+			} elseif ( '' !== $stored ) {
 				delete_option( self::MU_VERSION_OPT );
 			}
 			return;
 		}
 
-		if ( $installed && self::VERSION === $stored ) {
+		$current  = $installed ? $this->read_file_contents( $path ) : '';
+		$expected = $this->generate_mu_content();
+
+		if ( $installed && self::VERSION === $stored && $current === $expected ) {
 			return;
 		}
 
-		$this->install_mu_dropin();
+		if ( ! $this->install_mu_dropin() ) {
+			// A foreign file or a read-only directory blocks the dropin. Reflect
+			// reality in the option so the settings screen cannot lie about it.
+			$opts['install_mu_dropin'] = 0;
+			update_option( self::OPT, $opts, false );
+		}
 	}
 
 	/**

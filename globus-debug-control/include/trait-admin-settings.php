@@ -31,6 +31,17 @@ trait GDC_Admin_Settings {
 				'autoload'          => false,
 			)
 		);
+
+		add_filter( 'option_page_capability_globus_debug_control', array( $this, 'option_page_capability' ) );
+	}
+
+	/**
+	 * Makes options.php honour the filterable management capability.
+	 *
+	 * @return string Capability required to save the settings form.
+	 */
+	public function option_page_capability(): string {
+		return self::manage_capability( 'settings' );
 	}
 
 	/**
@@ -53,15 +64,12 @@ trait GDC_Admin_Settings {
 		}
 
 		$value   = ! empty( $_POST['value'] ) ? 1 : 0;
-		$options = $this->get_options( true );
-
-		$options[ $key ] = $value;
-		update_option( self::OPT, $options );
+		$options = $this->update_options( array( $key => $value ) );
 
 		wp_send_json_success(
 			array(
 				'key'   => $key,
-				'value' => $value,
+				'value' => (int) $options[ $key ],
 			)
 		);
 	}
@@ -81,17 +89,7 @@ trait GDC_Admin_Settings {
 			return $output;
 		}
 
-		$bool_fields = array(
-			'enabled',
-			'suppress_notices',
-			'suppress_deprecated',
-			'suppress_warnings',
-			'suppress_strict',
-			'log_enabled',
-			'remove_php_error_bodyclass',
-			'force_in_api_contexts',
-			'install_mu_dropin',
-		);
+		$bool_fields = GDC_Options_Schema::bool_keys();
 
 		foreach ( $bool_fields as $field ) {
 			$output[ $field ] = isset( $input[ $field ] ) ? 1 : 0;
@@ -107,19 +105,13 @@ trait GDC_Admin_Settings {
 		if ( isset( $input['log_path'] ) ) {
 			$path = sanitize_text_field( wp_unslash( $input['log_path'] ) );
 
-			// Reject parent-traversal paths: a "log" pointing at wp-config.php
-			// could be truncated by the "Clear Log" action.
-			$output['log_path'] = $this->sanitize_path( $path );
+			// Reject traversal and restrict option paths to WP_CONTENT_DIR/*.log:
+			// a "log" pointing at wp-config.php could be truncated by Clear Log.
+			$output['log_path'] = $this->sanitize_option_log_path( $path );
 		}
 
 		if ( isset( $input['log_max_size_mb'] ) ) {
 			$output['log_max_size_mb'] = max( 1, min( 100, (int) $input['log_max_size_mb'] ) );
-		}
-
-		if ( $output['install_mu_dropin'] ) {
-			$this->install_mu_dropin();
-		} else {
-			$this->remove_mu_dropin();
 		}
 
 		return $output;

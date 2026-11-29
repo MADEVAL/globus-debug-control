@@ -126,7 +126,7 @@ script prints `SKIP` and exits 0. See `tests/e2e/README.md`.
 Manual spot checks that need real site state:
 
 - Error Log with debug off: `.gdc-debug-dependency` is visible,
-  `#gdc-generate-error` is disabled, and `.gdc-log-generate-disabled` explains why.
+  `#gdc-generate-error` is disabled, and `.gdc-log-toolbar-hint` explains why.
 - One-click fix: submitting `.gdc-quick-debug-form` writes the constants, reloads
   with a success alert, and enables the generator.
 - Generate: select `warning`, click `#gdc-generate-error`, and confirm

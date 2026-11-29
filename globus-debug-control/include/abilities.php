@@ -74,6 +74,9 @@ final class GDC_Abilities {
 							'gdc/enable-debug-logging',
 							'gdc/get-transients',
 							'gdc/purge-expired-transients',
+							'gdc/get-cron-events',
+							'gdc/get-http-log',
+							'gdc/get-autoloaded-options',
 							'gdc/get-constants',
 						),
 						'log_lines' => self::MAX_LOG_LINES,
@@ -352,7 +355,19 @@ final class GDC_Abilities {
 							$raw = $value ? 'true' : 'false';
 						}
 
+						// Preserve an existing custom WP_DEBUG_LOG path when the
+						// caller only asks to enable logging.
+						if ( 'WP_DEBUG_LOG' === $name && true === $value ) {
+							$current = \GDC_WpConfig_Debug::read_constants( $path );
+
+							if ( ! empty( $current['WP_DEBUG_LOG']['defined'] ) && is_string( $current['WP_DEBUG_LOG']['value'] ?? null ) ) {
+								$raw = (string) $current['WP_DEBUG_LOG']['raw'];
+							}
+						}
+
 						if ( ! \GDC_WpConfig_Debug::set_constant( $path, $name, $raw ) ) {
+							\GDC_WpConfig_Debug::restore_backup( $path, $backup );
+
 							return new \WP_Error(
 								'gdc_wp_config_write_failed',
 								/* translators: %s: constant name. */
@@ -501,6 +516,56 @@ final class GDC_Abilities {
 		);
 
 		self::add(
+			'gdc/get-cron-events',
+			array(
+				'label'            => __( 'List cron events', 'globus-debug-control' ),
+				'description'      => __( 'Returns scheduled WP-Cron events with hook, next run, schedule, arguments and orphan flag, plus the summary counters shown on the Cron screen.', 'globus-debug-control' ),
+				'input_schema'     => self::empty_schema(),
+				'execute_callback' => static function (): array {
+					return array(
+						'events'  => \GDC_Cron_Viewer::get_cron_events(),
+						'summary' => \GDC_Cron_Viewer::get_cron_summary(),
+					);
+				},
+				'meta'             => self::meta( true ),
+			)
+		);
+
+		self::add(
+			'gdc/get-http-log',
+			array(
+				'label'            => __( 'Read HTTP API log', 'globus-debug-control' ),
+				'description'      => __( 'Returns captured outgoing WP_HTTP requests (max 100, newest first) and whether capturing is enabled.', 'globus-debug-control' ),
+				'input_schema'     => self::empty_schema(),
+				'execute_callback' => static function (): array {
+					return array(
+						'capturing' => \GDC_Http_Log::is_capturing(),
+						'requests'  => \GDC_Http_Log::get_log(),
+					);
+				},
+				'meta'             => self::meta( true ),
+			)
+		);
+
+		self::add(
+			'gdc/get-autoloaded-options',
+			array(
+				'label'            => __( 'List autoloaded options', 'globus-debug-control' ),
+				'description'      => __( 'Returns the largest autoloaded options (top 200 by size) with the shown totals. The list is capped, so totals describe the shown rows only.', 'globus-debug-control' ),
+				'input_schema'     => self::empty_schema(),
+				'execute_callback' => static function (): array {
+					$options = \GDC_Options_Viewer::get_autoloaded();
+
+					return array(
+						'options' => $options,
+						'stats'   => \GDC_Options_Viewer::get_stats( $options ),
+					);
+				},
+				'meta'             => self::meta( true ),
+			)
+		);
+
+		self::add(
 			'gdc/get-constants',
 			array(
 				'label'            => __( 'List runtime constants', 'globus-debug-control' ),
@@ -526,9 +591,12 @@ final class GDC_Abilities {
 					$search = isset( $input['search'] ) ? strtolower( trim( (string) $input['search'] ) ) : '';
 					$groups = \GDC_Constants_Viewer::get_wp_constants();
 					$result = array();
+					$labels = array();
 
-					foreach ( $groups as $label => $constants ) {
-						if ( '' !== $group && strtolower( $label ) !== $group ) {
+					foreach ( $groups as $slug => $constants ) {
+						$label = \GDC_Constants_Viewer::group_label( (string) $slug );
+
+						if ( '' !== $group && strtolower( (string) $slug ) !== $group && strtolower( $label ) !== $group ) {
 							continue;
 						}
 
@@ -543,13 +611,15 @@ final class GDC_Abilities {
 						}
 
 						if ( ! empty( $constants ) ) {
-							$result[ $label ] = $constants;
+							$result[ $slug ] = $constants;
+							$labels[ $slug ] = $label;
 						}
 					}
 
 					return array(
 						'total'  => (int) array_sum( array_map( 'count', $result ) ),
 						'groups' => $result,
+						'labels' => $labels,
 					);
 				},
 				'meta'             => self::meta( true ),
@@ -698,71 +768,7 @@ final class GDC_Abilities {
 	 * @return array<string,array<string,mixed>>
 	 */
 	private static function option_definitions(): array {
-		return array(
-			'enabled'                    => array(
-				'type'        => 'boolean',
-				'default'     => true,
-				'description' => __( 'Master switch: apply any plugin settings at all.', 'globus-debug-control' ),
-			),
-			'suppress_notices'           => array(
-				'type'        => 'boolean',
-				'default'     => true,
-				'description' => __( 'Suppress E_NOTICE and E_USER_NOTICE.', 'globus-debug-control' ),
-			),
-			'suppress_deprecated'        => array(
-				'type'        => 'boolean',
-				'default'     => true,
-				'description' => __( 'Suppress E_DEPRECATED and E_USER_DEPRECATED.', 'globus-debug-control' ),
-			),
-			'suppress_warnings'          => array(
-				'type'        => 'boolean',
-				'default'     => false,
-				'description' => __( 'Suppress E_WARNING and E_USER_WARNING.', 'globus-debug-control' ),
-			),
-			'suppress_strict'            => array(
-				'type'        => 'boolean',
-				'default'     => true,
-				'description' => __( 'Suppress E_STRICT (PHP below 8.0 only).', 'globus-debug-control' ),
-			),
-			'display_errors_mode'        => array(
-				'type'        => 'string',
-				'default'     => 'inherit',
-				'enum'        => array( 'inherit', 'on', 'off' ),
-				'description' => __( 'On-screen error display: inherit from WP_DEBUG_DISPLAY, always on, or always off.', 'globus-debug-control' ),
-			),
-			'log_enabled'                => array(
-				'type'        => 'boolean',
-				'default'     => true,
-				'description' => __( 'Write PHP errors and error_log() calls to the log file. Disabling also points error_log at the OS null device.', 'globus-debug-control' ),
-			),
-			'log_path'                   => array(
-				'type'        => 'string',
-				'default'     => '',
-				'description' => __( 'Absolute log file path or path relative to wp-content. Empty uses WP_DEBUG_LOG or wp-content/debug.log.', 'globus-debug-control' ),
-			),
-			'log_max_size_mb'            => array(
-				'type'        => 'integer',
-				'default'     => 10,
-				'minimum'     => 1,
-				'maximum'     => 100,
-				'description' => __( 'Rotate the log file when it exceeds this size in megabytes.', 'globus-debug-control' ),
-			),
-			'remove_php_error_bodyclass' => array(
-				'type'        => 'boolean',
-				'default'     => true,
-				'description' => __( 'Remove the php-error CSS class from body.', 'globus-debug-control' ),
-			),
-			'force_in_api_contexts'      => array(
-				'type'        => 'boolean',
-				'default'     => false,
-				'description' => __( 'Keep error display enabled in AJAX, REST, cron and CLI contexts.', 'globus-debug-control' ),
-			),
-			'install_mu_dropin'          => array(
-				'type'        => 'boolean',
-				'default'     => false,
-				'description' => __( 'Install the early-loader mu-plugin dropin so settings apply before regular plugins load.', 'globus-debug-control' ),
-			),
-		);
+		return \GDC_Options_Schema::definitions();
 	}
 
 	/**
@@ -852,6 +858,3 @@ final class GDC_Abilities {
 		return array( array_values( $lines ), $truncated );
 	}
 }
-
-add_action( 'wp_abilities_api_categories_init', array( GDC_Abilities::class, 'register_categories' ) );
-add_action( 'wp_abilities_api_init', array( GDC_Abilities::class, 'register' ) );

@@ -134,6 +134,27 @@ final class OverviewTest extends WordPressTestCase {
 		$this->assertSame( 4, count( $health['groups'] ) );
 	}
 
+	public function testHealthHandlesPartialNestedData(): void {
+		$health = GDC_Overview::health( array( 'log' => array(), 'cron' => array( 'orphans' => 1 ) ) );
+
+		$this->assertIsInt( $health['score'] );
+		$this->assertLessThan( 100, $health['score'] );
+	}
+
+	public function testGetDataMarksTruncatedLogTail(): void {
+		$path = $this->runtimePath( 'wp-content/big.log' );
+		file_put_contents( $path, str_repeat( "x\n", (int) ( \GDC_Log_Viewer::TAIL_BYTES / 2 ) + 10 ) );
+		$this->refreshOptions( array( 'enabled' => 1, 'log_path' => 'big.log' ) );
+
+		$data = GDC_Overview::get_data();
+
+		$this->assertTrue( $data['log']['partial'] );
+	}
+
+	public function testLogTailConstantIsShared(): void {
+		$this->assertSame( 2 * 1024 * 1024, \GDC_Log_Viewer::TAIL_BYTES );
+	}
+
 	public function testCronChartBucketsEventsWithinTwentyFourHours(): void {
 		$now = time();
 

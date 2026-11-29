@@ -105,10 +105,15 @@ $gdc_charts  = $gdc['charts'];
 					<div class="gdc-kpi-sub">
 						<?php
 						if ( null !== $gdc_log['lines'] ) {
+							$gdc_lines_label = ! empty( $gdc_log['partial'] )
+								/* translators: %s: number of log lines */
+								? __( '%s lines (tail)', 'globus-debug-control' )
+								/* translators: %s: number of log lines */
+								: _n( '%s line', '%s lines', (int) $gdc_log['lines'], 'globus-debug-control' );
+
 							echo esc_html(
 								sprintf(
-									/* translators: %s: number of log lines */
-									_n( '%s line', '%s lines', (int) $gdc_log['lines'], 'globus-debug-control' ),
+									$gdc_lines_label,
 									number_format_i18n( (int) $gdc_log['lines'] )
 								)
 							);

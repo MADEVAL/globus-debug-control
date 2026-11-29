@@ -2,7 +2,8 @@
 /**
  * GLOBUS Debug Control - Uninstall
  *
- * Removes plugin options and mu-plugin dropin when the plugin is deleted.
+ * Removes plugin options, transients and the mu-plugin dropin when the plugin
+ * is deleted. Multisite installations are cleaned site by site.
  *
  * @package GlobusDebugControl
  */
@@ -11,12 +12,40 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-delete_option( 'globus_debug_control_options' );
-delete_option( 'gdc_options' ); // Legacy key - remove if present.
-delete_option( 'gdc_http_log_capturing' );
-delete_option( 'gdc_last_fatal' );
-delete_option( 'gdc_mu_dropin_version' );
-delete_transient( 'gdc_http_log' );
+if ( ! function_exists( 'globus_debug_control_uninstall_site' ) ) {
+	/**
+	 * Deletes this plugin's data for one site.
+	 */
+	function globus_debug_control_uninstall_site(): void {
+		delete_option( 'globus_debug_control_options' );
+		delete_option( 'gdc_options' ); // Legacy key - remove if present.
+		delete_option( 'gdc_http_log_capturing' );
+		delete_option( 'gdc_http_log_lock' );
+		delete_option( 'gdc_last_fatal' );
+		delete_option( 'gdc_mu_dropin_version' );
+		delete_transient( 'gdc_http_log' );
+
+		global $wpdb;
+
+		if ( ! empty( $wpdb->options ) ) {
+			$like = $wpdb->esc_like( '_transient_gdc_cron_src_' ) . '%';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Uninstall cleanup of cached cron lookups.
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $like ) );
+		}
+	}
+}
+
+globus_debug_control_uninstall_site();
+
+if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'get_sites' ) ) {
+	$globus_debug_control_sites = get_sites( array( 'fields' => 'ids' ) );
+
+	foreach ( $globus_debug_control_sites as $globus_debug_control_site_id ) {
+		switch_to_blog( (int) $globus_debug_control_site_id );
+		globus_debug_control_uninstall_site();
+		restore_current_blog();
+	}
+}
 
 // Remove mu-plugin dropin if it exists.
 $globus_debug_control_mu_file = ( defined( 'WPMU_PLUGIN_DIR' ) ? WPMU_PLUGIN_DIR : ( WP_CONTENT_DIR . '/mu-plugins' ) ) . '/gdc-early-loader.php';

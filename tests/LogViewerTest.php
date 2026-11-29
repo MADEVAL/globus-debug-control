@@ -268,9 +268,10 @@ final class LogViewerTest extends WordPressTestCase {
 
 	public function testAjaxGenerateErrorNoticeTriggersError(): void {
 		$this->refreshOptions([
-			'enabled'     => 1,
-			'log_enabled' => 1,
-			'log_path'    => '',
+			'enabled'          => 1,
+			'log_enabled'      => 1,
+			'log_path'         => '',
+			'suppress_notices' => 0,
 		]);
 
 		$_POST['type']        = 'notice';
@@ -313,7 +314,10 @@ final class LogViewerTest extends WordPressTestCase {
 	}
 
 	public function testAjaxGenerateErrorDeprecatedSucceeds(): void {
-		$this->refreshOptions(['enabled' => 1]);
+		$this->refreshOptions([
+			'enabled'             => 1,
+			'suppress_deprecated' => 0,
+		]);
 		$_POST['type']        = 'deprecated';
 		$_POST['_ajax_nonce'] = 'test_nonce';
 
@@ -372,6 +376,103 @@ final class LogViewerTest extends WordPressTestCase {
 		$response = $GLOBALS['gdc_test_state']['json_response'];
 		$this->assertTrue($response['success']);
 		$this->assertSame('error', $response['data']['type']);
+	}
+
+	public function testAjaxGenerateErrorDoesNotUseFatalEUserError(): void {
+		$this->refreshOptions(['enabled' => 1]);
+		$_POST['type']        = 'error';
+		$_POST['_ajax_nonce'] = 'test_nonce';
+
+		// No permissive handler: a real E_USER_ERROR would terminate the test
+		// process before this assertion.
+		try {
+			\GDC_Log_Viewer::ajax_generate_error();
+		} catch (\GDC_Test_WpDieException $e) {
+		}
+
+		$response = $GLOBALS['gdc_test_state']['json_response'];
+		$this->assertTrue($response['success']);
+	}
+
+	public function testAjaxGenerateErrorRejectsSuppressedType(): void {
+		$this->refreshOptions([
+			'enabled'          => 1,
+			'suppress_notices' => 1,
+		]);
+		$_POST['type']        = 'notice';
+		$_POST['_ajax_nonce'] = 'test_nonce';
+
+		try {
+			\GDC_Log_Viewer::ajax_generate_error();
+		} catch (\GDC_Test_WpDieException $e) {
+		}
+
+		$response = $GLOBALS['gdc_test_state']['json_response'];
+		$this->assertFalse($response['success']);
+		$this->assertSame(409, $GLOBALS['gdc_test_state']['json_status']);
+	}
+
+	public function testHandleClearActionReportsFailureWhenTruncationFails(): void {
+		mkdir($this->runtimePath('wp-content/blocked.log'));
+		$this->refreshOptions([
+			'enabled'     => 1,
+			'log_enabled' => 1,
+			'log_path'    => 'blocked.log',
+		]);
+
+		$_POST['gdc_clear_log'] = '1';
+		$_POST['_wpnonce']      = 'test_nonce';
+
+		try {
+			\GDC_Log_Viewer::handle_clear_action();
+		} catch (\GDC_Test_RedirectException $e) {
+			$this->assertStringContainsString('gdc_clear_error=1', $e->location);
+			$this->assertStringNotContainsString('cleared=1', $e->location);
+			return;
+		}
+
+		$this->fail('Expected a redirect.');
+	}
+
+	public function testHandleClearActionStopsOnInvalidNonce(): void {
+		$path = $this->runtimePath('wp-content/debug.log');
+		file_put_contents($path, "line\n");
+		$this->refreshOptions(['log_path' => 'debug.log']);
+
+		$_POST['gdc_clear_log'] = '1';
+		$GLOBALS['gdc_test_state']['referer_fails'] = true;
+
+		try {
+			\GDC_Log_Viewer::handle_clear_action();
+			$this->fail('Expected a nonce failure.');
+		} catch (\GDC_Test_WpDieException $e) {
+			$this->assertSame("line\n", (string) file_get_contents($path));
+		}
+	}
+
+	public function testHandleClearActionRequiresCapability(): void {
+		$path = $this->runtimePath('wp-content/debug.log');
+		file_put_contents($path, "line\n");
+		$this->refreshOptions(['log_path' => 'debug.log']);
+
+		$_POST['gdc_clear_log'] = '1';
+		$GLOBALS['gdc_test_state']['current_user_can'] = false;
+
+		\GDC_Log_Viewer::handle_clear_action();
+
+		$this->assertSame("line\n", (string) file_get_contents($path));
+	}
+
+	public function testHandleDownloadActionRequiresCapability(): void {
+		$path = $this->runtimePath('wp-content/debug.log');
+		file_put_contents($path, "line\n");
+		$this->refreshOptions(['log_path' => 'debug.log']);
+
+		$_GET['gdc_dl'] = '1';
+		$GLOBALS['gdc_test_state']['current_user_can'] = false;
+
+		$this->expectException(\GDC_Test_WpDieException::class);
+		\GDC_Log_Viewer::handle_download_action();
 	}
 
 	public function testAjaxGenerateErrorExceptionSucceeds(): void {

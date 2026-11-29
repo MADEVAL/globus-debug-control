@@ -360,8 +360,41 @@ final class HttpLogTest extends WordPressTestCase {
 		\GDC_Http_Log::render();
 		$html = ob_get_clean();
 
-		$this->assertStringContainsString('gdc-http-status-5xx', $html);
-		$this->assertStringContainsString('gdc-http-status-3xx', $html);
-		$this->assertStringContainsString('gdc-http-status-err', $html);
+		$this->assertStringContainsString( 'gdc-http-status-5xx', $html );
+		$this->assertStringContainsString( 'gdc-http-status-3xx', $html );
+		$this->assertStringContainsString( 'gdc-http-status-err', $html );
+	}
+
+	public function testSameUrlRequestsKeepSeparateDurations(): void {
+		$url      = 'https://api.example.com/same';
+		$response = [ 'response' => [ 'code' => 200 ] ];
+
+		\GDC_Http_Log::record_start_time( false, [], $url );
+		usleep( 1000 );
+		\GDC_Http_Log::record_start_time( false, [], $url );
+		usleep( 1000 );
+
+		\GDC_Http_Log::on_request( $response, 'response', 'WP_Http', [], $url );
+		\GDC_Http_Log::on_request( $response, 'response', 'WP_Http', [], $url );
+
+		$log = \GDC_Http_Log::get_log();
+
+		$this->assertGreaterThan( 0.0, $log[0]['duration'] );
+		$this->assertGreaterThan( 0.0, $log[1]['duration'] );
+	}
+
+	public function testOnRequestReleasesWriteLock(): void {
+		\GDC_Http_Log::on_request( [ 'response' => [ 'code' => 200 ] ], 'response', 'WP_Http', [], 'https://lock.example.com' );
+
+		$this->assertArrayNotHasKey( 'gdc_http_log_lock', $GLOBALS['gdc_test_state']['options'] );
+	}
+
+	public function testOnRequestReclaimsStaleLock(): void {
+		$GLOBALS['gdc_test_state']['options']['gdc_http_log_lock'] = time() - 30;
+
+		\GDC_Http_Log::on_request( [ 'response' => [ 'code' => 200 ] ], 'response', 'WP_Http', [], 'https://stale.example.com' );
+
+		$this->assertArrayNotHasKey( 'gdc_http_log_lock', $GLOBALS['gdc_test_state']['options'] );
+		$this->assertCount( 1, \GDC_Http_Log::get_log() );
 	}
 }
