@@ -195,7 +195,20 @@ final class GDC_WpConfig_Debug {
 		}
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		return false !== @file_put_contents( $config_path, $output );
+		$written = false !== @file_put_contents( $config_path, $output );
+
+		if ( $written ) {
+			clearstatcache( true, $config_path );
+
+			if ( function_exists( 'wp_opcache_invalidate' ) ) {
+				wp_opcache_invalidate( $config_path, true );
+			} elseif ( function_exists( 'opcache_invalidate' ) ) {
+				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- OPcache may be restricted per directory.
+				@opcache_invalidate( $config_path, true );
+			}
+		}
+
+		return $written;
 	}
 
 	/**

@@ -25,39 +25,37 @@ $gdc_is_php8 = version_compare( PHP_VERSION, '8.0.0', '>=' );
 $gdc_field   = $gdc_opt . '[';
 ?>
 <div class="gdc-page" data-page="settings">
-	<form method="post" action="options.php" id="gdc-settings-form">
-		<?php settings_fields( 'globus_debug_control' ); ?>
-
-		<div class="gdc-pagehead">
-			<div>
-				<h1 class="gdc-pagehead-title"><?php esc_html_e( 'Settings', 'globus-debug-control' ); ?></h1>
-				<div class="gdc-pagehead-sub"><?php esc_html_e( 'Filter PHP errors, control display and logging, and load the filter before other plugins.', 'globus-debug-control' ); ?></div>
-			</div>
-			<div class="gdc-pagehead-actions">
-				<a class="gdc-btn gdc-btn--surface" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
-					<?php echo GDC_UI::icon( 'code' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-					<?php esc_html_e( 'Open error log', 'globus-debug-control' ); ?>
-				</a>
-			</div>
+	<div class="gdc-pagehead">
+		<div>
+			<h1 class="gdc-pagehead-title"><?php esc_html_e( 'Settings', 'globus-debug-control' ); ?></h1>
+			<div class="gdc-pagehead-sub"><?php esc_html_e( 'Filter PHP errors, control display and logging, and load the filter before other plugins.', 'globus-debug-control' ); ?></div>
 		</div>
+		<div class="gdc-pagehead-actions">
+			<a class="gdc-btn gdc-btn--surface" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
+				<?php echo GDC_UI::icon( 'code' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+				<?php esc_html_e( 'Open error log', 'globus-debug-control' ); ?>
+			</a>
+		</div>
+	</div>
 
-		<div class="gdc-settings-layout">
-			<?php
-			$gdc_nav          = GDC_UI::nav( 'settings' );
-			$gdc_active_label = __( 'Settings', 'globus-debug-control' );
-			require GDC_INCLUDES . '/ui/partials/snav.php';
-			?>
+	<div class="gdc-settings-layout">
+		<?php
+		$gdc_nav          = GDC_UI::nav( 'settings' );
+		$gdc_active_label = __( 'Settings', 'globus-debug-control' );
+		require GDC_INCLUDES . '/ui/partials/snav.php';
+		?>
 
-			<div class="gdc-settings-content">
-				<?php if ( $gdc_settings_saved ) : ?>
-					<div class="gdc-alert gdc-alert--success gdc-mb-3h" role="status">
-						<?php esc_html_e( 'Settings saved.', 'globus-debug-control' ); ?>
-					</div>
-				<?php endif; ?>
-
-				<div class="gdc-dependency">
-					<?php GDC_WpConfig_Debug::render_dependency_notice( 'settings' ); ?>
+		<div class="gdc-settings-content">
+			<?php if ( $gdc_settings_saved ) : ?>
+				<div class="gdc-alert gdc-alert--success gdc-mb-3h" role="status">
+					<?php esc_html_e( 'Settings saved.', 'globus-debug-control' ); ?>
 				</div>
+			<?php endif; ?>
+
+			<div class="gdc-dependency"><?php GDC_WpConfig_Debug::render_dependency_notice( 'settings' ); ?></div>
+
+			<form method="post" action="options.php" id="gdc-settings-form">
+				<?php settings_fields( 'globus_debug_control' ); ?>
 
 				<div class="gdc-grid gdc-grid--2 gdc-mb-3h">
 
@@ -280,9 +278,9 @@ $gdc_field   = $gdc_opt . '[';
 						<?php esc_html_e( 'Save changes', 'globus-debug-control' ); ?>
 					</button>
 				</div>
-			</div>
+			</form>
 		</div>
-	</form>
+	</div>
 </div>
 <?php
 // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped

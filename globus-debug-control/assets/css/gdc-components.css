@@ -190,6 +190,7 @@
    Dependency alert slot (shared wp-config helpers)
    ------------------------------------------------------------ */
 .gdc-dependency { margin-bottom: var(--gdc-sp-3h); }
+.gdc-dependency:empty { display: none; }
 .gdc-dependency .notice { margin: 0; }
 
 /* ------------------------------------------------------------
