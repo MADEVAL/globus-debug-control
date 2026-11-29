@@ -117,8 +117,8 @@ final class Globus_Debug_Control {
 		add_action( 'admin_init', array( $this, 'handle_module_actions' ) );
 		add_action( 'wp_abilities_api_categories_init', array( 'GDC_Abilities', 'register_categories' ) );
 		add_action( 'wp_abilities_api_init', array( 'GDC_Abilities', 'register' ) );
-		add_action( 'admin_init', array( $this, 'maybe_upgrade_mu_dropin' ), 1 );
-		add_action( 'upgrader_process_complete', array( $this, 'on_upgrader_process_complete' ) );
+		add_action( 'admin_init', array( $this, 'maybe_upgrade_mu_dropin' ), 1, 0 );
+		add_action( 'upgrader_process_complete', array( $this, 'on_upgrader_process_complete' ), 10, 0 );
 		add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
 		add_action( 'init', array( $this, 'maybe_redirect_legacy_url' ), 1 );
 		add_action( 'wp_ajax_gdc_toggle_setting', array( $this, 'ajax_toggle_setting' ) );

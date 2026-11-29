@@ -866,8 +866,9 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 	public function testMaybeUpgradeMuDropinReflectsFailedInstallInOption(): void {
 		$path = WPMU_PLUGIN_DIR . '/gdc-early-loader.php';
 		file_put_contents($path, "<?php\n// foreign dropin\n");
+		$this->refreshOptions( [ 'enabled' => 1, 'install_mu_dropin' => 1 ] );
 
-		$this->plugin()->maybe_upgrade_mu_dropin(['enabled' => 1, 'install_mu_dropin' => 1]);
+		$this->plugin()->maybe_upgrade_mu_dropin();
 
 		$saved = $GLOBALS['gdc_test_state']['options']['globus_debug_control_options'];
 		$this->assertSame(0, (int) $saved['install_mu_dropin']);
@@ -877,12 +878,23 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->plugin()->install_mu_dropin();
 		$path = WPMU_PLUGIN_DIR . '/gdc-early-loader.php';
 		file_put_contents($path, "<?php\n/* GLOBUS Debug Control */\n// broken\n");
+		$this->refreshOptions( [ 'enabled' => 1, 'install_mu_dropin' => 1 ] );
 
-		$this->plugin()->maybe_upgrade_mu_dropin(['enabled' => 1, 'install_mu_dropin' => 1]);
+		$this->plugin()->maybe_upgrade_mu_dropin();
 
 		$content = (string) file_get_contents($path);
 		$this->assertStringContainsString('Early Loader', $content);
 		$this->assertStringContainsString('WP_DEBUG', $content);
+	}
+
+	public function testMaybeUpgradeMuDropinAcceptsAdminInitArgument(): void {
+		$this->refreshOptions( [ 'enabled' => 1, 'install_mu_dropin' => 0 ] );
+
+		// admin_init passes an empty string as the first argument to callbacks
+		// registered with the default accepted_args count.
+		call_user_func_array( array( $this->plugin(), 'maybe_upgrade_mu_dropin' ), array( '' ) );
+
+		$this->assertTrue( true );
 	}
 
 	public function testIconSpriteContainsChevronsDownUp(): void {

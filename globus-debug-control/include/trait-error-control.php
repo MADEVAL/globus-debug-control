@@ -39,8 +39,8 @@ trait GDC_Error_Control {
 	 * Re-applies error control settings after all plugins have loaded.
 	 */
 	public function plugins_loaded() {
-		add_action( 'parse_request', array( $this, 'on_request_context_ready' ), 20 );
-		add_action( 'rest_api_init', array( $this, 'on_request_context_ready' ), 0 );
+		add_action( 'parse_request', array( $this, 'on_request_context_ready' ), 20, 0 );
+		add_action( 'rest_api_init', array( $this, 'on_request_context_ready' ), 0, 0 );
 
 		if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
 			GDC_Log_Viewer::register_ajax_hooks();
@@ -233,13 +233,17 @@ trait GDC_Error_Control {
 
 		update_option( self::OPT, $clean, false );
 
+		// Refresh the static cache so side effects see the values that were
+		// just saved.
+		$this->get_options( true );
+
 		if ( ! empty( $clean['enabled'] ) ) {
 			$this->apply_error_reporting( $clean );
 			$this->apply_display_settings( $clean );
 			$this->apply_log_settings( $clean );
 		}
 
-		$this->maybe_upgrade_mu_dropin( $clean );
+		$this->maybe_upgrade_mu_dropin();
 
 		return $this->get_options( true );
 	}

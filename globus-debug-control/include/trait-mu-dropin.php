@@ -298,11 +298,9 @@ trait GDC_Mu_Dropin {
 	 * Runs once per version change; no user action required. When the dropin
 	 * option is enabled but the file is missing or stale, the file is restored
 	 * too.
-	 *
-	 * @param array<string, mixed>|null $opts Optional options snapshot.
 	 */
-	public function maybe_upgrade_mu_dropin( ?array $opts = null ): void {
-		$opts      = null === $opts ? $this->get_options() : $opts;
+	public function maybe_upgrade_mu_dropin(): void {
+		$opts      = $this->get_options();
 		$installed = $this->is_mu_dropin_installed();
 		$path      = $this->get_mu_plugin_path();
 		$stored    = (string) get_option( self::MU_VERSION_OPT, '' );
