@@ -251,7 +251,7 @@
 .gdc-cron-overdue td { background: var(--gdc-amber-dim); }
 .gdc-cron-overdue:hover td { background: var(--gdc-amber-dim); }
 .gdc-cron-orphan td { box-shadow: inset 3px 0 0 var(--gdc-red); }
-.gdc-card > .gdc-table-wrap { border-radius: var(--gdc-r-md); overflow: hidden; }
+.gdc-card > .gdc-table-wrap { border-radius: var(--gdc-r-md); }
 
 .gdc-cron-table .gdc-col-when { width: 22%; }
 .gdc-cron-table .gdc-col-schedule { width: 18%; }
@@ -300,7 +300,8 @@
    HTTP log
    ------------------------------------------------------------ */
 .gdc-http-url {
-	word-break: break-all;
+	overflow-wrap: anywhere;
+	word-break: normal;
 	white-space: normal;
 	font-size: var(--gdc-fs-2xs);
 	line-height: 1.45;
@@ -353,6 +354,7 @@
 .gdc-chip.gdc-constant-masked { background: var(--gdc-s3); color: var(--gdc-tx3); font-family: var(--gdc-mono); }
 .gdc-constants-toolbar .gdc-input { width: min(380px, 100%); }
 .gdc-constants-toolbar .gdc-toolbar-group { flex-wrap: nowrap; }
+.gdc-constants-actions { display: flex; align-items: center; gap: var(--gdc-sp-2); flex-wrap: wrap; }
 
 /* ------------------------------------------------------------
    Empty-state wrappers used by the viewers
@@ -395,4 +397,18 @@
 .toastify.gdc-toast.toast-success { background: #1e7e34; }
 .toastify.gdc-toast.toast-error { background: #c82333; }
 .toastify.gdc-toast.toast-warning { background: #b45309; }
-.toastify.gdc-toast.toast-info { background: #138496; }
+.toastify.gdc-toast.toast-info { background: var(--gdc-info-toast, #0f6c7d); }
+
+/* Keep the dismiss target comfortable on touch without growing the toast. */
+.toastify.gdc-toast .toast-close {
+	position: absolute;
+	top: 50%;
+	right: 8px;
+	transform: translateY(-50%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+}

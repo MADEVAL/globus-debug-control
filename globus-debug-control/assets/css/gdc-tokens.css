@@ -22,10 +22,13 @@
 	--gdc-green-d: #006018;
 	--gdc-green-dim: #edfaef;
 	--gdc-red: #d63638;
+	--gdc-red-tx: #b32d2e; /* AA text on white and on red-dim */
 	--gdc-red-dim: #fcf0f1;
 	--gdc-amber: #ed9c28;
 	--gdc-amber-d: #b45309;
+	--gdc-amber-tx: #b45309; /* AA text on white */
 	--gdc-amber-dim: #fcf9e8;
+	--gdc-info-toast: #0f6c7d; /* AA white text, template skin keeps the shape */
 	--gdc-blue: #2271b1;
 	--gdc-blue-dim: #f0f6fc;
 	--gdc-blue-dim-d: #e3eef9;
@@ -137,7 +140,7 @@
 
 	/* -- fonts -- */
 	--gdc-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-	--gdc-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	--gdc-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
 	--gdc-safe-bottom: env(safe-area-inset-bottom, 0px);
 	--gdc-safe-top: env(safe-area-inset-top, 0px);
@@ -145,10 +148,12 @@
 	--gdc-focus-ring: 2px;
 	--gdc-focus-color: var(--gdc-wp-blue);
 	--gdc-z-plughead: 10;
+	--gdc-z-select: 20;
 	--gdc-z-tooltip: 50;
 	--gdc-z-dropdown: 50;
 	--gdc-z-modal: 100;
 	--gdc-z-palette: 200;
+	--gdc-z-confirm: 300;
 }
 
 /* Admin bar offsets: the shell starts right below the fixed bar. */
