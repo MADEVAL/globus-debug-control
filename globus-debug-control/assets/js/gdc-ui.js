@@ -94,12 +94,13 @@
 
 		window.Toastify({
 			text: message,
-			duration: 4500,
+			duration: 5000,
 			close: true,
 			gravity: 'top',
 			position: 'right',
-			offset: { y: 212 },
+			offset: { y: 64 },
 			className: 'gdc-toast ' + (classes[type] || classes.info),
+			selector: qs('.gdc-app') || document.body,
 			stopOnFocus: true
 		}).showToast();
 	};

@@ -381,31 +381,18 @@
 .gdc-widget .gdc-mono { font-family: var(--gdc-mono); }
 
 /* ------------------------------------------------------------
-   Toasts (Toastify) - product skin
+   Toasts (Toastify) - matches the BotBlocker template skin
    ------------------------------------------------------------ */
 .toastify.gdc-toast {
-	background: var(--gdc-s1);
-	color: var(--gdc-tx);
-	border: 1px solid var(--gdc-line);
-	border-left: 3px solid var(--gdc-blue);
-	border-radius: var(--gdc-r-md);
-	box-shadow: var(--gdc-shadow-pop);
-	font-family: var(--gdc-font);
-	font-size: var(--gdc-fs-sm);
-	line-height: 1.5;
-	padding: var(--gdc-sp-3h) var(--gdc-sp-4);
-	max-width: min(380px, calc(100vw - 32px));
+	border-radius: 10px;
+	font-size: 15px;
+	font-weight: 500;
+	padding: 14px 40px 14px 20px;
+	box-shadow: 0 8px 32px rgba(0, 0, 0, .22);
+	z-index: 999999;
 }
 
-.toastify.gdc-toast.toast-success { border-left-color: var(--gdc-green); }
-.toastify.gdc-toast.toast-error { border-left-color: var(--gdc-red); }
-.toastify.gdc-toast.toast-warning { border-left-color: var(--gdc-amber); }
-.toastify.gdc-toast.toast-info { border-left-color: var(--gdc-wp-blue); }
-
-.toastify.gdc-toast .toast-close {
-	color: var(--gdc-tx2);
-	opacity: .7;
-	padding: 0 0 0 var(--gdc-sp-2);
-}
-
-.toastify.gdc-toast .toast-close:hover { opacity: 1; }
+.toastify.gdc-toast.toast-success { background: #1e7e34; }
+.toastify.gdc-toast.toast-error { background: #c82333; }
+.toastify.gdc-toast.toast-warning { background: #b45309; }
+.toastify.gdc-toast.toast-info { background: #138496; }
