@@ -41,16 +41,6 @@ $gdc_field   = $gdc_opt . '[';
 			</div>
 		</div>
 
-		<?php if ( $gdc_settings_saved ) : ?>
-			<div class="gdc-alert gdc-alert--success gdc-mb-3h" role="status">
-				<?php esc_html_e( 'Settings saved.', 'globus-debug-control' ); ?>
-			</div>
-		<?php endif; ?>
-
-		<div class="gdc-dependency">
-			<?php GDC_WpConfig_Debug::render_dependency_notice( 'settings' ); ?>
-		</div>
-
 		<div class="gdc-settings-layout">
 			<?php
 			$gdc_nav          = GDC_UI::nav( 'settings' );
@@ -59,6 +49,16 @@ $gdc_field   = $gdc_opt . '[';
 			?>
 
 			<div class="gdc-settings-content">
+				<?php if ( $gdc_settings_saved ) : ?>
+					<div class="gdc-alert gdc-alert--success gdc-mb-3h" role="status">
+						<?php esc_html_e( 'Settings saved.', 'globus-debug-control' ); ?>
+					</div>
+				<?php endif; ?>
+
+				<div class="gdc-dependency">
+					<?php GDC_WpConfig_Debug::render_dependency_notice( 'settings' ); ?>
+				</div>
+
 				<div class="gdc-grid gdc-grid--2 gdc-mb-3h">
 
 					<div class="gdc-card gdc-card-pad" id="gdc-setting-enabled">
