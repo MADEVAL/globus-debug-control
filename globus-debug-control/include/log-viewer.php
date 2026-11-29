@@ -286,31 +286,6 @@ final class GDC_Log_Viewer {
 				<?php GDC_WpConfig_Debug::render_dependency_notice( 'log' ); ?>
 			</div>
 
-			<?php if ( ! $can_generate ) : ?>
-				<div class="gdc-alert gdc-alert--info gdc-mb-3h gdc-log-generate-disabled">
-					<?php esc_html_e( 'Test errors are disabled because WP_DEBUG or error logging is off. Enable both to confirm that log writing works.', 'globus-debug-control' ); ?>
-				</div>
-			<?php endif; ?>
-
-			<?php
-			$last_fatal = get_option( 'gdc_last_fatal', null );
-			if ( is_array( $last_fatal ) && ! empty( $last_fatal['message'] ) ) :
-				$fatal_time = isset( $last_fatal['ts'] ) ? gmdate( 'Y-m-d H:i:s', (int) $last_fatal['ts'] ) : '';
-				$fatal_file = isset( $last_fatal['file'] ) ? (string) $last_fatal['file'] : '';
-				$fatal_line = isset( $last_fatal['line'] ) ? (int) $last_fatal['line'] : 0;
-				?>
-				<div class="gdc-alert gdc-alert--danger gdc-mb-3h gdc-last-fatal">
-					<p><strong><?php esc_html_e( 'Last fatal error:', 'globus-debug-control' ); ?></strong> <?php echo esc_html( (string) $last_fatal['message'] ); ?></p>
-					<?php if ( '' !== $fatal_file ) : ?>
-						<p class="gdc-mono gdc-fs-2xs gdc-mt-2"><?php echo esc_html( $fatal_file . ':' . $fatal_line ); ?>
-							<?php if ( '' !== $fatal_time ) : ?>
-								<span class="gdc-dim">(<?php echo esc_html( $fatal_time ); ?>)</span>
-							<?php endif; ?>
-						</p>
-					<?php endif; ?>
-				</div>
-			<?php endif; ?>
-
 			<script>var gdcLog=
 			<?php
 			echo wp_json_encode(
@@ -394,7 +369,34 @@ final class GDC_Log_Viewer {
 						</button>
 					</div>
 				</div>
+
+				<?php if ( ! $can_generate ) : ?>
+					<div class="gdc-log-toolbar-hint">
+						<?php echo GDC_UI::icon( 'warning', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+						<?php esc_html_e( 'Test errors are disabled because WP_DEBUG or error logging is off. Enable both to confirm that log writing works.', 'globus-debug-control' ); ?>
+					</div>
+				<?php endif; ?>
 			</div>
+
+			<?php
+			$last_fatal = get_option( 'gdc_last_fatal', null );
+			if ( is_array( $last_fatal ) && ! empty( $last_fatal['message'] ) ) :
+				$fatal_time = isset( $last_fatal['ts'] ) ? gmdate( 'Y-m-d H:i:s', (int) $last_fatal['ts'] ) : '';
+				$fatal_file = isset( $last_fatal['file'] ) ? (string) $last_fatal['file'] : '';
+				$fatal_line = isset( $last_fatal['line'] ) ? (int) $last_fatal['line'] : 0;
+				?>
+				<div class="gdc-alert gdc-alert--danger gdc-alert--compact gdc-mb-3h gdc-last-fatal">
+					<?php echo GDC_UI::icon( 'warning', 'gdc-ico--sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+					<span class="gdc-last-fatal-label gdc-fw-semibold"><?php esc_html_e( 'Last fatal error:', 'globus-debug-control' ); ?></span>
+					<span class="gdc-last-fatal-msg gdc-mono" title="<?php echo esc_attr( (string) $last_fatal['message'] ); ?>"><?php echo esc_html( (string) $last_fatal['message'] ); ?></span>
+					<?php if ( '' !== $fatal_file ) : ?>
+						<span class="gdc-last-fatal-meta gdc-mono gdc-fs-2xs"><?php echo esc_html( $fatal_file . ':' . $fatal_line ); ?></span>
+					<?php endif; ?>
+					<?php if ( '' !== $fatal_time ) : ?>
+						<span class="gdc-last-fatal-meta gdc-fs-2xs"><?php echo esc_html( $fatal_time ); ?></span>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
 
 			<?php if ( $exists && $size > $max_render_bytes ) : ?>
 				<div class="gdc-alert gdc-alert--warning gdc-mb-3h gdc-log-tail-notice">

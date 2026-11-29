@@ -432,32 +432,43 @@ final class GDC_WpConfig_Debug {
 		$wpcfg_url   = GDC_UI::module_url( 'wpcfg' );
 		$variant     = $wp_debug ? 'info' : 'warning';
 		?>
-		<div class="gdc-alert gdc-alert--<?php echo esc_attr( $variant ); ?> gdc-debug-dependency">
-			<p>
-				<strong>
+		<div class="gdc-alert gdc-alert--<?php echo esc_attr( $variant ); ?> gdc-alert--split gdc-debug-dependency">
+			<div class="gdc-alert-body">
+				<p>
+					<strong>
+						<?php
+						if ( ! $wp_debug ) {
+							esc_html_e( 'WP_DEBUG is off.', 'globus-debug-control' );
+						} else {
+							esc_html_e( 'WP_DEBUG_LOG is off.', 'globus-debug-control' );
+						}
+						?>
+					</strong>
 					<?php
 					if ( ! $wp_debug ) {
-						esc_html_e( 'WP_DEBUG is off.', 'globus-debug-control' );
+						esc_html_e( 'PHP does not report debug errors, so error filtering and test errors have no effect until WP_DEBUG is enabled.', 'globus-debug-control' );
 					} else {
-						esc_html_e( 'WP_DEBUG_LOG is off.', 'globus-debug-control' );
+						esc_html_e( 'WordPress does not write debug.log on its own. The plugin can still log to the path configured below.', 'globus-debug-control' );
 					}
 					?>
-				</strong>
-				<?php
-				if ( ! $wp_debug ) {
-					esc_html_e( 'PHP does not report debug errors, so error filtering and test errors have no effect until WP_DEBUG is enabled.', 'globus-debug-control' );
-				} else {
-					esc_html_e( 'WordPress does not write debug.log on its own. The plugin can still log to the path configured below.', 'globus-debug-control' );
-				}
-				?>
-			</p>
+				</p>
+				<p class="gdc-fs-2xs gdc-alert-note">
+					<?php
+					if ( $writable ) {
+						esc_html_e( 'Writes to wp-config.php after creating a backup. WP_DEBUG_DISPLAY is switched off when debug mode is enabled for the first time.', 'globus-debug-control' );
+					} else {
+						esc_html_e( 'wp-config.php is not writable, so the constants must be enabled manually.', 'globus-debug-control' );
+					}
+					?>
+				</p>
+			</div>
 
-			<?php if ( $writable ) : ?>
-				<form method="post" class="gdc-quick-debug-form gdc-mt-2">
-					<?php wp_nonce_field( self::QUICK_NONCE ); ?>
-					<input type="hidden" name="gdc_quick_debug" value="1">
-					<input type="hidden" name="gdc_return_tab" value="<?php echo esc_attr( $return_tab ); ?>">
-					<div class="gdc-row gdc-g-2h gdc-row--wrap">
+			<div class="gdc-alert-actions">
+				<?php if ( $writable ) : ?>
+					<form method="post" class="gdc-quick-debug-form">
+						<?php wp_nonce_field( self::QUICK_NONCE ); ?>
+						<input type="hidden" name="gdc_quick_debug" value="1">
+						<input type="hidden" name="gdc_return_tab" value="<?php echo esc_attr( $return_tab ); ?>">
 						<button type="submit" class="gdc-btn gdc-btn--pri gdc-btn--sm">
 							<?php echo GDC_UI::icon( 'bolt', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 							<?php
@@ -468,20 +479,14 @@ final class GDC_WpConfig_Debug {
 							}
 							?>
 						</button>
-						<span class="gdc-fs-2xs">
-							<?php esc_html_e( 'Writes to wp-config.php after creating a backup. WP_DEBUG_DISPLAY is switched off when debug mode is enabled for the first time.', 'globus-debug-control' ); ?>
-						</span>
-					</div>
-				</form>
-			<?php else : ?>
-				<div class="gdc-row gdc-g-2h gdc-row--wrap gdc-mt-2">
+					</form>
+				<?php else : ?>
 					<a href="<?php echo esc_url( $wpcfg_url ); ?>" class="gdc-btn gdc-btn--surface gdc-btn--sm">
 						<?php echo GDC_UI::icon( 'debug', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 						<?php esc_html_e( 'Open WP_DEBUG settings', 'globus-debug-control' ); ?>
 					</a>
-					<span class="gdc-fs-2xs"><?php esc_html_e( 'wp-config.php is not writable, so the constants must be enabled manually.', 'globus-debug-control' ); ?></span>
-				</div>
-			<?php endif; ?>
+				<?php endif; ?>
+			</div>
 		</div>
 		<?php
 	}
@@ -546,7 +551,7 @@ final class GDC_WpConfig_Debug {
 
 				<div class="gdc-divider"></div>
 
-				<div class="gdc-col">
+				<div class="gdc-col gdc-card-pad-x">
 					<?php
 					foreach ( $constants as $name => $info ) :
 						$raw           = (string) ( $info['raw'] ?? '' );

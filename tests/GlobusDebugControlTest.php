@@ -337,7 +337,7 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 
 		$pages = $this->state('menu_pages');
 		$this->assertCount(1, $pages);
-		$this->assertSame('none', $pages[0]['icon_url']);
+		$this->assertSame('dashicons-shield-alt', $pages[0]['icon_url']);
 	}
 
 	public function testModuleUrlUsesSharedPage(): void {

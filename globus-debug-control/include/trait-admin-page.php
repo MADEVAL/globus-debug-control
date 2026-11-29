@@ -42,25 +42,9 @@ trait GDC_Admin_Page {
 			self::manage_capability(),
 			'globus-debug-control',
 			array( $this, 'render_settings_page' ),
-			'none',
+			'dashicons-shield-alt',
 			81
 		);
-	}
-
-	/**
-	 * Removes the empty icon column from the plugin menu item.
-	 *
-	 * The plugin uses a text-only menu entry, so hiding the reserved image
-	 * column keeps the label aligned with the rest of the admin menu.
-	 */
-	public function admin_enqueue_menu_styles(): void {
-		$css = '#adminmenu .toplevel_page_globus-debug-control .wp-menu-image{display:none;}'
-			. '#adminmenu .toplevel_page_globus-debug-control .wp-menu-name{padding-left:8px;}'
-			. '.folded #adminmenu .toplevel_page_globus-debug-control .wp-menu-image{display:flex;align-items:center;justify-content:center;padding:0;font-size:14px;font-weight:700;line-height:1;}'
-			. '.folded #adminmenu .toplevel_page_globus-debug-control .wp-menu-image::before{content:"G";}'
-			. '.folded #adminmenu .toplevel_page_globus-debug-control .wp-menu-image br{display:none;}';
-
-		wp_add_inline_style( 'common', $css );
 	}
 
 	/**

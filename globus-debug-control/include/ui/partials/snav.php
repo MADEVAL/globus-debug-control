@@ -60,7 +60,10 @@ $gdc_active_label = isset( $gdc_active_label ) ? (string) $gdc_active_label : __
 	</div>
 
 	<div class="gdc-snav-foot gdc-dim gdc-fs-2xs">
-		<?php echo GDC_UI::icon( 'command', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-		<?php esc_html_e( 'Press Ctrl+K for search', 'globus-debug-control' ); ?>
+		<span class="gdc-snav-foot-label">
+			<?php echo GDC_UI::icon( 'search', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+			<?php esc_html_e( 'Quick search', 'globus-debug-control' ); ?>
+		</span>
+		<span class="gdc-chip gdc-chip--kbd">Ctrl K</span>
 	</div>
 </nav>

@@ -100,6 +100,15 @@
 .gdc-toolbar .gdc-input { width: auto; }
 .gdc-toolbar select.gdc-input { min-width: 220px; }
 
+.gdc-log-toolbar-hint {
+	display: flex;
+	align-items: center;
+	gap: var(--gdc-sp-2);
+	padding: 0 var(--gdc-card-pad) var(--gdc-sp-3h);
+	font-size: var(--gdc-fs-2xs);
+	color: var(--gdc-tx3);
+}
+
 /* ------------------------------------------------------------
    Accordion (details/summary) for grouped constants
    ------------------------------------------------------------ */

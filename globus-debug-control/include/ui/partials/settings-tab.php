@@ -25,16 +25,6 @@ $gdc_is_php8 = version_compare( PHP_VERSION, '8.0.0', '>=' );
 $gdc_field   = $gdc_opt . '[';
 ?>
 <div class="gdc-page" data-page="settings">
-	<?php if ( $gdc_settings_saved ) : ?>
-		<div class="gdc-alert gdc-alert--success gdc-mb-3h" role="status">
-			<?php esc_html_e( 'Settings saved.', 'globus-debug-control' ); ?>
-		</div>
-	<?php endif; ?>
-
-	<div class="gdc-dependency">
-		<?php GDC_WpConfig_Debug::render_dependency_notice( 'settings' ); ?>
-	</div>
-
 	<form method="post" action="options.php" id="gdc-settings-form">
 		<?php settings_fields( 'globus_debug_control' ); ?>
 
@@ -49,6 +39,16 @@ $gdc_field   = $gdc_opt . '[';
 					<?php esc_html_e( 'Open error log', 'globus-debug-control' ); ?>
 				</a>
 			</div>
+		</div>
+
+		<?php if ( $gdc_settings_saved ) : ?>
+			<div class="gdc-alert gdc-alert--success gdc-mb-3h" role="status">
+				<?php esc_html_e( 'Settings saved.', 'globus-debug-control' ); ?>
+			</div>
+		<?php endif; ?>
+
+		<div class="gdc-dependency">
+			<?php GDC_WpConfig_Debug::render_dependency_notice( 'settings' ); ?>
 		</div>
 
 		<div class="gdc-settings-layout">

@@ -108,7 +108,6 @@ final class Globus_Debug_Control {
 		add_action( 'wp_dashboard_setup', array( $this, 'add_dashboard_widgets' ) );
 		add_action( 'after_setup_theme', array( $this, 'early_body_class_filter' ), 1 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_php_error_assets' ) );
-		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_menu_styles' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_settings_assets' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_dashboard_assets' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'frontend_enqueue_php_error_assets' ) );
