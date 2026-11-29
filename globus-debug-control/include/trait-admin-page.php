@@ -222,8 +222,6 @@ trait GDC_Admin_Page {
 		$gdc_log_size     = $gdc_log_exists ? (int) @filesize( $gdc_log_path ) : 0;
 		$gdc_mu_installed = $this->is_mu_dropin_installed();
 		$gdc_is_api       = $this->is_api_context();
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status flag after a verified save.
-		$gdc_settings_saved = isset( $_GET['settings-updated'] );
 
 		include GDC_INCLUDES . '/ui/partials/settings-tab.php';
 	}
@@ -454,6 +452,9 @@ trait GDC_Admin_Page {
 					'close'         => esc_html__( 'Close', 'globus-debug-control' ),
 					'copied'        => esc_html__( 'Copied to clipboard.', 'globus-debug-control' ),
 					'saved'         => esc_html__( 'Saved.', 'globus-debug-control' ),
+					'deleted'       => esc_html__( 'Deleted.', 'globus-debug-control' ),
+					'cleared'       => esc_html__( 'Cleared.', 'globus-debug-control' ),
+					'generated'     => esc_html__( 'Test error generated.', 'globus-debug-control' ),
 					'active'        => esc_html__( 'Debug control is active', 'globus-debug-control' ),
 					'paused'        => esc_html__( 'Debug control is paused', 'globus-debug-control' ),
 					'error'         => esc_html__( 'Request failed. Please try again.', 'globus-debug-control' ),
@@ -471,6 +472,44 @@ trait GDC_Admin_Page {
 				),
 			)
 		);
+
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only status flags from verified redirects.
+		$gdc_toasts = array();
+
+		if ( isset( $_GET['settings-updated'] ) ) {
+			$gdc_toasts[] = array( 'success', __( 'Settings saved.', 'globus-debug-control' ) );
+		}
+
+		if ( isset( $_GET['gdc_cfg_saved'] ) ) {
+			$gdc_toasts[] = array( 'success', __( 'wp-config.php updated.', 'globus-debug-control' ) );
+		}
+
+		if ( isset( $_GET['gdc_cfg_error'] ) ) {
+			$gdc_toasts[] = array( 'error', __( 'wp-config.php is not writable.', 'globus-debug-control' ) );
+		}
+
+		if ( isset( $_GET['gdc_debug_enabled'] ) ) {
+			$gdc_toasts[] = array( 'success', __( 'WP_DEBUG and WP_DEBUG_LOG enabled.', 'globus-debug-control' ) );
+		}
+
+		if ( isset( $_GET['cleared'] ) ) {
+			$gdc_toasts[] = array( 'success', __( 'Log file cleared.', 'globus-debug-control' ) );
+		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		if ( ! empty( $gdc_toasts ) ) {
+			$gdc_toast_js = '';
+
+			foreach ( $gdc_toasts as $gdc_toast ) {
+				$gdc_toast_js .= 'window.gdcToast(' . wp_json_encode( $gdc_toast[0] ) . ',' . wp_json_encode( $gdc_toast[1] ) . ');';
+			}
+
+			$gdc_toast_js .= 'if(window.history&&window.history.replaceState){var u=new URL(window.location.href);'
+				. '["settings-updated","gdc_cfg_saved","gdc_cfg_error","gdc_debug_enabled","cleared"].forEach(function(k){u.searchParams.delete(k);});'
+				. 'window.history.replaceState({},document.title,u.toString());}';
+
+			wp_add_inline_script( 'gdc-ui', $gdc_toast_js, 'after' );
+		}
 
 		if ( 'log' === $tab ) {
 			wp_enqueue_code_editor( array( 'type' => 'text/plain' ) );

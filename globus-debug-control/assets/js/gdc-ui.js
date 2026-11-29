@@ -98,11 +98,36 @@
 			close: true,
 			gravity: 'top',
 			position: 'right',
-			offset: { y: 64 },
+			offset: { y: 212 },
 			className: 'gdc-toast ' + (classes[type] || classes.info),
 			stopOnFocus: true
 		}).showToast();
 	};
+
+	// Queue a toast for the next page load (used before a reload).
+	window.gdcToastNext = function (type, message) {
+		try {
+			window.sessionStorage.setItem('gdc_toast_next', JSON.stringify({ type: type, message: message }));
+		} catch (error) {
+			// Storage can be unavailable; the reload still works without a toast.
+		}
+	};
+
+	(function flushQueuedToast() {
+		var raw;
+
+		try {
+			raw = window.sessionStorage.getItem('gdc_toast_next');
+			if (!raw) {
+				return;
+			}
+			window.sessionStorage.removeItem('gdc_toast_next');
+			var queued = JSON.parse(raw);
+			window.gdcToast(queued.type || 'success', queued.message || '');
+		} catch (error) {
+			// Ignore malformed or blocked storage.
+		}
+	}());
 
 	window.gdcConfirm = function (message, onConfirm) {
 		var previous = qs('#gdc-runtime-confirm');

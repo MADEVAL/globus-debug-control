@@ -278,10 +278,6 @@ final class GDC_Log_Viewer {
 		?>
 		<div class="gdc-log-viewer">
 
-			<?php if ( isset( $_GET['cleared'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status flag. ?>
-				<?php echo GDC_UI::alert( esc_html__( 'Log file cleared.', 'globus-debug-control' ), 'success' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
-			<?php endif; ?>
-
 			<div class="gdc-dependency gdc-mb-3h"><?php GDC_WpConfig_Debug::render_dependency_notice( 'log' ); ?></div>
 
 			<script>var gdcLog=

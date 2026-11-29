@@ -512,16 +512,6 @@ final class GDC_WpConfig_Debug {
 		$writable    = ! empty( $config_path ) && wp_is_writable( $config_path );
 		$constants   = ! empty( $config_path ) ? self::read_constants( $config_path ) : array();
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status flag after a verified redirect.
-		if ( isset( $_GET['gdc_cfg_saved'] ) ) {
-			echo GDC_UI::alert( esc_html__( 'wp-config.php updated.', 'globus-debug-control' ), 'success' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
-		}
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status flag after a verified redirect.
-		if ( isset( $_GET['gdc_cfg_error'] ) ) {
-			echo GDC_UI::alert( esc_html__( 'wp-config.php is not writable.', 'globus-debug-control' ), 'danger' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
-		}
-
 		if ( ! self::is_wp_debug_on() || ! self::is_wp_debug_log_on() ) {
 			echo '<div class="gdc-dependency gdc-mb-3h">';
 			self::render_dependency_notice( 'wpcfg' );

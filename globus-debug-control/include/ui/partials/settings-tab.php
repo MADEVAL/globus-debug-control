@@ -10,7 +10,6 @@
  * - $gdc_log_size        Log file size in bytes.
  * - $gdc_mu_installed    Whether the mu-plugin dropin is installed.
  * - $gdc_is_api          Whether the current request runs in an API context.
- * - $gdc_settings_saved  Whether the settings were just saved.
  *
  * @package GlobusDebugControl
  */
@@ -35,6 +34,10 @@ $gdc_field   = $gdc_opt . '[';
 				<?php echo GDC_UI::icon( 'code' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 				<?php esc_html_e( 'Open error log', 'globus-debug-control' ); ?>
 			</a>
+			<button type="submit" form="gdc-settings-form" class="gdc-btn gdc-btn--pri">
+				<?php echo GDC_UI::icon( 'check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+				<?php esc_html_e( 'Save changes', 'globus-debug-control' ); ?>
+			</button>
 		</div>
 	</div>
 
@@ -46,12 +49,6 @@ $gdc_field   = $gdc_opt . '[';
 		?>
 
 		<div class="gdc-settings-content">
-			<?php if ( $gdc_settings_saved ) : ?>
-				<div class="gdc-alert gdc-alert--success gdc-mb-3h" role="status">
-					<?php esc_html_e( 'Settings saved.', 'globus-debug-control' ); ?>
-				</div>
-			<?php endif; ?>
-
 			<div class="gdc-dependency"><?php GDC_WpConfig_Debug::render_dependency_notice( 'settings' ); ?></div>
 
 			<form method="post" action="options.php" id="gdc-settings-form">

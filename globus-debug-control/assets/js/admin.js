@@ -91,7 +91,18 @@
 					body.append( '_ajax_nonce', gdcLog.nonce );
 					genBtn.disabled = true;
 					fetch( gdcLog.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
-						.then( function () { window.location.reload(); } )
+						.then( function ( r ) { return r.json(); } )
+						.then(
+							function ( resp ) {
+								if ( resp && resp.success ) {
+									window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.generated ) || 'Test error generated.' );
+									window.location.reload();
+									return;
+								}
+								genBtn.disabled = false;
+								window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
+							}
+						)
 						.catch( function () { genBtn.disabled = false; } );
 				}
 			);
@@ -279,6 +290,10 @@
 								function ( resp ) {
 									btn.classList.remove( 'is-busy' );
 									btn.classList.add( resp.success ? 'is-ok' : 'is-error' );
+									window.gdcToast(
+										resp.success ? 'success' : 'error',
+										resp.success ? ( gdcCron.i18n.runOk || 'Triggered' ) : ( gdcCron.i18n.error || 'Error' )
+									);
 									setTimeout(
 										function () {
 											btn.disabled = false;
@@ -292,6 +307,7 @@
 								function () {
 									btn.disabled = false;
 									btn.classList.remove( 'is-busy' );
+									window.gdcToast( 'error', ( gdcCron.i18n && gdcCron.i18n.error ) || 'Error' );
 								}
 							);
 					}
@@ -336,9 +352,11 @@
 					.then(
 						function ( resp ) {
 							if ( resp.success ) {
+								window.gdcToastNext( 'success', ( gdcCron.i18n && gdcCron.i18n.deleted ) || 'Deleted' );
 								window.location.reload();
 							} else {
 								bulkBtn.disabled = false;
+								window.gdcToast( 'error', ( gdcCron.i18n && gdcCron.i18n.error ) || 'Error' );
 							}
 						}
 					)
@@ -382,9 +400,11 @@
 									row.style.transition = 'opacity 0.3s';
 									row.style.opacity    = '0';
 									setTimeout( function () { row.remove(); }, 320 );
+									window.gdcToast( 'success', ( gdcCron.i18n && gdcCron.i18n.deleted ) || 'Deleted' );
 								} else {
 									btn.disabled = false;
 									btn.classList.remove( 'is-busy' );
+									window.gdcToast( 'error', ( gdcCron.i18n && gdcCron.i18n.error ) || 'Error' );
 								}
 							}
 						)
@@ -392,6 +412,7 @@
 							function () {
 								btn.disabled = false;
 								btn.classList.remove( 'is-busy' );
+								window.gdcToast( 'error', ( gdcCron.i18n && gdcCron.i18n.error ) || 'Error' );
 							}
 						);
 				}
@@ -433,8 +454,10 @@
 							row.style.transition = 'opacity 0.3s';
 							row.style.opacity    = '0';
 							setTimeout( function () { row.remove(); }, 320 );
+							window.gdcToast( 'success', ( gdcUiData.i18n && gdcUiData.i18n.deleted ) || 'Deleted.' );
 						} else {
 							btn.disabled = false;
+							window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
 						}
 					}
 				)
@@ -462,9 +485,11 @@
 					.then(
 						function ( resp ) {
 							if ( resp.success ) {
+								window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.cleared ) || 'Cleared.' );
 								window.location.reload();
 							} else {
 								purgeBtn.disabled = false;
+								window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
 							}
 						}
 					)
@@ -534,9 +559,11 @@
 					.then(
 						function ( resp ) {
 							if ( resp.success ) {
+								window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.saved ) || 'Saved.' );
 								window.location.reload();
 							} else {
 								httpToggle.disabled = false;
+								window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
 							}
 						}
 					)
@@ -565,9 +592,11 @@
 					.then(
 						function ( resp ) {
 							if ( resp.success ) {
+								window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.cleared ) || 'Cleared.' );
 								window.location.reload();
 							} else {
 								httpClear.disabled = false;
+								window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
 							}
 						}
 					)
