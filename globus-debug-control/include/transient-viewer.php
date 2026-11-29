@@ -412,7 +412,7 @@ final class GDC_Transient_Viewer {
 			<?php else : ?>
 				<div class="gdc-card">
 					<div class="gdc-table-wrap">
-						<table class="gdc-table gdc-transient-table">
+						<table class="gdc-table gdc-transient-table gdc-table--wide">
 							<thead>
 								<tr>
 									<th><?php esc_html_e( 'Key', 'globus-debug-control' ); ?></th>
@@ -444,7 +444,9 @@ final class GDC_Transient_Viewer {
 											?>
 										</td>
 										<td class="gdc-cron-actions">
-											<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--danger gdc-transient-delete">
+											<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--danger gdc-transient-delete"
+												aria-label="<?php echo esc_attr( sprintf( /* translators: %s: transient key */ __( 'Delete transient: %s', 'globus-debug-control' ), $t['key'] ) ); ?>"
+												title="<?php echo esc_attr( sprintf( /* translators: %s: transient key */ __( 'Delete transient: %s', 'globus-debug-control' ), $t['key'] ) ); ?>">
 												<?php echo GDC_UI::icon( 'trash', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 												<?php esc_html_e( 'Delete', 'globus-debug-control' ); ?>
 											</button>

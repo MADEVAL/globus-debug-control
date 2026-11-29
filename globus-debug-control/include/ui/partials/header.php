@@ -31,7 +31,7 @@ $gdc_wp_debug_on = ! empty( $gdc_wp_debug_on );
 	<button type="button" class="gdc-search" id="gdc-search" aria-label="<?php esc_attr_e( 'Open settings search', 'globus-debug-control' ); ?>">
 		<?php echo GDC_UI::icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 		<span class="gdc-search-label"><?php esc_html_e( 'Find a setting or screen... (or press Ctrl K)', 'globus-debug-control' ); ?></span>
-		<span class="gdc-chip gdc-chip--kbd">Ctrl K</span>
+		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
 	</button>
 
 	<div class="gdc-plughead-right">

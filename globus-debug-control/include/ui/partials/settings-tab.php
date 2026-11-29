@@ -34,7 +34,7 @@ $gdc_field   = $gdc_opt . '[';
 				<?php echo GDC_UI::icon( 'code' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 				<?php esc_html_e( 'Open error log', 'globus-debug-control' ); ?>
 			</a>
-			<button type="submit" form="gdc-settings-form" class="gdc-btn gdc-btn--pri">
+			<button type="submit" form="gdc-settings-form" class="gdc-btn gdc-btn--pri gdc-settings-save-top">
 				<?php echo GDC_UI::icon( 'check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 				<?php esc_html_e( 'Save changes', 'globus-debug-control' ); ?>
 			</button>
@@ -72,7 +72,7 @@ $gdc_field   = $gdc_opt . '[';
 						); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
 						?>
 
-						<div class="gdc-divider">
+						<div class="gdc-divider gdc-mt-auto">
 							<div class="gdc-row gdc-g-2h gdc-row--wrap">
 								<?php echo GDC_UI::status_chip( GDC_WpConfig_Debug::is_wp_debug_on(), 'WP_DEBUG ON', 'WP_DEBUG OFF' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
 								<?php echo GDC_UI::status_chip( GDC_WpConfig_Debug::is_wp_debug_log_on(), 'WP_DEBUG_LOG ON', 'WP_DEBUG_LOG OFF' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
@@ -269,6 +269,7 @@ $gdc_field   = $gdc_opt . '[';
 				</div>
 
 				<div class="gdc-settings-actions">
+					<span class="gdc-unsaved-label" data-gdc-unsaved hidden><?php esc_html_e( 'Unsaved changes', 'globus-debug-control' ); ?></span>
 					<span class="gdc-dim gdc-fs-xs"><?php esc_html_e( 'Changes are stored in a single option and sanitized on save.', 'globus-debug-control' ); ?></span>
 					<button type="submit" class="gdc-btn gdc-btn--pri">
 						<?php echo GDC_UI::icon( 'check' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>

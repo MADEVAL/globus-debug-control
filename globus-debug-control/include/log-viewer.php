@@ -381,14 +381,21 @@ final class GDC_Log_Viewer {
 				?>
 				<div class="gdc-alert gdc-alert--danger gdc-alert--compact gdc-mb-3h gdc-last-fatal">
 					<?php echo GDC_UI::icon( 'warning', 'gdc-ico--sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-					<span class="gdc-last-fatal-label gdc-fw-semibold"><?php esc_html_e( 'Last fatal error:', 'globus-debug-control' ); ?></span>
-					<span class="gdc-last-fatal-msg gdc-mono" title="<?php echo esc_attr( (string) $last_fatal['message'] ); ?>"><?php echo esc_html( (string) $last_fatal['message'] ); ?></span>
-					<?php if ( '' !== $fatal_file ) : ?>
-						<span class="gdc-last-fatal-meta gdc-mono gdc-fs-2xs"><?php echo esc_html( $fatal_file . ':' . $fatal_line ); ?></span>
-					<?php endif; ?>
-					<?php if ( '' !== $fatal_time ) : ?>
-						<span class="gdc-last-fatal-meta gdc-fs-2xs"><?php echo esc_html( $fatal_time ); ?></span>
-					<?php endif; ?>
+					<div class="gdc-last-fatal-details">
+						<details>
+							<summary class="gdc-last-fatal-summary">
+								<span class="gdc-last-fatal-label gdc-fw-semibold"><?php esc_html_e( 'Last fatal error:', 'globus-debug-control' ); ?></span>
+								<span class="gdc-last-fatal-msg gdc-mono" title="<?php echo esc_attr( (string) $last_fatal['message'] ); ?>"><?php echo esc_html( (string) $last_fatal['message'] ); ?></span>
+								<?php if ( '' !== $fatal_file ) : ?>
+									<span class="gdc-last-fatal-meta gdc-mono gdc-fs-2xs"><?php echo esc_html( $fatal_file . ':' . $fatal_line ); ?></span>
+								<?php endif; ?>
+								<?php if ( '' !== $fatal_time ) : ?>
+									<span class="gdc-last-fatal-meta gdc-fs-2xs"><?php echo esc_html( $fatal_time ); ?></span>
+								<?php endif; ?>
+							</summary>
+							<pre class="gdc-last-fatal-full"><?php echo esc_html( (string) $last_fatal['message'] ); ?><?php echo '' !== $fatal_file ? "\n\n" . esc_html( $fatal_file . ':' . $fatal_line ) : ''; ?><?php echo '' !== $fatal_time ? "\n" . esc_html( $fatal_time ) : ''; ?></pre>
+						</details>
+					</div>
 				</div>
 			<?php endif; ?>
 

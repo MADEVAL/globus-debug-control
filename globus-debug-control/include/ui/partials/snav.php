@@ -64,6 +64,6 @@ $gdc_active_label = isset( $gdc_active_label ) ? (string) $gdc_active_label : __
 			<?php echo GDC_UI::icon( 'search', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 			<?php esc_html_e( 'Quick search', 'globus-debug-control' ); ?>
 		</span>
-		<span class="gdc-chip gdc-chip--kbd">Ctrl K</span>
+		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
 	</div>
 </nav>

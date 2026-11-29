@@ -228,10 +228,22 @@ final class GDC_Constants_Viewer {
 							?>
 						</span>
 					</div>
-					<a href="<?php echo esc_url( $wpcfg_url ); ?>" class="gdc-btn gdc-btn--surface">
-						<?php echo GDC_UI::icon( 'arrowL', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-						<?php esc_html_e( 'WP_DEBUG settings', 'globus-debug-control' ); ?>
-					</a>
+					<div class="gdc-constants-actions">
+						<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--surface" data-gdc-constants-expand>
+							<?php esc_html_e( 'Expand all', 'globus-debug-control' ); ?>
+						</button>
+						<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--surface" data-gdc-constants-collapse>
+							<?php esc_html_e( 'Collapse all', 'globus-debug-control' ); ?>
+						</button>
+						<button type="button" class="gdc-btn gdc-btn--sm" data-gdc-constants-copy>
+							<?php echo GDC_UI::icon( 'copy', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+							<?php esc_html_e( 'Copy all', 'globus-debug-control' ); ?>
+						</button>
+						<a href="<?php echo esc_url( $wpcfg_url ); ?>" class="gdc-btn gdc-btn--surface">
+							<?php echo GDC_UI::icon( 'arrowL', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+							<?php esc_html_e( 'WP_DEBUG settings', 'globus-debug-control' ); ?>
+						</a>
+					</div>
 				</div>
 
 				<div class="gdc-constants-groups">

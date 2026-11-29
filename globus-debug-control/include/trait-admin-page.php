@@ -278,6 +278,7 @@ trait GDC_Admin_Page {
 	 */
 	private function render_module( string $tab, array $module ): void {
 		?>
+		<div class="gdc-page" data-page="<?php echo esc_attr( $tab ); ?>">
 		<div class="gdc-pagehead">
 			<div>
 				<h1 class="gdc-pagehead-title"><?php echo esc_html( (string) $module['label'] ); ?></h1>
@@ -325,6 +326,7 @@ trait GDC_Admin_Page {
 				}
 				?>
 			</div>
+		</div>
 		</div>
 		<?php
 	}
@@ -458,17 +460,10 @@ trait GDC_Admin_Page {
 					'active'        => esc_html__( 'Debug control is active', 'globus-debug-control' ),
 					'paused'        => esc_html__( 'Debug control is paused', 'globus-debug-control' ),
 					'error'         => esc_html__( 'Request failed. Please try again.', 'globus-debug-control' ),
-				),
-			)
-		);
-
-		wp_localize_script(
-			'gdc-admin',
-			'gdcAdmin',
-			array(
-				'i18n' => array(
-					'enabled'  => esc_html__( 'Enabled', 'globus-debug-control' ),
-					'disabled' => esc_html__( 'Disabled', 'globus-debug-control' ),
+					'confirmDelete' => esc_html__( 'Delete this item?', 'globus-debug-control' ),
+					'confirmPurge'  => esc_html__( 'Delete all expired transients?', 'globus-debug-control' ),
+					'confirmClear'  => esc_html__( 'Clear the captured HTTP log?', 'globus-debug-control' ),
+					'scroll_table'  => esc_html__( 'Scrollable table', 'globus-debug-control' ),
 				),
 			)
 		);

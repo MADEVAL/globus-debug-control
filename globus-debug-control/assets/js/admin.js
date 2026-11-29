@@ -2,30 +2,6 @@
 	function () {
 		'use strict';
 
-		// WP Config Debug: badge toggle on checkbox change
-
-		document.querySelectorAll( '.gdc-wpcfg-checkbox' ).forEach(
-			function ( cb ) {
-				cb.addEventListener(
-					'change',
-					function () {
-						var badge = this.nextElementSibling;
-						if ( this.checked ) {
-							badge.className = 'gdc-status-badge gdc-status-on';
-							badge.innerHTML =
-								'<span class="dashicons dashicons-yes-alt"></span>' +
-								gdcAdmin.i18n.enabled;
-						} else {
-								badge.className = 'gdc-status-badge gdc-status-off';
-								badge.innerHTML =
-							'<span class="dashicons dashicons-no"></span>' +
-							gdcAdmin.i18n.disabled;
-						}
-					}
-				);
-			}
-		);
-
 		// Log Viewer: CodeMirror read-only view
 
 		var logArea = document.getElementById( 'gdc-log-code' );
@@ -109,6 +85,65 @@
 		}
 
 		// Log Viewer: Live auto-refresh (polls file mtime every 2 s; state persists across tab switches)
+		var RESTORE_KEY = 'gdc_log_restore';
+
+		function rememberLogPosition() {
+			try {
+				var pos = { y: window.scrollY || window.pageYOffset || 0 };
+				if ( 'undefined' !== typeof cm && cm ) {
+					pos.cm     = cm.getScrollInfo().top;
+					pos.focus  = cm.hasFocus();
+					pos.cursor = cm.getCursor();
+				}
+				sessionStorage.setItem( RESTORE_KEY, JSON.stringify( pos ) );
+			} catch ( error ) {}
+		}
+
+		function restoreLogPosition() {
+			var raw;
+
+			try {
+				raw = sessionStorage.getItem( RESTORE_KEY );
+			} catch ( error ) {
+				return;
+			}
+
+			if ( ! raw ) {
+				return;
+			}
+
+			try {
+				sessionStorage.removeItem( RESTORE_KEY );
+			} catch ( error ) {}
+
+			var pos;
+
+			try {
+				pos = JSON.parse( raw );
+			} catch ( error ) {
+				return;
+			}
+
+			window.requestAnimationFrame(
+				function () {
+					if ( 'number' === typeof pos.y ) {
+						window.scrollTo( 0, pos.y );
+					}
+					if ( 'undefined' !== typeof cm && cm ) {
+						if ( 'number' === typeof pos.cm ) {
+							cm.scrollTo( null, pos.cm );
+						}
+						if ( pos.cursor ) {
+							cm.setCursor( pos.cursor );
+						}
+						if ( pos.focus ) {
+							cm.focus();
+						}
+					}
+				}
+			);
+		}
+
 		var liveBtn = document.getElementById( 'gdc-live-toggle' );
 		if ( liveBtn && typeof gdcLog !== 'undefined' ) {
 			var liveTimer = null;
@@ -120,6 +155,9 @@
 				sessionStorage.setItem( LIVE_KEY, '1' );
 				liveTimer = setInterval(
 					function () {
+						if ( document.hidden ) {
+							return;
+						}
 						fetch(
 							gdcLog.ajaxUrl + '?action=gdc_log_status&_ajax_nonce=' + encodeURIComponent( gdcLog.statusNonce ),
 							{ credentials: 'same-origin' }
@@ -128,6 +166,7 @@
 							.then(
 								function ( data ) {
 									if ( data.success && data.data.mtime !== liveMtime ) {
+										rememberLogPosition();
 										window.location.reload();
 									}
 								}
@@ -161,6 +200,8 @@
 			}
 		}
 
+		restoreLogPosition();
+
 		// Cron Viewer: lazy-load Source column via streaming NDJSON.
 		// Each hook result is rendered as soon as the server resolves it, so
 		// only slow hooks keep their spinner while fast ones update immediately.
@@ -183,7 +224,7 @@
 							return;
 						}
 						if ( ! src || 'unknown' === src.type ) {
-							td.innerHTML = '<span class="gdc-text-muted">&mdash;</span>';
+							td.innerHTML = '<span class="gdc-dim">&mdash;</span>';
 						} else if ( 'core' === src.type ) {
 							td.innerHTML = '<span class="gdc-source-badge gdc-source-core">WordPress</span>';
 						} else if ( 'plugin' === src.type ) {
@@ -199,7 +240,7 @@
 
 			function clearSourceSpinners() {
 				cronCells.forEach(
-					function ( td ) { td.innerHTML = '<span class="gdc-text-muted">&mdash;</span>'; }
+					function ( td ) { td.innerHTML = '<span class="gdc-dim">&mdash;</span>'; }
 				);
 			}
 
@@ -318,49 +359,59 @@
 	// Cron Viewer: bulk delete orphaned events.
 	var bulkBtn = document.getElementById( 'gdc-cron-bulk-delete' );
 	if ( bulkBtn && typeof gdcCron !== 'undefined' ) {
+		var runCronBulk = function () {
+			var events = [];
+			document.querySelectorAll( 'tr.gdc-cron-orphan' ).forEach(
+				function ( row ) {
+					var hook = row.getAttribute( 'data-hook' );
+					var ts   = row.getAttribute( 'data-ts' );
+					var btn  = row.querySelector( '.gdc-cron-delete' );
+					var args = btn ? btn.getAttribute( 'data-args' ) : '[]';
+					events.push( JSON.stringify( { hook: hook, timestamp: Number( ts ), args: JSON.parse( args ) } ) );
+				}
+			);
+
+			if ( ! events.length ) {
+				return;
+			}
+
+			bulkBtn.disabled = true;
+			var body = new FormData();
+			body.append( 'action', 'gdc_cron_bulk_delete' );
+			body.append( '_ajax_nonce', gdcCron.nonceBulk );
+			events.forEach( function ( e ) { body.append( 'events[]', e ); } );
+
+			fetch( gdcCron.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
+				.then( function ( r ) { return r.json(); } )
+				.then(
+					function ( resp ) {
+						if ( resp.success ) {
+							window.gdcToastNext( 'success', ( gdcCron.i18n && gdcCron.i18n.deleted ) || 'Deleted' );
+							window.location.reload();
+						} else {
+							bulkBtn.disabled = false;
+							window.gdcToast( 'error', ( gdcCron.i18n && gdcCron.i18n.error ) || 'Error' );
+						}
+					}
+				)
+				.catch( function () { bulkBtn.disabled = false; } );
+		};
+
 		bulkBtn.addEventListener(
 			'click',
 			function () {
-				// eslint-disable-next-line no-alert
-				if ( ! window.confirm( gdcCron.i18n.confirmBulk ) ) {
+				if ( bulkBtn.disabled ) {
 					return;
 				}
 
-				var events = [];
-				document.querySelectorAll( 'tr.gdc-cron-orphan' ).forEach(
-					function ( row ) {
-						var hook = row.getAttribute( 'data-hook' );
-						var ts   = row.getAttribute( 'data-ts' );
-						var btn  = row.querySelector( '.gdc-cron-delete' );
-						var args = btn ? btn.getAttribute( 'data-args' ) : '[]';
-						events.push( JSON.stringify( { hook: hook, timestamp: Number( ts ), args: JSON.parse( args ) } ) );
-					}
-				);
+				var count = document.querySelectorAll( 'tr.gdc-cron-orphan' ).length;
+				var text  = ( gdcCron.i18n && gdcCron.i18n.confirmBulk ) || 'Delete all orphaned scheduled events?';
 
-				if ( ! events.length ) {
-					return;
+				if ( count > 0 ) {
+					text += ' (' + count + ')';
 				}
 
-				bulkBtn.disabled = true;
-				var body = new FormData();
-				body.append( 'action', 'gdc_cron_bulk_delete' );
-				body.append( '_ajax_nonce', gdcCron.nonceBulk );
-				events.forEach( function ( e ) { body.append( 'events[]', e ); } );
-
-				fetch( gdcCron.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
-					.then( function ( r ) { return r.json(); } )
-					.then(
-						function ( resp ) {
-							if ( resp.success ) {
-								window.gdcToastNext( 'success', ( gdcCron.i18n && gdcCron.i18n.deleted ) || 'Deleted' );
-								window.location.reload();
-							} else {
-								bulkBtn.disabled = false;
-								window.gdcToast( 'error', ( gdcCron.i18n && gdcCron.i18n.error ) || 'Error' );
-							}
-						}
-					)
-					.catch( function () { bulkBtn.disabled = false; } );
+				window.gdcConfirm( text, runCronBulk );
 			}
 		);
 	}
@@ -368,53 +419,61 @@
 	// Cron Viewer: delete event.
 	document.querySelectorAll( '.gdc-cron-delete' ).forEach(
 		function ( btn ) {
+			var runCronDelete = function () {
+				var hook = btn.getAttribute( 'data-hook' );
+				var ts   = btn.getAttribute( 'data-ts' );
+				var args = btn.getAttribute( 'data-args' );
+				var body = new FormData();
+				body.append( 'action', 'gdc_cron_delete' );
+				body.append( '_ajax_nonce', gdcCron.nonceDelete );
+				body.append( 'hook', hook );
+				body.append( 'timestamp', ts );
+				body.append( 'args', args );
+
+				btn.disabled = true;
+				btn.classList.add( 'is-busy' );
+				var row = btn.closest( 'tr' );
+
+				fetch( gdcCron.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
+					.then( function ( r ) { return r.json(); } )
+					.then(
+						function ( resp ) {
+							if ( resp.success && row ) {
+								row.style.transition = 'opacity 0.3s';
+								row.style.opacity    = '0';
+								setTimeout( function () { row.remove(); }, 320 );
+								window.gdcToast( 'success', ( gdcCron.i18n && gdcCron.i18n.deleted ) || 'Deleted' );
+							} else {
+								btn.disabled = false;
+								btn.classList.remove( 'is-busy' );
+								window.gdcToast( 'error', ( gdcCron.i18n && gdcCron.i18n.error ) || 'Error' );
+							}
+						}
+					)
+					.catch(
+						function () {
+							btn.disabled = false;
+							btn.classList.remove( 'is-busy' );
+							window.gdcToast( 'error', ( gdcCron.i18n && gdcCron.i18n.error ) || 'Error' );
+						}
+					);
+			};
+
 			btn.addEventListener(
 				'click',
 				function () {
 					if ( btn.disabled ) {
 						return;
 					}
-					// eslint-disable-next-line no-alert
-					if ( ! window.confirm( gdcCron.i18n.confirmDelete ) ) {
-						return;
-					}
+
+					var text = ( gdcCron.i18n && gdcCron.i18n.confirmDelete ) || 'Delete this scheduled event?';
 					var hook = btn.getAttribute( 'data-hook' );
-					var ts   = btn.getAttribute( 'data-ts' );
-					var args = btn.getAttribute( 'data-args' );
-					var body = new FormData();
-					body.append( 'action', 'gdc_cron_delete' );
-					body.append( '_ajax_nonce', gdcCron.nonceDelete );
-					body.append( 'hook', hook );
-					body.append( 'timestamp', ts );
-					body.append( 'args', args );
 
-					btn.disabled = true;
-					btn.classList.add( 'is-busy' );
-					var row = btn.closest( 'tr' );
+					if ( hook ) {
+						text += ' ' + hook;
+					}
 
-					fetch( gdcCron.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
-						.then( function ( r ) { return r.json(); } )
-						.then(
-							function ( resp ) {
-								if ( resp.success && row ) {
-									row.style.transition = 'opacity 0.3s';
-									row.style.opacity    = '0';
-									setTimeout( function () { row.remove(); }, 320 );
-									window.gdcToast( 'success', ( gdcCron.i18n && gdcCron.i18n.deleted ) || 'Deleted' );
-								} else {
-									btn.disabled = false;
-									btn.classList.remove( 'is-busy' );
-									window.gdcToast( 'error', ( gdcCron.i18n && gdcCron.i18n.error ) || 'Error' );
-								}
-							}
-						)
-						.catch(
-							function () {
-								btn.disabled = false;
-								btn.classList.remove( 'is-busy' );
-								window.gdcToast( 'error', ( gdcCron.i18n && gdcCron.i18n.error ) || 'Error' );
-							}
-						);
+					window.gdcConfirm( text, runCronDelete );
 				}
 			);
 		}
@@ -439,29 +498,32 @@
 				return;
 			}
 
-			btn.disabled = true;
+			var text = ( gdcUiData.i18n && gdcUiData.i18n.confirmDelete ) || 'Delete this item?';
+			window.gdcConfirm( text + ' ' + key, function () {
+				btn.disabled = true;
 
-			var body = new FormData();
-			body.append( 'action', 'gdc_transient_delete' );
-			body.append( '_ajax_nonce', gdcTransient.nonceDelete );
-			body.append( 'key', key );
+				var body = new FormData();
+				body.append( 'action', 'gdc_transient_delete' );
+				body.append( '_ajax_nonce', gdcTransient.nonceDelete );
+				body.append( 'key', key );
 
-			fetch( gdcTransient.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
-				.then( function ( r ) { return r.json(); } )
-				.then(
-					function ( resp ) {
-						if ( resp.success && row ) {
-							row.style.transition = 'opacity 0.3s';
-							row.style.opacity    = '0';
-							setTimeout( function () { row.remove(); }, 320 );
-							window.gdcToast( 'success', ( gdcUiData.i18n && gdcUiData.i18n.deleted ) || 'Deleted.' );
-						} else {
-							btn.disabled = false;
-							window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
+				fetch( gdcTransient.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
+					.then( function ( r ) { return r.json(); } )
+					.then(
+						function ( resp ) {
+							if ( resp.success && row ) {
+								row.style.transition = 'opacity 0.3s';
+								row.style.opacity    = '0';
+								setTimeout( function () { row.remove(); }, 320 );
+								window.gdcToast( 'success', ( gdcUiData.i18n && gdcUiData.i18n.deleted ) || 'Deleted.' );
+							} else {
+								btn.disabled = false;
+								window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
+							}
 						}
-					}
-				)
-				.catch( function () { btn.disabled = false; } );
+					)
+					.catch( function () { btn.disabled = false; } );
+			} );
 		}
 	);
 
@@ -474,26 +536,29 @@
 		purgeBtn.addEventListener(
 			'click',
 			function () {
-				purgeBtn.disabled = true;
+				var text = ( gdcUiData.i18n && gdcUiData.i18n.confirmPurge ) || 'Delete all expired transients?';
+				window.gdcConfirm( text, function () {
+					purgeBtn.disabled = true;
 
-				var body = new FormData();
-				body.append( 'action', 'gdc_transient_purge' );
-				body.append( '_ajax_nonce', gdcTransient.noncePurge );
+					var body = new FormData();
+					body.append( 'action', 'gdc_transient_purge' );
+					body.append( '_ajax_nonce', gdcTransient.noncePurge );
 
-				fetch( gdcTransient.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
-					.then( function ( r ) { return r.json(); } )
-					.then(
-						function ( resp ) {
-							if ( resp.success ) {
-								window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.cleared ) || 'Cleared.' );
-								window.location.reload();
-							} else {
-								purgeBtn.disabled = false;
-								window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
+					fetch( gdcTransient.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
+						.then( function ( r ) { return r.json(); } )
+						.then(
+							function ( resp ) {
+								if ( resp.success ) {
+									window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.cleared ) || 'Cleared.' );
+									window.location.reload();
+								} else {
+									purgeBtn.disabled = false;
+									window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
+								}
 							}
-						}
-					)
-					.catch( function () { purgeBtn.disabled = false; } );
+						)
+						.catch( function () { purgeBtn.disabled = false; } );
+				} );
 			}
 		);
 	}
@@ -581,28 +646,121 @@
 		httpClear.addEventListener(
 			'click',
 			function () {
-				httpClear.disabled = true;
+				var text = ( gdcUiData.i18n && gdcUiData.i18n.confirmClear ) || 'Clear the captured HTTP log?';
+				window.gdcConfirm( text, function () {
+					httpClear.disabled = true;
 
-				var body = new FormData();
-				body.append( 'action', 'gdc_http_log_clear' );
-				body.append( '_ajax_nonce', gdcHttp.nonceClear );
+					var body = new FormData();
+					body.append( 'action', 'gdc_http_log_clear' );
+					body.append( '_ajax_nonce', gdcHttp.nonceClear );
 
-				fetch( gdcHttp.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
-					.then( function ( r ) { return r.json(); } )
-					.then(
-						function ( resp ) {
-							if ( resp.success ) {
-								window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.cleared ) || 'Cleared.' );
-								window.location.reload();
-							} else {
-								httpClear.disabled = false;
-								window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
+					fetch( gdcHttp.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
+						.then( function ( r ) { return r.json(); } )
+						.then(
+							function ( resp ) {
+								if ( resp.success ) {
+									window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.cleared ) || 'Cleared.' );
+									window.location.reload();
+								} else {
+									httpClear.disabled = false;
+									window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
+								}
 							}
-						}
-					)
-					.catch( function () { httpClear.disabled = false; } );
+						)
+						.catch( function () { httpClear.disabled = false; } );
+				} );
 			}
 		);
 	}
+	// -------------------------------------------------------------------------
+	// Settings: unsaved changes guard
+	// -------------------------------------------------------------------------
+
+	var settingsForm = document.getElementById( 'gdc-settings-form' );
+	if ( settingsForm ) {
+		var dirtyLabel = document.querySelector( '[data-gdc-unsaved]' );
+		var isDirty    = false;
+
+		var setDirty = function ( value ) {
+			isDirty = value;
+			if ( dirtyLabel ) {
+				dirtyLabel.hidden = ! value;
+			}
+		};
+
+		settingsForm.addEventListener( 'input', function () { setDirty( true ); } );
+		settingsForm.addEventListener( 'change', function () { setDirty( true ); } );
+		settingsForm.addEventListener( 'submit', function () { setDirty( false ); } );
+
+		window.addEventListener( 'beforeunload', function ( event ) {
+			if ( ! isDirty ) {
+				return;
+			}
+			event.preventDefault();
+			event.returnValue = '';
+		} );
+	}
+
+	// -------------------------------------------------------------------------
+	// Constants: expand/collapse all and copy visible rows
+	// -------------------------------------------------------------------------
+
+	var constantsGroups = document.querySelectorAll( '.gdc-constants-group' );
+
+	document.querySelectorAll( '[data-gdc-constants-expand]' ).forEach(
+		function ( btn ) {
+			btn.addEventListener( 'click', function () {
+				constantsGroups.forEach( function ( group ) { group.open = true; } );
+			} );
+		}
+	);
+
+	document.querySelectorAll( '[data-gdc-constants-collapse]' ).forEach(
+		function ( btn ) {
+			btn.addEventListener( 'click', function () {
+				constantsGroups.forEach( function ( group ) { group.open = false; } );
+			} );
+		}
+	);
+
+	document.querySelectorAll( '[data-gdc-constants-copy]' ).forEach(
+		function ( btn ) {
+			btn.addEventListener( 'click', function () {
+				if ( ! navigator.clipboard ) {
+					return;
+				}
+
+				var lines = [];
+
+				constantsGroups.forEach(
+					function ( group ) {
+						if ( group.hidden ) {
+							return;
+						}
+
+						var heading = group.querySelector( '.gdc-constant-group-heading' );
+						lines.push( '# ' + ( heading ? heading.textContent.trim() : '' ) );
+
+						group.querySelectorAll( '.gdc-constant-row' ).forEach(
+							function ( row ) {
+								if ( row.hidden ) {
+									return;
+								}
+								var cells = row.querySelectorAll( 'td' );
+								if ( cells.length < 2 ) {
+									return;
+								}
+								lines.push( cells[ 0 ].textContent.trim() + ' = ' + cells[ 1 ].textContent.trim() );
+							}
+						);
+					}
+				);
+
+				navigator.clipboard.writeText( lines.join( '\n' ) ).then( function () {
+					window.gdcToast( 'success', ( gdcUiData.i18n && gdcUiData.i18n.copied ) || 'Copied.' );
+				} );
+			} );
+		}
+	);
 	}()
 );

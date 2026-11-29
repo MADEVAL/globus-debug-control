@@ -92,13 +92,16 @@
 			return;
 		}
 
+		var saveBar  = qs('.gdc-settings-actions');
+		var bottomOffset = saveBar ? Math.round(saveBar.getBoundingClientRect().height + 16) : 24;
+
 		window.Toastify({
 			text: message,
 			duration: 5000,
 			close: true,
-			gravity: 'top',
+			gravity: 'bottom',
 			position: 'right',
-			offset: { y: 64 },
+			offset: { y: Math.max(24, bottomOffset) },
 			className: 'gdc-toast ' + (classes[type] || classes.info),
 			selector: qs('.gdc-app') || document.body,
 			stopOnFocus: true
@@ -148,13 +151,15 @@
 		modal.setAttribute('aria-modal', 'true');
 
 		modal.innerHTML =
-			'<div class="gdc-modal-header"><h3 class="gdc-modal-title"></h3>' +
+			'<div class="gdc-modal-header"><h3 class="gdc-modal-title" id="gdc-runtime-confirm-title"></h3>' +
 			'<button type="button" class="gdc-btn gdc-btn--ghost gdc-btn--icon" aria-label="' +
 			(i18n.close || 'Close') + '">\u00d7</button></div>' +
 			'<div class="gdc-modal-body"><p></p></div>' +
 			'<div class="gdc-modal-footer">' +
 			'<button type="button" class="gdc-btn gdc-btn--ghost" data-gdc-cancel></button>' +
 			'<button type="button" class="gdc-btn gdc-btn--danger" data-gdc-ok></button></div>';
+
+		modal.setAttribute('aria-labelledby', 'gdc-runtime-confirm-title');
 
 		qs('.gdc-modal-title', modal).textContent = i18n.confirm_title || 'Please confirm';
 		qs('.gdc-modal-body p', modal).textContent = message;
@@ -198,7 +203,8 @@
 		on(overlay, 'keydown', function (event) {
 			trapFocus(modal, event);
 		});
-		qs('[data-gdc-ok]', modal).focus();
+		// Destructive dialogs start on Cancel: Enter must not delete by default.
+		qs('[data-gdc-cancel]', modal).focus();
 	};
 
 	/* ------------------------------------------------------------------ */
@@ -317,7 +323,10 @@
 			var row = document.createElement('a');
 			row.className = 'gdc-pal-row' + (0 === index ? ' is-active' : '');
 			row.href = item.u;
+			row.id = 'gdc-pal-opt-' + index;
 			row.setAttribute('data-index', String(index));
+			row.setAttribute('role', 'option');
+			row.setAttribute('aria-selected', 'false');
 
 			var tile = document.createElement('span');
 			tile.className = 'gdc-pal-ic';
@@ -344,8 +353,13 @@
 
 		paletteState.selected = Math.max(0, Math.min(index, rows.length - 1));
 		rows.forEach(function (row, i) {
-			row.classList.toggle('is-active', i === paletteState.selected);
+			var active = i === paletteState.selected;
+			row.classList.toggle('is-active', active);
+			row.setAttribute('aria-selected', active ? 'true' : 'false');
 		});
+		if (paletteInput) {
+			paletteInput.setAttribute('aria-activedescendant', rows[paletteState.selected].id);
+		}
 		rows[paletteState.selected].scrollIntoView({ block: 'nearest' });
 	}
 
@@ -498,6 +512,33 @@
 			}, 3000);
 		}
 	}
+
+	/* Platform copy: the shortcut is the same, the label is not. */
+	if (/Mac|iPhone|iPad|iPod/.test(window.navigator.platform || '')) {
+		qsa('[data-gdc-shortcut]').forEach(function (chip) {
+			chip.textContent = '\u2318K';
+		});
+	}
+
+	/* Wide tables scroll inside their card; make that reachable by keyboard. */
+	function markScrollableTables() {
+		qsa('.gdc-table-wrap').forEach(function (wrap) {
+			if (wrap.scrollWidth > wrap.clientWidth + 1) {
+				if (!wrap.hasAttribute('tabindex')) {
+					wrap.setAttribute('tabindex', '0');
+					wrap.setAttribute('role', 'region');
+					wrap.setAttribute('aria-label', i18n.scroll_table || 'Scrollable table');
+				}
+			} else {
+				wrap.removeAttribute('tabindex');
+				wrap.removeAttribute('role');
+				wrap.removeAttribute('aria-label');
+			}
+		});
+	}
+
+	markScrollableTables();
+	window.addEventListener('resize', markScrollableTables);
 
 	/* ------------------------------------------------------------------ */
 	/* 7. AJAX toggles                                                     */

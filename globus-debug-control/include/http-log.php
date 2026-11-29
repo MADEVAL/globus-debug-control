@@ -344,8 +344,8 @@ final class GDC_Http_Log {
 												<span class="gdc-dim gdc-fs-2xs gdc-http-duration"><?php echo esc_html( number_format_i18n( (float) ( $entry['duration'] ?? 0.0 ), 3 ) . 's' ); ?></span>
 											</div>
 										</td>
-										<td><code class="gdc-fs-2xs"><?php echo esc_html( isset( $entry['transport'] ) ? (string) $entry['transport'] : '-' ); ?></code></td>
-										<td>
+										<td class="gdc-col-transport"><code class="gdc-fs-2xs"><?php echo esc_html( isset( $entry['transport'] ) ? (string) $entry['transport'] : '-' ); ?></code></td>
+										<td class="gdc-col-error">
 											<?php if ( ! empty( $entry['error'] ) ) : ?>
 												<span class="gdc-chip gdc-chip--red gdc-http-error"><?php echo esc_html( (string) $entry['error'] ); ?></span>
 											<?php else : ?>

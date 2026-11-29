@@ -128,7 +128,7 @@ final class GDC_Options_Viewer {
 			<?php else : ?>
 				<div class="gdc-card">
 					<div class="gdc-table-wrap">
-						<table class="gdc-table gdc-options-table">
+						<table class="gdc-table gdc-options-table gdc-table--wide">
 							<thead>
 								<tr>
 									<th><?php esc_html_e( 'Option name', 'globus-debug-control' ); ?></th>

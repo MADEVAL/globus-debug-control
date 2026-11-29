@@ -356,9 +356,14 @@ final class GDC_UI {
 	 * @return string
 	 */
 	public static function help( string $text ): string {
-		return '<span class="gdc-help"><span class="gdc-help-q" role="button" tabindex="0" aria-label="'
-			. esc_attr__( 'Help', 'globus-debug-control' ) . '">?</span>'
-			. '<span class="gdc-help-tip">' . esc_html( $text ) . '</span></span>';
+		static $gdc_help_id = 0;
+		++$gdc_help_id;
+
+		$tip_id = 'gdc-help-tip-' . $gdc_help_id;
+
+		return '<span class="gdc-help"><button type="button" class="gdc-help-q" aria-label="'
+			. esc_attr__( 'Help', 'globus-debug-control' ) . '" aria-describedby="' . esc_attr( $tip_id ) . '">?</button>'
+			. '<span class="gdc-help-tip" id="' . esc_attr( $tip_id ) . '" role="tooltip">' . esc_html( $text ) . '</span></span>';
 	}
 
 	/**

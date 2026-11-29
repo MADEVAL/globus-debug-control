@@ -100,7 +100,7 @@ final class GDC_Cron_Viewer {
 
 				<div class="gdc-card">
 					<div class="gdc-table-wrap">
-						<table class="gdc-table gdc-cron-table">
+						<table class="gdc-table gdc-cron-table gdc-table--wide">
 							<thead>
 								<tr>
 									<th scope="col" class="gdc-col-when"><?php esc_html_e( 'Next Run', 'globus-debug-control' ); ?></th>
@@ -181,16 +181,16 @@ final class GDC_Cron_Viewer {
 										<td class="gdc-col-actions gdc-cron-actions">
 											<button type="button"
 												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
-												title="<?php esc_attr_e( 'Trigger now', 'globus-debug-control' ); ?>"
-												aria-label="<?php esc_attr_e( 'Trigger now', 'globus-debug-control' ); ?>"
+												title="<?php echo esc_attr( sprintf( /* translators: %s: cron hook name */ __( 'Trigger now: %s', 'globus-debug-control' ), $event['hook'] ) ); ?>"
+												aria-label="<?php echo esc_attr( sprintf( /* translators: %s: cron hook name */ __( 'Trigger now: %s', 'globus-debug-control' ), $event['hook'] ) ); ?>"
 												data-hook="<?php echo esc_attr( $event['hook'] ); ?>"
 												data-ts="<?php echo esc_attr( (string) $event['timestamp'] ); ?>">
 												<?php echo GDC_UI::icon( 'play', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 											</button>
 											<button type="button"
 												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
-												title="<?php esc_attr_e( 'Delete event', 'globus-debug-control' ); ?>"
-												aria-label="<?php esc_attr_e( 'Delete event', 'globus-debug-control' ); ?>"
+												title="<?php echo esc_attr( sprintf( /* translators: %s: cron hook name */ __( 'Delete event: %s', 'globus-debug-control' ), $event['hook'] ) ); ?>"
+												aria-label="<?php echo esc_attr( sprintf( /* translators: %s: cron hook name */ __( 'Delete event: %s', 'globus-debug-control' ), $event['hook'] ) ); ?>"
 												data-hook="<?php echo esc_attr( $event['hook'] ); ?>"
 												data-ts="<?php echo esc_attr( (string) $event['timestamp'] ); ?>"
 												data-args="<?php echo esc_attr( wp_json_encode( $event['args'] ) ); ?>">
@@ -283,7 +283,7 @@ final class GDC_Cron_Viewer {
 			);
 		}
 		?>
-		<div class="gdc-cron-summary gdc-grid gdc-grid--auto gdc-mb-3h">
+		<div class="gdc-cron-summary gdc-grid gdc-grid--4 gdc-mb-3h">
 			<?php foreach ( $cards as $card ) : ?>
 				<div class="gdc-card gdc-kpi">
 					<div class="gdc-row gdc-row--between">
