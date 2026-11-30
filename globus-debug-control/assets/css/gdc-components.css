@@ -48,6 +48,34 @@
 .gdc-console .gdc-log-cron { background: rgba(104, 222, 124, .05); }
 .gdc-console .gdc-log-cron span { color: #a8d8b0; }
 
+.gdc-console .gdc-log-hit {
+	background: rgba(240, 195, 60, .35);
+	border-radius: 2px;
+	box-shadow: 0 0 0 1px rgba(240, 195, 60, .25);
+}
+
+/* ------------------------------------------------------------
+   Log filters: search, severity, date range
+   ------------------------------------------------------------ */
+.gdc-log-filters {
+	display: flex;
+	align-items: flex-end;
+	gap: var(--gdc-sp-2);
+	flex-wrap: wrap;
+	width: 100%;
+}
+
+.gdc-log-filter {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.gdc-log-filter .gdc-input { width: auto; }
+.gdc-log-filter-query .gdc-input { width: min(320px, 100%); }
+.gdc-log-filter input[type="date"] { min-width: 145px; }
+
 /* Frame toolbar sits on top of the console. */
 .gdc-console-bar {
 	display: flex;

@@ -52,6 +52,10 @@ final class LogViewerTest extends WordPressTestCase {
 		$this->assertSame('gdc-log-info', \GDC_Log_Viewer::classify_line('Some generic log message'));
 	}
 
+	public function testClassifyLineDoesNotMatchCronInsideAnotherWord(): void {
+		$this->assertSame('gdc-log-info', \GDC_Log_Viewer::classify_line('Synchronize completed in 120 ms'));
+	}
+
 	public function testHandleClearActionSkipsWhenNoPOSTKey(): void {
 		$_POST = [];
 
@@ -858,5 +862,277 @@ final class LogViewerTest extends WordPressTestCase {
 		]);
 
 		$this->assertFalse(\GDC_Log_Viewer::get_debug_state()['logging_active']);
+	}
+
+	// -------------------------------------------------------------------------
+	// severity_key()
+	// -------------------------------------------------------------------------
+
+	public function testSeverityKeyDetectsFatalAndParseErrors(): void {
+		$this->assertSame('fatal', \GDC_Log_Viewer::severity_key('PHP Fatal error: Allowed memory size exhausted'));
+		$this->assertSame('fatal', \GDC_Log_Viewer::severity_key('PHP Parse error: syntax error, unexpected token'));
+		$this->assertSame('fatal', \GDC_Log_Viewer::severity_key('PHP Compile Error: Cannot redeclare function'));
+	}
+
+	public function testSeverityKeyDetectsRecoverableAndUncaughtErrors(): void {
+		$this->assertSame('error', \GDC_Log_Viewer::severity_key('PHP Recoverable error: Object of class Foo could not be converted'));
+		$this->assertSame('error', \GDC_Log_Viewer::severity_key('Uncaught Error: Call to undefined function broken()'));
+		$this->assertSame('error', \GDC_Log_Viewer::severity_key('Uncaught TypeError: Argument must be string'));
+	}
+
+	public function testSeverityKeyDetectsRemainingLevels(): void {
+		$this->assertSame('warning', \GDC_Log_Viewer::severity_key('PHP Warning: Division by zero'));
+		$this->assertSame('notice', \GDC_Log_Viewer::severity_key('PHP Notice: Undefined variable'));
+		$this->assertSame('deprecated', \GDC_Log_Viewer::severity_key('PHP Deprecated: Function get_magic_quotes_gpc() is deprecated'));
+		$this->assertSame('cron', \GDC_Log_Viewer::severity_key('wp-cron: event fired'));
+		$this->assertSame('info', \GDC_Log_Viewer::severity_key('Synchronize completed in 120 ms'));
+		$this->assertSame('info', \GDC_Log_Viewer::severity_key('Some generic log message'));
+	}
+
+	// -------------------------------------------------------------------------
+	// parse_log_timestamp()
+	// -------------------------------------------------------------------------
+
+	public function testParseLogTimestampReadsUtcStamp(): void {
+		$timestamp = \GDC_Log_Viewer::parse_log_timestamp('[12-Apr-2026 10:00:00 UTC] PHP Warning: test');
+
+		$this->assertSame(gmmktime(10, 0, 0, 4, 12, 2026), $timestamp);
+	}
+
+	public function testParseLogTimestampHonoursNamedTimezone(): void {
+		$expected = (new \DateTimeImmutable(
+			'2026-04-12 10:00:00',
+			new \DateTimeZone('Europe/Berlin')
+		))->getTimestamp();
+
+		$this->assertSame(
+			$expected,
+			\GDC_Log_Viewer::parse_log_timestamp('[12-Apr-2026 10:00:00 Europe/Berlin] PHP Notice: x')
+		);
+	}
+
+	public function testParseLogTimestampReturnsNullWithoutStamp(): void {
+		$this->assertNull(\GDC_Log_Viewer::parse_log_timestamp('Stack trace: #0 /var/www/html/wp-content/x.php(12)'));
+	}
+
+	// -------------------------------------------------------------------------
+	// filter_lines()
+	// -------------------------------------------------------------------------
+
+	/**
+	 * @return string[]
+	 */
+	private function sample_log_lines(): array {
+		return [
+			'[12-Apr-2026 10:00:00 UTC] PHP Warning: Timeout in plugin-a.php',
+			'[12-Apr-2026 11:00:00 UTC] PHP Notice: Undefined index in plugin-b.php',
+			'[13-Apr-2026 09:00:00 UTC] PHP Fatal error: Call to undefined function in plugin-c.php',
+			'no timestamp line',
+		];
+	}
+
+	public function testFilterLinesByQueryIsCaseInsensitive(): void {
+		$result = \GDC_Log_Viewer::filter_lines($this->sample_log_lines(), 'TIMEOUT');
+
+		$this->assertSame([$this->sample_log_lines()[0]], array_values($result));
+	}
+
+	public function testFilterLinesBySeverity(): void {
+		$result = \GDC_Log_Viewer::filter_lines($this->sample_log_lines(), '', 'fatal');
+
+		$this->assertSame([$this->sample_log_lines()[2]], array_values($result));
+	}
+
+	public function testFilterLinesByDateRangeDropsUntimestampedLines(): void {
+		$from = gmmktime(0, 0, 0, 4, 12, 2026);
+		$to   = gmmktime(23, 59, 59, 4, 12, 2026);
+
+		$result = \GDC_Log_Viewer::filter_lines($this->sample_log_lines(), '', 'all', $from, $to);
+
+		$this->assertCount(2, $result);
+		$this->assertContains($this->sample_log_lines()[0], $result);
+		$this->assertContains($this->sample_log_lines()[1], $result);
+		$this->assertNotContains('no timestamp line', $result);
+	}
+
+	public function testFilterLinesFromBoundIsInclusive(): void {
+		$from = gmmktime(11, 0, 0, 4, 12, 2026);
+
+		$result = \GDC_Log_Viewer::filter_lines($this->sample_log_lines(), '', 'all', $from, null);
+
+		$this->assertCount(2, $result);
+		$this->assertNotContains($this->sample_log_lines()[0], $result);
+	}
+
+	public function testFilterLinesCombinesQuerySeverityAndDate(): void {
+		$from = gmmktime(0, 0, 0, 4, 12, 2026);
+		$to   = gmmktime(23, 59, 59, 4, 12, 2026);
+
+		$result = \GDC_Log_Viewer::filter_lines($this->sample_log_lines(), 'plugin', 'warning', $from, $to);
+
+		$this->assertSame([$this->sample_log_lines()[0]], array_values($result));
+	}
+
+	public function testFilterLinesReturnsEverythingWithNoFilters(): void {
+		$this->assertSame($this->sample_log_lines(), \GDC_Log_Viewer::filter_lines($this->sample_log_lines()));
+	}
+
+	public function testFilterLinesMatchesNothing(): void {
+		$this->assertSame([], \GDC_Log_Viewer::filter_lines($this->sample_log_lines(), 'not-present-anywhere'));
+	}
+
+	// -------------------------------------------------------------------------
+	// normalize_filters()
+	// -------------------------------------------------------------------------
+
+	public function testNormalizeFiltersKeepsValidValues(): void {
+		$filters = \GDC_Log_Viewer::normalize_filters([
+			'q'        => '  Timeout  ',
+			'severity' => 'warning',
+			'from'     => '2026-04-12',
+			'to'       => '2026-04-13',
+		]);
+
+		$this->assertSame('Timeout', $filters['q']);
+		$this->assertSame('warning', $filters['severity']);
+		$this->assertSame(gmmktime(0, 0, 0, 4, 12, 2026), $filters['from']);
+		$this->assertSame(gmmktime(23, 59, 59, 4, 13, 2026), $filters['to']);
+	}
+
+	public function testNormalizeFiltersRejectsUnknownSeverity(): void {
+		$this->assertSame('all', \GDC_Log_Viewer::normalize_filters(['severity' => 'javascript'])['severity']);
+	}
+
+	public function testNormalizeFiltersRejectsInvalidDates(): void {
+		$filters = \GDC_Log_Viewer::normalize_filters([
+			'from' => '2026-02-30',
+			'to'   => 'yesterday',
+		]);
+
+		$this->assertNull($filters['from']);
+		$this->assertNull($filters['to']);
+	}
+
+	public function testNormalizeFiltersSwapsReversedRange(): void {
+		$filters = \GDC_Log_Viewer::normalize_filters([
+			'from' => '2026-04-13',
+			'to'   => '2026-04-12',
+		]);
+
+		$this->assertLessThan($filters['to'], $filters['from']);
+		$this->assertSame('2026-04-12', gmdate('Y-m-d', $filters['from']));
+		$this->assertSame('2026-04-13', gmdate('Y-m-d', $filters['to']));
+	}
+
+	public function testFiltersActiveDetectsEveryField(): void {
+		$this->assertFalse(\GDC_Log_Viewer::filters_active(\GDC_Log_Viewer::normalize_filters([])));
+		$this->assertTrue(\GDC_Log_Viewer::filters_active(\GDC_Log_Viewer::normalize_filters(['q' => 'x'])));
+		$this->assertTrue(\GDC_Log_Viewer::filters_active(\GDC_Log_Viewer::normalize_filters(['severity' => 'fatal'])));
+		$this->assertTrue(\GDC_Log_Viewer::filters_active(\GDC_Log_Viewer::normalize_filters(['from' => '2026-04-12'])));
+	}
+
+	// -------------------------------------------------------------------------
+	// Render: filter controls and filtered output
+	// -------------------------------------------------------------------------
+
+	private function write_log_and_render(string $contents, array $get = []): string {
+		$this->refreshOptions([
+			'enabled'     => 1,
+			'log_enabled' => 1,
+			'log_path'    => '',
+		]);
+
+		$path = $this->runtimePath('wp-content/debug.log');
+		file_put_contents($path, $contents);
+		$_GET = $get;
+
+		ob_start();
+		\GDC_Log_Viewer::render();
+		return (string) ob_get_clean();
+	}
+
+	public function testRenderOutputsSearchSeverityAndDateControls(): void {
+		$html = $this->write_log_and_render("[12-Apr-2026 10:00:00 UTC] PHP Warning: test\n");
+
+		$this->assertStringContainsString('gdc-log-search', $html);
+		$this->assertStringContainsString('gdc-log-severity', $html);
+		$this->assertStringContainsString('gdc-log-from', $html);
+		$this->assertStringContainsString('gdc-log-to', $html);
+		$this->assertStringContainsString('name="logq"', $html);
+		$this->assertStringContainsString('name="logsev"', $html);
+		$this->assertStringContainsString('gdc-log-filters', $html);
+	}
+
+	public function testRenderOutputsOnlyMatchingLines(): void {
+		$html = $this->write_log_and_render(
+			"[12-Apr-2026] PHP Warning: unique-needle here\n[12-Apr-2026] PHP Notice: other line\n",
+			['logq' => 'unique-needle']
+		);
+
+		$this->assertStringContainsString('unique-needle here', $html);
+		$this->assertStringNotContainsString('other line', $html);
+		$this->assertSame('1', $this->attribute_value($html, 'data-gdc-log-match'));
+	}
+
+	public function testRenderFiltersBySeverity(): void {
+		$html = $this->write_log_and_render(
+			"[12-Apr-2026] PHP Warning: warning-only\n[12-Apr-2026] PHP Notice: notice-only\n",
+			['logsev' => 'warning']
+		);
+
+		$this->assertStringContainsString('warning-only', $html);
+		$this->assertStringNotContainsString('notice-only', $html);
+	}
+
+	public function testRenderFiltersByDateRange(): void {
+		$html = $this->write_log_and_render(
+			"[12-Apr-2026 10:00:00 UTC] first-day\n[13-Apr-2026 10:00:00 UTC] second-day\n",
+			['logfrom' => '2026-04-13', 'logto' => '2026-04-13']
+		);
+
+		$this->assertStringContainsString('second-day', $html);
+		$this->assertStringNotContainsString('first-day', $html);
+	}
+
+	public function testRenderShowsNoMatchStateAndResetLink(): void {
+		$html = $this->write_log_and_render(
+			"[12-Apr-2026] PHP Warning: present line\n",
+			['logq' => 'absent-term']
+		);
+
+		$this->assertStringContainsString('No log lines match the current filters.', $html);
+		$this->assertStringContainsString('Reset filters', $html);
+		$this->assertSame('0', $this->attribute_value($html, 'data-gdc-log-match'));
+	}
+
+	public function testRenderEmbedsActiveQueryForHighlighting(): void {
+		$html = $this->write_log_and_render(
+			"[12-Apr-2026] PHP Warning: highlight-me\n",
+			['logq' => 'highlight-me']
+		);
+
+		$this->assertMatchesRegularExpression('/"query"\s*:\s*"highlight-me"/', $html);
+		$this->assertStringContainsString('"maxHighlights"', $html);
+	}
+
+	public function testRenderPaginationPreservesFilters(): void {
+		$lines = [];
+		for ($i = 1; $i <= 250; $i++) {
+			$lines[] = sprintf('[12-Apr-2026 10:00:00 UTC] PHP Warning: sharedterm %03d', $i);
+		}
+
+		$html = $this->write_log_and_render(implode("\n", $lines) . "\n", ['logq' => 'sharedterm']);
+
+		$this->assertStringContainsString('logpage=2', $html);
+		$this->assertStringContainsString('logq=sharedterm', $html);
+		$this->assertStringContainsString('1 / 2', $html);
+	}
+
+	private function attribute_value(string $html, string $attribute): string {
+		if (preg_match('/' . preg_quote($attribute, '/') . '="([^"]*)"/', $html, $matches)) {
+			return $matches[1];
+		}
+
+		return '';
 	}
 }

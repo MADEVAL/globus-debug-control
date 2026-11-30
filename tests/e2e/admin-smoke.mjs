@@ -158,6 +158,42 @@ try {
 	const filteredRows = await page.locator( '.gdc-constant-row:visible' ).count();
 	check( 'filter reduces rows', allRows > filteredRows && filteredRows > 0, `${ allRows } -> ${ filteredRows }` );
 
+	console.log( '\nLog filters' );
+
+	await gotoPage( page, 'log' );
+	check( 'search control renders', ( await page.locator( '#gdc-log-search' ).count() ) === 1 );
+	check( 'severity control renders', ( await page.locator( '#gdc-log-severity' ).count() ) === 1 );
+	check( 'date range renders', ( await page.locator( '#gdc-log-from' ).count() ) === 1 && ( await page.locator( '#gdc-log-to' ).count() ) === 1 );
+
+	await page.fill( '#gdc-log-search', 'GDC_FILTER_PROBE' );
+	await page.selectOption( '#gdc-log-severity', 'warning' );
+	await Promise.all( [
+		page.waitForNavigation( { waitUntil: 'domcontentloaded' } ),
+		page.click( '.gdc-log-filters button[type="submit"]' ),
+	] );
+	await page.waitForTimeout( 400 );
+
+	check( 'query persists in the URL', page.url().includes( 'logq=GDC_FILTER_PROBE' ), page.url() );
+	check( 'query persists in the input', ( await page.inputValue( '#gdc-log-search' ) ) === 'GDC_FILTER_PROBE' );
+	check( 'severity persists in the select', ( await page.inputValue( '#gdc-log-severity' ) ) === 'warning' );
+	check(
+		'filtered view renders',
+		( await page.locator( '.gdc-log-empty-state, #gdc-log-code' ).count() ) >= 1
+	);
+	check(
+		'match counter reflects the filter',
+		( await page.locator( '[data-gdc-log-match]' ).count() ) === 1
+	);
+
+	const resetLink = page.locator( '.gdc-log-filters a.gdc-btn--ghost' );
+	check( 'reset link appears', ( await resetLink.count() ) === 1 );
+	await Promise.all( [
+		page.waitForNavigation( { waitUntil: 'domcontentloaded' } ),
+		resetLink.click(),
+	] );
+	check( 'reset clears the query', ! page.url().includes( 'logq=' ) );
+	check( 'reset clears the input', ( await page.inputValue( '#gdc-log-search' ) ) === '' );
+
 	console.log( '\nMaster switch' );
 
 	await gotoPage( page, 'overview' );

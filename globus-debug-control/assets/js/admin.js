@@ -33,6 +33,32 @@
 					);
 			}
 
+			// Log Viewer: highlight the active search term in the filtered page.
+			if ( typeof gdcLog !== 'undefined' && gdcLog.query ) {
+				var needle   = String( gdcLog.query ).toLowerCase();
+				var haystack = cm.getValue().toLowerCase();
+				var limit    = parseInt( gdcLog.maxHighlights, 10 ) || 500;
+				var index    = 0;
+				var marks    = 0;
+
+				while ( needle && marks < limit ) {
+					index = haystack.indexOf( needle, index );
+
+					if ( index === -1 ) {
+						break;
+					}
+
+					cm.markText(
+						cm.posFromIndex( index ),
+						cm.posFromIndex( index + needle.length ),
+						{ className: 'gdc-log-hit' }
+					);
+
+					index += needle.length;
+					marks++;
+				}
+			}
+
 			// Log Viewer: Word wrap toggle (only visible when log is not empty).
 			var wrapToggleEl = document.getElementById( 'gdc-log-wrap-toggle' );
 			var WRAP_KEY     = 'gdc_log_wrap';

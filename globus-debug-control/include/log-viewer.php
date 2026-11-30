@@ -24,6 +24,19 @@ final class GDC_Log_Viewer {
 	private const NONCE_GENERATE = 'gdc_generate_error';
 
 	/**
+	 * Query argument names used by the log filter form.
+	 */
+	private const QUERY_VAR    = 'logq';
+	private const SEVERITY_VAR = 'logsev';
+	private const FROM_VAR     = 'logfrom';
+	private const TO_VAR       = 'logto';
+
+	/**
+	 * Maximum number of search hits highlighted in the rendered page.
+	 */
+	private const MAX_HIGHLIGHTS = 500;
+
+	/**
 	 * Maximum number of bytes read from the end of the log for any view.
 	 *
 	 * Shared by the log viewer, the Overview line counter and the severity
@@ -260,11 +273,12 @@ final class GDC_Log_Viewer {
 		$can_generate = $debug_state['logging_active'];
 		$page         = max( 1, isset( $_GET['logpage'] ) ? (int) $_GET['logpage'] : 1 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
 
-		$exists = file_exists( $path );
-		$size   = $exists ? @filesize( $path ) : 0;
-		$mtime  = $exists ? (int) @filemtime( $path ) : 0;
-		$lines  = array();
-		$total  = 0;
+		$exists  = file_exists( $path );
+		$size    = $exists ? @filesize( $path ) : 0;
+		$mtime   = $exists ? (int) @filemtime( $path ) : 0;
+		$lines   = array();
+		$total   = 0;
+		$filters = self::get_request_filters();
 
 		/** Maximum bytes to read for log rendering (shared with the Overview). */
 		$max_render_bytes = self::TAIL_BYTES;
@@ -286,13 +300,31 @@ final class GDC_Log_Viewer {
 				}
 			}
 
-			$all    = false !== $content ? array_reverse( explode( "\n", rtrim( $content ) ) ) : array();
-			$total  = count( $all );
-			$offset = ( $page - 1 ) * self::LINES_PER_PAGE;
-			$lines  = array_slice( $all, $offset, self::LINES_PER_PAGE );
+			$all = false !== $content ? array_reverse( explode( "\n", rtrim( $content ) ) ) : array();
+
+			// Total before filtering, used by the "N of M" summary.
+			$total_all = count( $all );
+			$filtered  = self::filter_lines(
+				$all,
+				$filters['q'],
+				$filters['severity'],
+				$filters['from'],
+				$filters['to']
+			);
+
+			$total       = count( $filtered );
+			$total_pages = $total > 0 ? (int) ceil( $total / self::LINES_PER_PAGE ) : 1;
+			$page        = min( $page, $total_pages );
+			$offset      = ( $page - 1 ) * self::LINES_PER_PAGE;
+			$lines       = array_slice( $filtered, $offset, self::LINES_PER_PAGE );
 		}
 
-		$total_pages = $total > 0 ? (int) ceil( $total / self::LINES_PER_PAGE ) : 1;
+		$total_all   = isset( $total_all ) ? (int) $total_all : 0;
+		$total_pages = isset( $total_pages ) ? (int) $total_pages : 1;
+		$has_filters = self::filters_active( $filters );
+		$filter_args = self::filter_query_args( $filters );
+		$from_value  = null !== $filters['from'] ? gmdate( 'Y-m-d', $filters['from'] ) : '';
+		$to_value    = null !== $filters['to'] ? gmdate( 'Y-m-d', $filters['to'] ) : '';
 
 		$error_type_options = array(
 			'notice'     => 'E_USER_NOTICE',
@@ -318,6 +350,8 @@ final class GDC_Log_Viewer {
 					'statusNonce'     => wp_create_nonce( self::NONCE_ACTION ),
 					'mtime'           => $mtime,
 					'suppressedTypes' => $suppressed_types,
+					'query'           => $filters['q'],
+					'maxHighlights'   => self::MAX_HIGHLIGHTS,
 				)
 			);
 			?>
@@ -332,8 +366,28 @@ final class GDC_Log_Viewer {
 								<?php echo GDC_UI::icon( 'copy', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 							</button>
 							<span class="gdc-chip"><?php echo esc_html( size_format( (int) $size ) ); ?></span>
-							<?php /* translators: %s: number of log lines */ ?>
-							<span class="gdc-chip"><?php echo esc_html( sprintf( _n( '%s line', '%s lines', $total, 'globus-debug-control' ), number_format_i18n( $total ) ) ); ?></span>
+							<span class="gdc-chip" data-gdc-log-match="<?php echo esc_attr( (string) $total ); ?>" data-gdc-log-total="<?php echo esc_attr( (string) $total_all ); ?>">
+								<?php
+								if ( $has_filters ) {
+									echo esc_html(
+										sprintf(
+											/* translators: 1: matching log lines, 2: all log lines in the tail window */
+											__( '%1$s of %2$s lines', 'globus-debug-control' ),
+											number_format_i18n( $total ),
+											number_format_i18n( $total_all )
+										)
+									);
+								} else {
+									echo esc_html(
+										sprintf(
+											/* translators: %s: number of log lines */
+											_n( '%s line', '%s lines', $total, 'globus-debug-control' ),
+											number_format_i18n( $total )
+										)
+									);
+								}
+								?>
+							</span>
 						<?php else : ?>
 							<span><?php esc_html_e( 'Log file does not exist.', 'globus-debug-control' ); ?></span>
 						<?php endif; ?>
@@ -396,6 +450,82 @@ final class GDC_Log_Viewer {
 							</form>
 						</div>
 					<?php endif; ?>
+				</div>
+
+				<div class="gdc-divider gdc-mb-0"></div>
+
+				<div class="gdc-card-pad gdc-log-filter-row">
+					<form method="get" class="gdc-log-filters" role="search">
+						<input type="hidden" name="page" value="globus-debug-control">
+						<input type="hidden" name="tab" value="log">
+
+						<label class="gdc-log-filter gdc-log-filter-query" for="gdc-log-search">
+							<span class="gdc-toolbar-label"><?php esc_html_e( 'Search', 'globus-debug-control' ); ?></span>
+							<input
+								type="search"
+								id="gdc-log-search"
+								class="gdc-input"
+								name="<?php echo esc_attr( self::QUERY_VAR ); ?>"
+								value="<?php echo esc_attr( $filters['q'] ); ?>"
+								placeholder="<?php esc_attr_e( 'Message, file or function', 'globus-debug-control' ); ?>"
+							>
+						</label>
+
+						<label class="gdc-log-filter" for="gdc-log-severity">
+							<span class="gdc-toolbar-label"><?php esc_html_e( 'Severity', 'globus-debug-control' ); ?></span>
+							<select id="gdc-log-severity" class="gdc-input" name="<?php echo esc_attr( self::SEVERITY_VAR ); ?>">
+								<?php
+								$severity_options = array(
+									'all'        => __( 'All severities', 'globus-debug-control' ),
+									'fatal'      => __( 'Fatal / parse', 'globus-debug-control' ),
+									'error'      => __( 'Errors', 'globus-debug-control' ),
+									'warning'    => __( 'Warnings', 'globus-debug-control' ),
+									'notice'     => __( 'Notices', 'globus-debug-control' ),
+									'deprecated' => __( 'Deprecated', 'globus-debug-control' ),
+									'cron'       => __( 'Cron', 'globus-debug-control' ),
+									'info'       => __( 'Info', 'globus-debug-control' ),
+								);
+
+								foreach ( $severity_options as $key => $label ) :
+									?>
+									<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['severity'], $key ); ?>><?php echo esc_html( $label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</label>
+
+						<label class="gdc-log-filter" for="gdc-log-from">
+							<span class="gdc-toolbar-label"><?php esc_html_e( 'From', 'globus-debug-control' ); ?></span>
+							<input
+								type="date"
+								id="gdc-log-from"
+								class="gdc-input"
+								name="<?php echo esc_attr( self::FROM_VAR ); ?>"
+								value="<?php echo esc_attr( $from_value ); ?>"
+							>
+						</label>
+
+						<label class="gdc-log-filter" for="gdc-log-to">
+							<span class="gdc-toolbar-label"><?php esc_html_e( 'To', 'globus-debug-control' ); ?></span>
+							<input
+								type="date"
+								id="gdc-log-to"
+								class="gdc-input"
+								name="<?php echo esc_attr( self::TO_VAR ); ?>"
+								value="<?php echo esc_attr( $to_value ); ?>"
+							>
+						</label>
+
+						<button type="submit" class="gdc-btn gdc-btn--pri">
+							<?php echo GDC_UI::icon( 'search', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+							<?php esc_html_e( 'Filter', 'globus-debug-control' ); ?>
+						</button>
+
+						<?php if ( $has_filters ) : ?>
+							<a class="gdc-btn gdc-btn--ghost" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
+								<?php esc_html_e( 'Reset', 'globus-debug-control' ); ?>
+							</a>
+						<?php endif; ?>
+					</form>
 				</div>
 
 				<?php if ( ! $can_generate ) : ?>
@@ -464,18 +594,36 @@ final class GDC_Log_Viewer {
 				<?php if ( $total_pages > 1 ) : ?>
 					<div class="gdc-row gdc-row--between gdc-mt-3">
 						<span class="gdc-dim gdc-fs-xs">
-							<?php /* translators: %s: number of log lines */ ?>
-							<?php echo esc_html( sprintf( _n( '%s line', '%s lines', $total, 'globus-debug-control' ), number_format_i18n( $total ) ) ); ?>
+							<?php
+							if ( $has_filters ) {
+								echo esc_html(
+									sprintf(
+										/* translators: 1: matching log lines, 2: all log lines in the tail window */
+										__( '%1$s of %2$s lines match', 'globus-debug-control' ),
+										number_format_i18n( $total ),
+										number_format_i18n( $total_all )
+									)
+								);
+							} else {
+								echo esc_html(
+									sprintf(
+										/* translators: %s: number of log lines */
+										_n( '%s line', '%s lines', $total, 'globus-debug-control' ),
+										number_format_i18n( $total )
+									)
+								);
+							}
+							?>
 						</span>
 						<div class="gdc-pager">
 							<?php if ( $page > 1 ) : ?>
-								<a class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-pager-prev" href="<?php echo esc_url( GDC_UI::module_url( 'log', array( 'logpage' => $page - 1 ) ) ); ?>" aria-label="<?php esc_attr_e( 'Previous page', 'globus-debug-control' ); ?>">
+								<a class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-pager-prev" href="<?php echo esc_url( GDC_UI::module_url( 'log', array_merge( $filter_args, array( 'logpage' => $page - 1 ) ) ) ); ?>" aria-label="<?php esc_attr_e( 'Previous page', 'globus-debug-control' ); ?>">
 									<?php echo GDC_UI::icon( 'chevronR', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 								</a>
 							<?php endif; ?>
 							<span class="gdc-chip"><?php echo esc_html( $page . ' / ' . $total_pages ); ?></span>
 							<?php if ( $page < $total_pages ) : ?>
-								<a class="gdc-btn gdc-btn--sm gdc-btn--icon" href="<?php echo esc_url( GDC_UI::module_url( 'log', array( 'logpage' => $page + 1 ) ) ); ?>" aria-label="<?php esc_attr_e( 'Next page', 'globus-debug-control' ); ?>">
+								<a class="gdc-btn gdc-btn--sm gdc-btn--icon" href="<?php echo esc_url( GDC_UI::module_url( 'log', array_merge( $filter_args, array( 'logpage' => $page + 1 ) ) ) ); ?>" aria-label="<?php esc_attr_e( 'Next page', 'globus-debug-control' ); ?>">
 									<?php echo GDC_UI::icon( 'chevronR', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 								</a>
 							<?php endif; ?>
@@ -486,7 +634,9 @@ final class GDC_Log_Viewer {
 			<?php else : ?>
 				<div class="gdc-card gdc-card-pad gdc-log-empty-state">
 					<?php
-					if ( ! $debug_state['wp_debug'] ) {
+					if ( $has_filters && $total_all > 0 ) {
+						$gdc_empty_text = __( 'No log lines match the current filters.', 'globus-debug-control' );
+					} elseif ( ! $debug_state['wp_debug'] ) {
 						$gdc_empty_text = __( 'Log file is empty. WP_DEBUG is off, so PHP does not report new errors.', 'globus-debug-control' );
 					} elseif ( ! $debug_state['log_enabled'] ) {
 						$gdc_empty_text = __( 'Log file is empty. Error logging is disabled in the plugin settings.', 'globus-debug-control' );
@@ -495,6 +645,16 @@ final class GDC_Log_Viewer {
 					}
 
 					echo GDC_UI::empty_state( $gdc_empty_text, 'doc' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+
+					if ( $has_filters && $total_all > 0 ) :
+						?>
+						<p class="gdc-mt-2">
+							<a class="gdc-btn gdc-btn--surface gdc-btn--sm" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
+								<?php esc_html_e( 'Reset filters', 'globus-debug-control' ); ?>
+							</a>
+						</p>
+						<?php
+					endif;
 					?>
 				</div>
 			<?php endif; ?>
@@ -523,11 +683,278 @@ final class GDC_Log_Viewer {
 			return 'gdc-log-notice';
 		}
 
-		if ( strpos( $lower, 'wp-cron' ) !== false || strpos( $lower, 'cron' ) !== false ) {
+		if ( preg_match( '/\bcron\b/', $lower ) ) {
 			return 'gdc-log-cron';
 		}
 
 		return 'gdc-log-info';
+	}
+
+	/**
+	 * Returns the severity keys accepted by the log filter.
+	 *
+	 * Kept separate from classify_line(): the CSS class folds deprecated
+	 * messages into the notice colour, while the filter exposes them as their
+	 * own severity.
+	 *
+	 * @return string[]
+	 */
+	public static function severity_keys(): array {
+		return array( 'fatal', 'error', 'warning', 'notice', 'deprecated', 'cron', 'info' );
+	}
+
+	/**
+	 * Returns the filter severity of a single log line.
+	 *
+	 * @param string $line Single log line text.
+	 * @return string One of severity_keys().
+	 */
+	public static function severity_key( string $line ): string {
+		$lower = strtolower( $line );
+
+		if (
+			strpos( $lower, 'fatal error' ) !== false
+			|| strpos( $lower, 'parse error' ) !== false
+			|| strpos( $lower, 'compile error' ) !== false
+		) {
+			return 'fatal';
+		}
+
+		if (
+			preg_match( '/php\s+(?:recoverable\s+)?error\b/', $lower )
+			|| preg_match( '/uncaught\s+[a-z0-9_\\\\]*(?:exception|error|throwable)\b/', $lower )
+		) {
+			return 'error';
+		}
+
+		if ( strpos( $lower, 'php warning' ) !== false ) {
+			return 'warning';
+		}
+
+		if ( strpos( $lower, 'php deprecated' ) !== false ) {
+			return 'deprecated';
+		}
+
+		if ( strpos( $lower, 'php notice' ) !== false ) {
+			return 'notice';
+		}
+
+		if ( preg_match( '/\bcron\b/', $lower ) ) {
+			return 'cron';
+		}
+
+		return 'info';
+	}
+
+	/**
+	 * Parses the leading `[12-Apr-2026 10:00:00 UTC]` stamp of a log line.
+	 *
+	 * @param string $line Single log line text.
+	 * @return int|null Unix timestamp in UTC, or null when the line has no stamp.
+	 */
+	public static function parse_log_timestamp( string $line ): ?int {
+		if ( ! preg_match( '/^\s*\[(\d{1,2})-([A-Za-z]{3})-(\d{4}) (\d{2}:\d{2}:\d{2})(?: ([^\]]+))?\]/', $line, $matches ) ) {
+			return null;
+		}
+
+		$timezone = new \DateTimeZone( 'UTC' );
+
+		if ( ! empty( $matches[5] ) ) {
+			try {
+				$timezone = new \DateTimeZone( trim( $matches[5] ) );
+			} catch ( \Exception $e ) {
+				$timezone = new \DateTimeZone( 'UTC' );
+			}
+		}
+
+		$parsed = \DateTimeImmutable::createFromFormat(
+			'!d-M-Y H:i:s',
+			$matches[1] . '-' . $matches[2] . '-' . $matches[3] . ' ' . $matches[4],
+			$timezone
+		);
+
+		return false !== $parsed ? $parsed->getTimestamp() : null;
+	}
+
+	/**
+	 * Filters log lines by search term, severity and an optional date range.
+	 *
+	 * Lines without a parsable timestamp are dropped when either date bound is
+	 * set: they cannot be placed on the timeline.
+	 *
+	 * @param string[] $lines    Log lines, newest first.
+	 * @param string   $query    Case-insensitive substring, empty means any.
+	 * @param string   $severity Severity key, or "all".
+	 * @param int|null $from     Start of the range (inclusive), UTC timestamp.
+	 * @param int|null $to       End of the range (inclusive), UTC timestamp.
+	 * @return string[] Matching lines.
+	 */
+	public static function filter_lines( array $lines, string $query = '', string $severity = 'all', ?int $from = null, ?int $to = null ): array {
+		$filtered = array();
+		$has_date = null !== $from || null !== $to;
+
+		foreach ( $lines as $line ) {
+			if ( '' !== $query && ! self::line_contains( $line, $query ) ) {
+				continue;
+			}
+
+			if ( 'all' !== $severity && self::severity_key( $line ) !== $severity ) {
+				continue;
+			}
+
+			if ( $has_date ) {
+				$timestamp = self::parse_log_timestamp( $line );
+
+				if ( null === $timestamp ) {
+					continue;
+				}
+
+				if ( null !== $from && $timestamp < $from ) {
+					continue;
+				}
+
+				if ( null !== $to && $timestamp > $to ) {
+					continue;
+				}
+			}
+
+			$filtered[] = $line;
+		}
+
+		return $filtered;
+	}
+
+	/**
+	 * Normalises raw filter input and clamps every value to a known range.
+	 *
+	 * @param array<string, mixed> $raw Keys: q, severity, from, to.
+	 * @return array{q: string, severity: string, from: int|null, to: int|null}
+	 */
+	public static function normalize_filters( array $raw ): array {
+		$query = isset( $raw['q'] ) ? sanitize_text_field( (string) $raw['q'] ) : '';
+		$query = trim( $query );
+
+		$severity = isset( $raw['severity'] ) ? sanitize_key( (string) $raw['severity'] ) : 'all';
+
+		if ( 'all' !== $severity && ! in_array( $severity, self::severity_keys(), true ) ) {
+			$severity = 'all';
+		}
+
+		$from = isset( $raw['from'] ) ? self::parse_filter_date( (string) $raw['from'], false ) : null;
+		$to   = isset( $raw['to'] ) ? self::parse_filter_date( (string) $raw['to'], true ) : null;
+
+		if ( null !== $from && null !== $to && $from > $to ) {
+			$tmp  = $from;
+			$from = $to;
+			$to   = $tmp;
+		}
+
+		return array(
+			'q'        => $query,
+			'severity' => $severity,
+			'from'     => $from,
+			'to'       => $to,
+		);
+	}
+
+	/**
+	 * Returns true when the given log filter would change the default view.
+	 *
+	 * @param array{q: string, severity: string, from: int|null, to: int|null} $filters Normalised filters.
+	 * @return bool
+	 */
+	public static function filters_active( array $filters ): bool {
+		return '' !== $filters['q'] || 'all' !== $filters['severity'] || null !== $filters['from'] || null !== $filters['to'];
+	}
+
+	/**
+	 * Parses a YYYY-MM-DD value into a UTC timestamp.
+	 *
+	 * @param string $value     Date string from the form.
+	 * @param bool   $end_of_day Whether to return the end of that day.
+	 * @return int|null Timestamp, or null for an invalid date.
+	 */
+	private static function parse_filter_date( string $value, bool $end_of_day ): ?int {
+		$value = trim( $value );
+
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) ) {
+			return null;
+		}
+
+		$date = \DateTimeImmutable::createFromFormat( '!Y-m-d', $value, new \DateTimeZone( 'UTC' ) );
+
+		if ( false === $date || $date->format( 'Y-m-d' ) !== $value ) {
+			return null;
+		}
+
+		if ( $end_of_day ) {
+			$date = $date->setTime( 23, 59, 59 );
+		}
+
+		return $date->getTimestamp();
+	}
+
+	/**
+	 * Case-insensitive substring search with an mbstring fallback.
+	 *
+	 * @param string $haystack Line text.
+	 * @param string $needle   Search term.
+	 * @return bool
+	 */
+	private static function line_contains( string $haystack, string $needle ): bool {
+		if ( function_exists( 'mb_stripos' ) ) {
+			return false !== mb_stripos( $haystack, $needle, 0, 'UTF-8' );
+		}
+
+		return false !== stripos( $haystack, $needle );
+	}
+
+	/**
+	 * Reads and normalises the log filter from the current request.
+	 *
+	 * Read-only view state; no nonce is required and nothing is mutated.
+	 *
+	 * @return array{q: string, severity: string, from: int|null, to: int|null}
+	 */
+	private static function get_request_filters(): array {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only filters.
+		return self::normalize_filters(
+			array(
+				'q'        => isset( $_GET[ self::QUERY_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::QUERY_VAR ] ) ) : '',
+				'severity' => isset( $_GET[ self::SEVERITY_VAR ] ) ? sanitize_key( wp_unslash( $_GET[ self::SEVERITY_VAR ] ) ) : 'all',
+				'from'     => isset( $_GET[ self::FROM_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::FROM_VAR ] ) ) : '',
+				'to'       => isset( $_GET[ self::TO_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::TO_VAR ] ) ) : '',
+			)
+		);
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	}
+
+	/**
+	 * Builds query arguments that preserve the active filters in links.
+	 *
+	 * @param array{q: string, severity: string, from: int|null, to: int|null} $filters Normalised filters.
+	 * @return array<string, string>
+	 */
+	private static function filter_query_args( array $filters ): array {
+		$args = array();
+
+		if ( '' !== $filters['q'] ) {
+			$args[ self::QUERY_VAR ] = $filters['q'];
+		}
+
+		if ( 'all' !== $filters['severity'] ) {
+			$args[ self::SEVERITY_VAR ] = $filters['severity'];
+		}
+
+		if ( null !== $filters['from'] ) {
+			$args[ self::FROM_VAR ] = gmdate( 'Y-m-d', $filters['from'] );
+		}
+
+		if ( null !== $filters['to'] ) {
+			$args[ self::TO_VAR ] = gmdate( 'Y-m-d', $filters['to'] );
+		}
+
+		return $args;
 	}
 }
 
