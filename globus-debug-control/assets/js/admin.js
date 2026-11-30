@@ -30,28 +30,51 @@
 						function ( item ) {
 							cm.addLineClass( item.l, 'wrap', item.c );
 
-							if ( ! item.loc || ! item.loc.text ) {
-								return;
-							}
+							if ( item.loc && item.loc.text ) {
+								var lineText = cm.getLine( item.l ) || '';
+								var start    = lineText.indexOf( item.loc.text );
 
-							var lineText = cm.getLine( item.l ) || '';
-							var start    = lineText.indexOf( item.loc.text );
-
-							if ( start === -1 ) {
-								return;
-							}
-
-							cm.markText(
-								{ line: item.l, ch: start },
-								{ line: item.l, ch: start + String( item.loc.text ).length },
-								{
-									className: 'gdc-log-loc',
-									attributes: {
-										'data-gdc-file': String( item.loc.file ),
-										'data-gdc-line': String( item.loc.line ),
-										title: String( item.loc.file ) + ':' + String( item.loc.line )
-									}
+								if ( start !== -1 ) {
+									cm.markText(
+										{ line: item.l, ch: start },
+										{ line: item.l, ch: start + String( item.loc.text ).length },
+										{
+											className: 'gdc-log-loc',
+											attributes: {
+												'data-gdc-file': String( item.loc.file ),
+												'data-gdc-line': String( item.loc.line ),
+												title: String( item.loc.file ) + ':' + String( item.loc.line )
+											}
+										}
+									);
 								}
+							}
+
+							if ( ! item.g ) {
+								return;
+							}
+
+							var labels = gdcLog.groupLabels || {};
+							var badge  = document.createElement( 'span' );
+							badge.className = 'gdc-group-badge';
+							badge.textContent = '\u00d7' + String( item.g.n );
+
+							var times = document.createElement( 'span' );
+							times.className = 'gdc-group-meta';
+							times.textContent =
+								( item.g.first ? ' ' + item.g.first.slice( 11 ) : '' ) +
+								( item.g.last ? ' \u2013 ' + item.g.last.slice( 11 ) : '' );
+
+							badge.appendChild( times );
+							badge.title =
+								( labels.firstSeen || 'First seen' ) + ': ' + ( item.g.first || '?' ) + '\n' +
+								( labels.lastSeen || 'Last seen' ) + ': ' + ( item.g.last || '?' );
+
+							// Place the badge before the line: long stack traces push a
+							// trailing badge out of the visible viewport.
+							cm.setBookmark(
+								{ line: item.l, ch: 0 },
+								{ widget: badge, insertLeft: true }
 							);
 						}
 					);

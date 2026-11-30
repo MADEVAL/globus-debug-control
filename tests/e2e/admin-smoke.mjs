@@ -214,6 +214,36 @@ try {
 		console.log( '  skip context panel - log has no file:line locations' );
 	}
 
+	console.log( '\nLog grouping' );
+
+	check( 'grouping toggle renders', ( await page.locator( '#gdc-log-group' ).count() ) === 1 );
+	await page.check( '#gdc-log-group' );
+	await Promise.all( [
+		page.waitForNavigation( { waitUntil: 'domcontentloaded' } ),
+		page.click( '.gdc-log-filters button[type="submit"]' ),
+	] );
+	await page.waitForTimeout( 500 );
+
+	const groupedFlag  = await page.locator( '[data-gdc-log-grouped]' ).first().getAttribute( 'data-gdc-log-grouped' );
+	const groupedLines = parseInt( await page.locator( '[data-gdc-log-lines]' ).first().getAttribute( 'data-gdc-log-lines' ), 10 );
+	const groupedItems = parseInt( await page.locator( '[data-gdc-log-match]' ).first().getAttribute( 'data-gdc-log-match' ), 10 );
+
+	check( 'grouping persists in the URL', page.url().includes( 'loggroup=1' ) );
+	check( 'grouping flag is set', groupedFlag === '1' );
+	check( 'grouped view is not larger than raw lines', groupedItems <= groupedLines, `${ groupedItems } groups / ${ groupedLines } lines` );
+
+	if ( groupedLines > 0 ) {
+		check( 'group badges render', ( await page.locator( '.gdc-group-badge' ).count() ) > 0 );
+	} else {
+		console.log( '  skip group badges - log is empty' );
+	}
+
+	await Promise.all( [
+		page.waitForNavigation( { waitUntil: 'domcontentloaded' } ),
+		page.locator( '.gdc-log-filters a.gdc-btn--ghost' ).click(),
+	] );
+	check( 'reset clears grouping', ! page.url().includes( 'loggroup=' ) );
+
 	console.log( '\nMaster switch' );
 
 	await gotoPage( page, 'overview' );

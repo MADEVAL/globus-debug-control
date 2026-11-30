@@ -68,6 +68,29 @@
 	border-radius: 2px;
 }
 
+#gdc-log-wrap .gdc-group-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	margin-right: 10px;
+	padding: 0 8px;
+	border-radius: 999px;
+	background: rgba(240, 195, 60, .18);
+	border: 1px solid rgba(240, 195, 60, .28);
+	color: #f5d97a;
+	font-family: var(--gdc-font);
+	font-size: 10px;
+	line-height: 18px;
+	vertical-align: middle;
+	cursor: help;
+}
+
+#gdc-log-wrap .gdc-group-badge .gdc-group-meta {
+	color: #c9b56a;
+	font-size: 9px;
+	letter-spacing: .01em;
+}
+
 /* Code context panel opened from a file:line location. */
 .gdc-context-body { padding-top: var(--gdc-sp-3); }
 
@@ -133,6 +156,12 @@
 .gdc-log-filter .gdc-input { width: auto; }
 .gdc-log-filter-query .gdc-input { width: min(320px, 100%); }
 .gdc-log-filter input[type="date"] { min-width: 145px; }
+
+.gdc-log-filter-group {
+	align-self: flex-end;
+	padding-bottom: 7px;
+	white-space: nowrap;
+}
 
 /* Frame toolbar sits on top of the console. */
 .gdc-console-bar {

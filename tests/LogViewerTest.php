@@ -1408,6 +1408,108 @@ final class LogViewerTest extends WordPressTestCase {
 		$this->assertStringContainsString('"line":8', $html);
 	}
 
+	// -------------------------------------------------------------------------
+	// group_key() / group_lines()
+	// -------------------------------------------------------------------------
+
+	public function testGroupKeyIgnoresTimestampAndMemorySuffix(): void {
+		$first  = '[12-Apr-2026 10:00:00 UTC] PHP Warning: boom';
+		$second = '[13-Apr-2026 23:59:59 Europe/Berlin] PHP Warning: boom [memory: 1024 bytes]';
+
+		$this->assertSame('PHP Warning: boom', \GDC_Log_Viewer::group_key($first));
+		$this->assertSame('PHP Warning: boom', \GDC_Log_Viewer::group_key($second));
+	}
+
+	public function testGroupKeyKeepsMessageDifferences(): void {
+		$this->assertNotSame(
+			\GDC_Log_Viewer::group_key('[12-Apr-2026] PHP Warning: one'),
+			\GDC_Log_Viewer::group_key('[12-Apr-2026] PHP Warning: two')
+		);
+	}
+
+	public function testGroupLinesCountsRepeatsAndTracksFirstAndLastSeen(): void {
+		$lines = [
+			'[12-Apr-2026 12:00:00 UTC] PHP Warning: boom',
+			'[12-Apr-2026 11:00:00 UTC] PHP Warning: boom',
+			'[12-Apr-2026 10:30:00 UTC] PHP Notice: other',
+			'[12-Apr-2026 10:00:00 UTC] PHP Warning: boom',
+		];
+
+		$groups = \GDC_Log_Viewer::group_lines($lines);
+
+		$this->assertCount(2, $groups);
+		$this->assertSame($lines[0], $groups[0]['line']);
+		$this->assertSame(3, $groups[0]['count']);
+		$this->assertSame(gmmktime(10, 0, 0, 4, 12, 2026), $groups[0]['first']);
+		$this->assertSame(gmmktime(12, 0, 0, 4, 12, 2026), $groups[0]['last']);
+		$this->assertSame(1, $groups[1]['count']);
+		$this->assertSame($lines[2], $groups[1]['line']);
+	}
+
+	public function testGroupLinesHandlesMissingTimestamps(): void {
+		$groups = \GDC_Log_Viewer::group_lines(['no stamp warning', 'no stamp warning']);
+
+		$this->assertCount(1, $groups);
+		$this->assertSame(2, $groups[0]['count']);
+		$this->assertNull($groups[0]['first']);
+		$this->assertNull($groups[0]['last']);
+	}
+
+	public function testGroupLinesReturnsEmptyArrayForNoLines(): void {
+		$this->assertSame([], \GDC_Log_Viewer::group_lines([]));
+	}
+
+	// -------------------------------------------------------------------------
+	// Render: grouped view
+	// -------------------------------------------------------------------------
+
+	public function testRenderGroupsIdenticalLinesAndEmbedsMetadata(): void {
+		$html = $this->write_log_and_render(
+			"[12-Apr-2026 12:00:00 UTC] PHP Warning: boom\n"
+			. "[12-Apr-2026 11:00:00 UTC] PHP Warning: boom\n"
+			. "[12-Apr-2026 10:00:00 UTC] PHP Notice: other\n",
+			['loggroup' => '1']
+		);
+
+		$this->assertSame('1', $this->attribute_value($html, 'data-gdc-log-grouped'));
+		$this->assertSame('2', $this->attribute_value($html, 'data-gdc-log-match'));
+		$this->assertSame('3', $this->attribute_value($html, 'data-gdc-log-lines'));
+		$this->assertSame(1, substr_count($html, 'PHP Warning: boom'));
+		$this->assertStringContainsString('"n":2', $html);
+		$this->assertStringContainsString('"first":"2026-04-12 11:00:00"', $html);
+		$this->assertStringContainsString('"last":"2026-04-12 12:00:00"', $html);
+		$this->assertStringContainsString('gdc-btn--ghost', $html, 'grouping alone must offer a reset link');
+	}
+
+	public function testRenderGroupedInfoLineStillEmitsGroupMetadata(): void {
+		$html = $this->write_log_and_render("GDC_INFO_LINE\n", ['loggroup' => '1']);
+
+		$this->assertStringContainsString('"g":{"n":1', $html);
+	}
+
+	public function testRenderGroupingToggleIsCheckedOnlyWhenEnabled(): void {
+		$off = $this->write_log_and_render("[12-Apr-2026] PHP Warning: boom\n");
+		$this->assertStringNotContainsString('checked="checked"', $off);
+		$this->assertSame('0', $this->attribute_value($off, 'data-gdc-log-grouped'));
+
+		$_GET = [];
+		$on = $this->write_log_and_render("[12-Apr-2026] PHP Warning: boom\n", ['loggroup' => '1']);
+		$this->assertMatchesRegularExpression('/id="gdc-log-group"[^>]*checked="checked"/', $on);
+	}
+
+	public function testRenderPaginationPreservesGrouping(): void {
+		$lines = [];
+		for ($i = 1; $i <= 250; $i++) {
+			$lines[] = sprintf('[12-Apr-2026 10:00:00 UTC] PHP Warning: unique message %03d', $i);
+		}
+
+		$html = $this->write_log_and_render(implode("\n", $lines) . "\n", ['loggroup' => '1']);
+
+		$this->assertStringContainsString('logpage=2', $html);
+		$this->assertStringContainsString('loggroup=1', $html);
+		$this->assertStringContainsString('1 / 2', $html);
+	}
+
 	private function attribute_value(string $html, string $attribute): string {
 		if (preg_match('/' . preg_quote($attribute, '/') . '="([^"]*)"/', $html, $matches)) {
 			return $matches[1];

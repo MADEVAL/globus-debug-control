@@ -59,7 +59,7 @@ production sites need.
 | --- | --- |
 | **Settings** | Suppress notices, deprecations, warnings and strict errors independently. Display mode: inherit, always on, always off. Custom log path and rotation limit. Optional MU-plugin dropin. |
 | **WP_DEBUG** | Toggle `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_DEBUG_DISPLAY`, `SCRIPT_DEBUG` and `SAVEQUERIES`. `wp-config.php` is patched in place with a timestamped backup; commented-out defines are never touched. |
-| **Error Log** | Color-coded `debug.log` with line numbers, pagination, live polling, download and one-click clear. Search with match highlighting, severity and date-range filters. Click a `file:line` location to see ten lines of source around it. Files over 2 MB are read from the tail. |
+| **Error Log** | Color-coded `debug.log` with line numbers, pagination, live polling, download and one-click clear. Search with match highlighting, severity and date-range filters, and optional grouping of repeated lines with count, first and last seen. Click a `file:line` location to see ten lines of source around it. Files over 2 MB are read from the tail. |
 | **Cron Tasks** | All scheduled events with next run, recurrence and arguments. Overdue and orphaned hooks are highlighted; run an event now or delete an orphan. |
 | **Transients** | Every database transient with size and expiry. Delete single rows or purge all expired entries at once. Object-cache-only transients are labelled as such. |
 | **Autoloaded** | The 200 heaviest autoloaded options, sorted by size, with warnings above 800 KB or 100 rows. |

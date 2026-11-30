@@ -30,6 +30,7 @@ final class GDC_Log_Viewer {
 	private const SEVERITY_VAR = 'logsev';
 	private const FROM_VAR     = 'logfrom';
 	private const TO_VAR       = 'logto';
+	private const GROUP_VAR    = 'loggroup';
 
 	/**
 	 * Maximum number of search hits highlighted in the rendered page.
@@ -468,12 +469,14 @@ final class GDC_Log_Viewer {
 		$can_generate = $debug_state['logging_active'];
 		$page         = max( 1, isset( $_GET['logpage'] ) ? (int) $_GET['logpage'] : 1 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
 
-		$exists  = file_exists( $path );
-		$size    = $exists ? @filesize( $path ) : 0;
-		$mtime   = $exists ? (int) @filemtime( $path ) : 0;
-		$lines   = array();
-		$total   = 0;
-		$filters = self::get_request_filters();
+		$exists     = file_exists( $path );
+		$size       = $exists ? @filesize( $path ) : 0;
+		$mtime      = $exists ? (int) @filemtime( $path ) : 0;
+		$lines      = array();
+		$total      = 0;
+		$filters    = self::get_request_filters();
+		$grouped    = isset( $_GET[ self::GROUP_VAR ] ) && '1' === sanitize_key( wp_unslash( $_GET[ self::GROUP_VAR ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view toggle.
+		$group_meta = array();
 
 		/** Maximum bytes to read for log rendering (shared with the Overview). */
 		$max_render_bytes = self::TAIL_BYTES;
@@ -507,17 +510,34 @@ final class GDC_Log_Viewer {
 				$filters['to']
 			);
 
-			$total       = count( $filtered );
-			$total_pages = $total > 0 ? (int) ceil( $total / self::LINES_PER_PAGE ) : 1;
-			$page        = min( $page, $total_pages );
-			$offset      = ( $page - 1 ) * self::LINES_PER_PAGE;
-			$lines       = array_slice( $filtered, $offset, self::LINES_PER_PAGE );
+			$total_lines = count( $filtered );
+
+			if ( $grouped ) {
+				$groups      = self::group_lines( $filtered );
+				$total       = count( $groups );
+				$total_pages = $total > 0 ? (int) ceil( $total / self::LINES_PER_PAGE ) : 1;
+				$page        = min( $page, $total_pages );
+				$offset      = ( $page - 1 ) * self::LINES_PER_PAGE;
+				$page_groups = array_slice( $groups, $offset, self::LINES_PER_PAGE );
+
+				foreach ( $page_groups as $index => $group ) {
+					$lines[]              = $group['line'];
+					$group_meta[ $index ] = $group;
+				}
+			} else {
+				$total       = $total_lines;
+				$total_pages = $total > 0 ? (int) ceil( $total / self::LINES_PER_PAGE ) : 1;
+				$page        = min( $page, $total_pages );
+				$offset      = ( $page - 1 ) * self::LINES_PER_PAGE;
+				$lines       = array_slice( $filtered, $offset, self::LINES_PER_PAGE );
+			}
 		}
 
 		$total_all   = isset( $total_all ) ? (int) $total_all : 0;
+		$total_lines = isset( $total_lines ) ? (int) $total_lines : 0;
 		$total_pages = isset( $total_pages ) ? (int) $total_pages : 1;
 		$has_filters = self::filters_active( $filters );
-		$filter_args = self::filter_query_args( $filters );
+		$filter_args = self::filter_query_args( $filters, $grouped );
 		$from_value  = null !== $filters['from'] ? gmdate( 'Y-m-d', $filters['from'] ) : '';
 		$to_value    = null !== $filters['to'] ? gmdate( 'Y-m-d', $filters['to'] ) : '';
 
@@ -552,6 +572,10 @@ final class GDC_Log_Viewer {
 						'loading' => __( 'Loading code context...', 'globus-debug-control' ),
 						'error'   => __( 'Could not load the file context.', 'globus-debug-control' ),
 					),
+					'groupLabels'     => array(
+						'firstSeen' => __( 'First seen', 'globus-debug-control' ),
+						'lastSeen'  => __( 'Last seen', 'globus-debug-control' ),
+					),
 				)
 			);
 			?>
@@ -566,9 +590,18 @@ final class GDC_Log_Viewer {
 								<?php echo GDC_UI::icon( 'copy', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 							</button>
 							<span class="gdc-chip"><?php echo esc_html( size_format( (int) $size ) ); ?></span>
-							<span class="gdc-chip" data-gdc-log-match="<?php echo esc_attr( (string) $total ); ?>" data-gdc-log-total="<?php echo esc_attr( (string) $total_all ); ?>">
+							<span class="gdc-chip" data-gdc-log-match="<?php echo esc_attr( (string) $total ); ?>" data-gdc-log-total="<?php echo esc_attr( (string) $total_all ); ?>" data-gdc-log-lines="<?php echo esc_attr( (string) $total_lines ); ?>" data-gdc-log-grouped="<?php echo $grouped ? '1' : '0'; ?>">
 								<?php
-								if ( $has_filters ) {
+								if ( $grouped ) {
+									echo esc_html(
+										sprintf(
+											/* translators: 1: number of groups, 2: number of matching log lines */
+											_n( '%1$s group from %2$s lines', '%1$s groups from %2$s lines', $total, 'globus-debug-control' ),
+											number_format_i18n( $total ),
+											number_format_i18n( $total_lines )
+										)
+									);
+								} elseif ( $has_filters ) {
 									echo esc_html(
 										sprintf(
 											/* translators: 1: matching log lines, 2: all log lines in the tail window */
@@ -715,12 +748,17 @@ final class GDC_Log_Viewer {
 							>
 						</label>
 
+						<label class="gdc-check gdc-log-filter-group" for="gdc-log-group">
+							<input type="checkbox" id="gdc-log-group" name="<?php echo esc_attr( self::GROUP_VAR ); ?>" value="1" <?php checked( $grouped ); ?>>
+							<?php esc_html_e( 'Group identical lines', 'globus-debug-control' ); ?>
+						</label>
+
 						<button type="submit" class="gdc-btn gdc-btn--pri">
 							<?php echo GDC_UI::icon( 'search', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 							<?php esc_html_e( 'Filter', 'globus-debug-control' ); ?>
 						</button>
 
-						<?php if ( $has_filters ) : ?>
+						<?php if ( $has_filters || $grouped ) : ?>
 							<a class="gdc-btn gdc-btn--ghost" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
 								<?php esc_html_e( 'Reset', 'globus-debug-control' ); ?>
 							</a>
@@ -782,7 +820,7 @@ final class GDC_Log_Viewer {
 
 					$cls        = self::classify_line( $line );
 					$location   = self::extract_location( $line );
-					$is_visible = 'gdc-log-info' !== $cls || null !== $location;
+					$is_visible = 'gdc-log-info' !== $cls || null !== $location || isset( $group_meta[ $i ] );
 
 					if ( ! $is_visible ) {
 						continue;
@@ -797,6 +835,16 @@ final class GDC_Log_Viewer {
 						$entry['loc'] = $location;
 					}
 
+					if ( isset( $group_meta[ $i ] ) ) {
+						$group = $group_meta[ $i ];
+
+						$entry['g'] = array(
+							'n'     => (int) $group['count'],
+							'first' => null !== $group['first'] ? gmdate( 'Y-m-d H:i:s', (int) $group['first'] ) : '',
+							'last'  => null !== $group['last'] ? gmdate( 'Y-m-d H:i:s', (int) $group['last'] ) : '',
+						);
+					}
+
 					$line_data[] = $entry;
 				}
 				?>
@@ -809,7 +857,16 @@ final class GDC_Log_Viewer {
 					<div class="gdc-row gdc-row--between gdc-mt-3">
 						<span class="gdc-dim gdc-fs-xs">
 							<?php
-							if ( $has_filters ) {
+							if ( $grouped ) {
+								echo esc_html(
+									sprintf(
+										/* translators: 1: number of groups, 2: number of matching log lines */
+										_n( '%1$s group from %2$s matching lines', '%1$s groups from %2$s matching lines', $total, 'globus-debug-control' ),
+										number_format_i18n( $total ),
+										number_format_i18n( $total_lines )
+									)
+								);
+							} elseif ( $has_filters ) {
 								echo esc_html(
 									sprintf(
 										/* translators: 1: matching log lines, 2: all log lines in the tail window */
@@ -1162,9 +1219,10 @@ final class GDC_Log_Viewer {
 	 * Builds query arguments that preserve the active filters in links.
 	 *
 	 * @param array{q: string, severity: string, from: int|null, to: int|null} $filters Normalised filters.
+	 * @param bool                                                             $grouped Whether grouping is enabled.
 	 * @return array<string, string>
 	 */
-	private static function filter_query_args( array $filters ): array {
+	private static function filter_query_args( array $filters, bool $grouped = false ): array {
 		$args = array();
 
 		if ( '' !== $filters['q'] ) {
@@ -1183,7 +1241,73 @@ final class GDC_Log_Viewer {
 			$args[ self::TO_VAR ] = gmdate( 'Y-m-d', $filters['to'] );
 		}
 
+		if ( $grouped ) {
+			$args[ self::GROUP_VAR ] = '1';
+		}
+
 		return $args;
+	}
+
+	/**
+	 * Returns the string used to decide whether two log lines belong together.
+	 *
+	 * The leading timestamp and a trailing memory suffix are ignored so the
+	 * same message repeated at different times forms one group.
+	 *
+	 * @param string $line Single log line text.
+	 * @return string Normalised group key.
+	 */
+	public static function group_key( string $line ): string {
+		$key = (string) preg_replace(
+			'/^\s*\[\d{1,2}-[A-Za-z]{3}-\d{4} \d{2}:\d{2}:\d{2}(?: [^\]]+)?\]\s*/',
+			'',
+			$line
+		);
+
+		$key = (string) preg_replace( '/\s+\[memory:\s*[^\]]*\]\s*$/i', '', $key );
+
+		return trim( $key );
+	}
+
+	/**
+	 * Collapses repeated lines into groups, keeping the first (newest) line.
+	 *
+	 * @param string[] $lines Log lines, newest first.
+	 * @return array<int, array{line: string, count: int, first: int|null, last: int|null}>
+	 */
+	public static function group_lines( array $lines ): array {
+		$groups = array();
+
+		foreach ( $lines as $line ) {
+			$key = self::group_key( $line );
+
+			if ( ! isset( $groups[ $key ] ) ) {
+				$groups[ $key ] = array(
+					'line'  => $line,
+					'count' => 0,
+					'first' => null,
+					'last'  => null,
+				);
+			}
+
+			++$groups[ $key ]['count'];
+
+			$timestamp = self::parse_log_timestamp( $line );
+
+			if ( null === $timestamp ) {
+				continue;
+			}
+
+			if ( null === $groups[ $key ]['last'] || $timestamp > $groups[ $key ]['last'] ) {
+				$groups[ $key ]['last'] = $timestamp;
+			}
+
+			if ( null === $groups[ $key ]['first'] || $timestamp < $groups[ $key ]['first'] ) {
+				$groups[ $key ]['first'] = $timestamp;
+			}
+		}
+
+		return array_values( $groups );
 	}
 }
 
