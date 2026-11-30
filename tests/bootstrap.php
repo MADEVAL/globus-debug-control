@@ -79,6 +79,8 @@ function gdc_test_default_state(): array {
 		'current_user_can' => true,
 		'current_user_id' => 1,
 		'user_meta' => [],
+		'mails' => [],
+		'mail_result' => true,
 		'capability_checks' => [],
 		'filter_overrides' => [],
 		'admin_page_title' => 'GLOBUS Debug Control',
@@ -422,6 +424,26 @@ if (! function_exists('sanitize_text_field')) {
 	function sanitize_text_field($text): string {
 		$text = str_replace(["\0", "\r", "\n", "\t"], '', (string) $text);
 		return trim(strip_tags($text));
+	}
+}
+
+if (! function_exists('sanitize_email')) {
+	function sanitize_email($email): string {
+		return trim((string) $email);
+	}
+}
+
+if (! function_exists('is_email')) {
+	function is_email($email): bool {
+		return (bool) filter_var((string) $email, FILTER_VALIDATE_EMAIL);
+	}
+}
+
+if (! function_exists('wp_mail')) {
+	function wp_mail($to, $subject, $message, $headers = ''): bool {
+		$GLOBALS['gdc_test_state']['mails'][] = compact('to', 'subject', 'message', 'headers');
+
+		return (bool) $GLOBALS['gdc_test_state']['mail_result'];
 	}
 }
 

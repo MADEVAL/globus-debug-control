@@ -95,6 +95,23 @@ final class GDC_Options_Schema {
 				'maximum'     => 3650,
 				'description' => __( 'How many days of fatal errors to keep in the fatal history. Zero keeps entries until the 50-row cap.', 'globus-debug-control' ),
 			),
+			'fatal_email_enabled'        => array(
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => __( 'Send an email when a fatal error is recorded.', 'globus-debug-control' ),
+			),
+			'fatal_email_recipient'      => array(
+				'type'        => 'string',
+				'default'     => '',
+				'description' => __( 'Fatal alert recipient. Empty uses the site administrator email.', 'globus-debug-control' ),
+			),
+			'fatal_email_max_per_hour'   => array(
+				'type'        => 'integer',
+				'default'     => 5,
+				'minimum'     => 1,
+				'maximum'     => 50,
+				'description' => __( 'Maximum fatal alert emails sent per hour.', 'globus-debug-control' ),
+			),
 			'remove_php_error_bodyclass' => array(
 				'type'        => 'boolean',
 				'default'     => true,

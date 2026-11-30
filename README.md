@@ -57,7 +57,7 @@ production sites need.
 
 | Tab | What you get |
 | --- | --- |
-| **Settings** | Suppress notices, deprecations, warnings and strict errors independently. Display mode: inherit, always on, always off. Custom log path and rotation limit, live tail refresh interval (off/3/5/10 s). Optional MU-plugin dropin. |
+| **Settings** | Suppress notices, deprecations, warnings and strict errors independently. Display mode: inherit, always on, always off. Custom log path and rotation limit, live tail refresh interval (off/3/5/10 s), fatal-error email alerts with an hourly limit, automatic circuit breaker and test button. Optional MU-plugin dropin. |
 | **WP_DEBUG** | Toggle `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_DEBUG_DISPLAY`, `SCRIPT_DEBUG`, `SAVEQUERIES`, `WP_DISABLE_FATAL_ERROR_HANDLER`, `DISALLOW_FILE_EDIT` and `DISALLOW_FILE_MODS`. `wp-config.php` is patched in place with a timestamped backup, and the backup list restores any copy in one click; commented-out defines are never touched. |
 | **Error Log** | Color-coded `debug.log` with line numbers, pagination, live polling, download and one-click clear. Search with match highlighting, severity and date-range filters, optional grouping of repeated lines with count and first/last seen, CSV export of the filtered set, and a fatal-error history with configurable retention. Click a `file:line` location to see ten lines of source around it. Files over 2 MB are read from the tail. |
 | **Cron Tasks** | All scheduled events with next run, recurrence and arguments. Overdue and orphaned hooks are highlighted; run an event now, delete an orphan, or export the list to CSV. |

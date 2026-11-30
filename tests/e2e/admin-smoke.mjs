@@ -349,6 +349,10 @@ try {
 		( await page.locator( '#gdc-setting-portability a[href*="gdc_export_settings=1"]' ).count() ) === 1
 	);
 	check( 'JSON import input renders', ( await page.locator( '#gdc-setting-portability input[type="file"]' ).count() ) === 1 );
+	check(
+		'fatal email controls render',
+		( await page.locator( '#gdc-opt-fatal-email, #gdc-opt-fatal-recipient, #gdc-opt-fatal-max, #gdc-fatal-mail-test' ).count() ) === 4
+	);
 
 	console.log( '\nSettings save' );
 

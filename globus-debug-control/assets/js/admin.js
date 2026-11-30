@@ -884,6 +884,44 @@
 		);
 	}
 	// -------------------------------------------------------------------------
+	// Fatal email: send test
+	// -------------------------------------------------------------------------
+
+	var fatalMailTest = document.getElementById( 'gdc-fatal-mail-test' );
+	var fatalMail     = typeof gdcUiData !== 'undefined' ? gdcUiData.fatalMail : null;
+
+	if ( fatalMailTest && fatalMail ) {
+		fatalMailTest.addEventListener(
+			'click',
+			function () {
+				fatalMailTest.disabled = true;
+
+				var body = new FormData();
+				body.append( 'action', 'gdc_fatal_mail_test' );
+				body.append( '_ajax_nonce', fatalMail.nonce );
+
+				fetch( fatalMail.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
+					.then( function ( response ) { return response.json(); } )
+					.then(
+						function ( resp ) {
+							fatalMailTest.disabled = false;
+							window.gdcToast(
+								resp && resp.success ? 'success' : 'error',
+								resp && resp.success
+									? ( fatalMail.i18n.sent || 'Test email sent.' )
+									: ( ( resp && resp.data && resp.data.message ) || fatalMail.i18n.error || 'Request failed.' )
+							);
+						}
+					)
+					.catch( function () {
+						fatalMailTest.disabled = false;
+						window.gdcToast( 'error', fatalMail.i18n.error || 'Request failed.' );
+					} );
+			}
+		);
+	}
+
+	// -------------------------------------------------------------------------
 	// Settings: unsaved changes guard
 	// -------------------------------------------------------------------------
 

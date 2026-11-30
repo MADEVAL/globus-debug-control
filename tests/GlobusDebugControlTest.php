@@ -114,6 +114,13 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->assertSame(7, $this->plugin()->sanitize_options(['fatal_history_days' => 7])['fatal_history_days']);
 	}
 
+	public function testSanitizeOptionsValidatesFatalEmailSettings(): void {
+		$this->assertSame('', $this->plugin()->sanitize_options(['fatal_email_recipient' => 'not-an-email'])['fatal_email_recipient']);
+		$this->assertSame('dev@example.test', $this->plugin()->sanitize_options(['fatal_email_recipient' => 'dev@example.test'])['fatal_email_recipient']);
+		$this->assertSame(1, $this->plugin()->sanitize_options(['fatal_email_max_per_hour' => 0])['fatal_email_max_per_hour']);
+		$this->assertSame(50, $this->plugin()->sanitize_options(['fatal_email_max_per_hour' => 500])['fatal_email_max_per_hour']);
+	}
+
 	public function testOptionSchemaDeclaresRefreshInterval(): void {
 		$definitions = \GDC_Options_Schema::definitions();
 

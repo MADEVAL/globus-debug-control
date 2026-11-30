@@ -236,6 +236,59 @@ $gdc_field   = $gdc_opt . '[';
 						</label>
 					</div>
 
+					<div class="gdc-card gdc-card-pad" id="gdc-setting-fatalemail">
+						<h2 class="gdc-section-title gdc-card-title gdc-mb-3"><?php esc_html_e( 'Fatal email alerts', 'globus-debug-control' ); ?></h2>
+
+						<?php
+						$gdc_mail_circuit = (int) get_option( 'gdc_fatal_mail_circuit', 0 );
+
+						if ( $gdc_mail_circuit > 0 ) :
+							?>
+							<div class="gdc-alert gdc-alert--warning gdc-alert--compact gdc-mb-3">
+								<?php
+								echo esc_html(
+									sprintf(
+										/* translators: %s: date and time */
+										__( 'Alerts were disabled after three consecutive send failures on %s. Fix the mail configuration, then enable alerts again.', 'globus-debug-control' ),
+										gmdate( 'Y-m-d H:i:s', $gdc_mail_circuit )
+									)
+								);
+								?>
+							</div>
+							<?php
+						endif;
+
+						echo GDC_UI::switch_row(
+							$gdc_field . 'fatal_email_enabled]',
+							! empty( $gdc_opts['fatal_email_enabled'] ),
+							__( 'Email me on fatal errors', 'globus-debug-control' ),
+							__( 'One email per unique fatal error, limited per hour.', 'globus-debug-control' ),
+							array( 'id' => 'gdc-opt-fatal-email' )
+						); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						?>
+
+						<label class="gdc-field gdc-mt-2h" for="gdc-opt-fatal-recipient">
+							<?php echo GDC_UI::field_label( __( 'Recipient', 'globus-debug-control' ), __( 'Leave empty to use the site administrator email.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+							<input class="gdc-input" type="email" id="gdc-opt-fatal-recipient" name="<?php echo esc_attr( $gdc_field . 'fatal_email_recipient]' ); ?>" value="<?php echo esc_attr( (string) $gdc_opts['fatal_email_recipient'] ); ?>" placeholder="<?php echo esc_attr( (string) get_option( 'admin_email', '' ) ); ?>">
+						</label>
+
+						<label class="gdc-field gdc-mt-2h" for="gdc-opt-fatal-max">
+							<?php echo GDC_UI::field_label( __( 'Maximum alerts per hour', 'globus-debug-control' ), __( 'Stops an error loop from flooding the inbox.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+							<span class="gdc-field-box">
+								<input class="gdc-input" type="number" id="gdc-opt-fatal-max" name="<?php echo esc_attr( $gdc_field . 'fatal_email_max_per_hour]' ); ?>" value="<?php echo esc_attr( (string) $gdc_opts['fatal_email_max_per_hour'] ); ?>" min="1" max="50" step="1">
+								<span class="gdc-field-suffix"><?php esc_html_e( 'per hour', 'globus-debug-control' ); ?></span>
+							</span>
+						</label>
+
+						<div class="gdc-divider gdc-mt-3">
+							<button type="button" id="gdc-fatal-mail-test" class="gdc-btn gdc-btn--surface gdc-btn--sm">
+								<?php echo GDC_UI::icon( 'mail', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+								<?php esc_html_e( 'Send test email', 'globus-debug-control' ); ?>
+							</button>
+							<span class="gdc-dim gdc-fs-2xs gdc-ml-1"><?php esc_html_e( 'Uses the saved recipient, so save changes first.', 'globus-debug-control' ); ?></span>
+						</div>
+					</div>
+
 					<div class="gdc-card gdc-card-pad" id="gdc-setting-mu">
 						<div class="gdc-section-head">
 							<h2 class="gdc-section-title gdc-card-title"><?php esc_html_e( 'Early interception', 'globus-debug-control' ); ?></h2>

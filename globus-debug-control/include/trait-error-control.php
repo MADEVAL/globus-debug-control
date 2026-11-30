@@ -64,6 +64,11 @@ trait GDC_Error_Control {
 		if ( ! $this->is_mu_dropin_installed() ) {
 			register_shutdown_function( array( $this, 'capture_fatal_error' ) );
 		}
+
+		// Email alerts run even when the mu-plugin dropin owns the fatal record.
+		if ( GDC_Fatal_Mailer::is_enabled() ) {
+			register_shutdown_function( array( $this, 'capture_fatal_email' ) );
+		}
 	}
 
 	/**
@@ -95,6 +100,37 @@ trait GDC_Error_Control {
 
 		update_option( 'gdc_last_fatal', $record, false );
 		$this->record_fatal_history( $record );
+		GDC_Fatal_Mailer::maybe_send( $record );
+	}
+
+	/**
+	 * Sends a fatal email from a separate shutdown hook.
+	 *
+	 * Registered even when the mu-plugin dropin records the fatal itself. The
+	 * mailer deduplicates identical records, so running alongside
+	 * capture_fatal_error() never sends the same alert twice.
+	 */
+	public function capture_fatal_email(): void {
+		$last_error = error_get_last();
+
+		if ( ! is_array( $last_error ) || empty( $last_error['type'] ) || empty( $last_error['message'] ) ) {
+			return;
+		}
+
+		$fatal_types = array( E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR, E_RECOVERABLE_ERROR );
+
+		if ( ! in_array( (int) $last_error['type'], $fatal_types, true ) ) {
+			return;
+		}
+
+		GDC_Fatal_Mailer::maybe_send(
+			array(
+				'ts'      => time(),
+				'message' => (string) $last_error['message'],
+				'file'    => isset( $last_error['file'] ) ? (string) $last_error['file'] : '',
+				'line'    => isset( $last_error['line'] ) ? (int) $last_error['line'] : 0,
+			)
+		);
 	}
 
 	/**

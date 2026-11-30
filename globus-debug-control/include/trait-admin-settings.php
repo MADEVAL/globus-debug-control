@@ -251,6 +251,17 @@ trait GDC_Admin_Settings {
 			$output['fatal_history_days'] = max( 0, min( 3650, (int) $input['fatal_history_days'] ) );
 		}
 
+		if ( isset( $input['fatal_email_recipient'] ) ) {
+			$raw   = $from_post ? wp_unslash( $input['fatal_email_recipient'] ) : $input['fatal_email_recipient'];
+			$email = sanitize_email( (string) $raw );
+
+			$output['fatal_email_recipient'] = is_email( $email ) ? $email : '';
+		}
+
+		if ( isset( $input['fatal_email_max_per_hour'] ) ) {
+			$output['fatal_email_max_per_hour'] = max( 1, min( 50, (int) $input['fatal_email_max_per_hour'] ) );
+		}
+
 		if ( isset( $input['log_refresh_interval'] ) ) {
 			$interval = (int) $input['log_refresh_interval'];
 

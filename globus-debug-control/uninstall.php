@@ -23,6 +23,8 @@ if ( ! function_exists( 'globus_debug_control_uninstall_site' ) ) {
 		delete_option( 'gdc_http_log_lock' );
 		delete_option( 'gdc_last_fatal' );
 		delete_option( 'gdc_fatal_history' );
+		delete_option( 'gdc_fatal_mail_failures' );
+		delete_option( 'gdc_fatal_mail_circuit' );
 		delete_option( 'gdc_mu_dropin_version' );
 		delete_transient( 'gdc_http_log' );
 		delete_metadata( 'user', 0, 'gdc_log_seen_size', '', true );
@@ -33,6 +35,10 @@ if ( ! function_exists( 'globus_debug_control_uninstall_site' ) ) {
 			$like = $wpdb->esc_like( '_transient_gdc_cron_src_' ) . '%';
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Uninstall cleanup of cached cron lookups.
 			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $like ) );
+
+			$mail_like = $wpdb->esc_like( '_transient_gdc_fatal_mail_' ) . '%';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared -- Uninstall cleanup of fatal alert dedupe transients.
+			$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $mail_like ) );
 		}
 	}
 }

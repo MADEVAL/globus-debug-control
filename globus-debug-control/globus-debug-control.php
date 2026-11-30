@@ -48,6 +48,7 @@ spl_autoload_register(
 			'GDC_Constants_Viewer' => 'constants-viewer.php',
 			'GDC_Abilities'        => 'abilities.php',
 			'GDC_Site_Health'      => 'site-health.php',
+			'GDC_Fatal_Mailer'     => 'fatal-mailer.php',
 			'GDC_UI'               => 'ui/class-gdc-ui.php',
 		);
 
@@ -128,6 +129,7 @@ final class Globus_Debug_Control {
 		add_action( 'admin_menu', array( $this, 'add_settings_page' ) );
 		add_action( 'init', array( $this, 'maybe_redirect_legacy_url' ), 1 );
 		add_action( 'wp_ajax_gdc_toggle_setting', array( $this, 'ajax_toggle_setting' ) );
+		add_action( 'wp_ajax_gdc_fatal_mail_test', array( 'GDC_Fatal_Mailer', 'ajax_send_test' ) );
 		add_action( 'wp_dashboard_setup', array( $this, 'add_dashboard_widgets' ) );
 		add_action( 'admin_bar_menu', array( 'GDC_Admin_Bar', 'add_nodes' ), 80 );
 		add_filter( 'site_status_tests', array( 'GDC_Site_Health', 'register_tests' ) );

@@ -473,6 +473,14 @@ trait GDC_Admin_Page {
 					'confirmClear'  => esc_html__( 'Clear the captured HTTP log?', 'globus-debug-control' ),
 					'scroll_table'  => esc_html__( 'Scrollable table', 'globus-debug-control' ),
 				),
+				'fatalMail'   => array(
+					'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+					'nonce'   => wp_create_nonce( 'gdc_fatal_mail_test' ),
+					'i18n'    => array(
+						'sent'  => esc_html__( 'Test email sent.', 'globus-debug-control' ),
+						'error' => esc_html__( 'The test email could not be sent.', 'globus-debug-control' ),
+					),
+				),
 			)
 		);
 

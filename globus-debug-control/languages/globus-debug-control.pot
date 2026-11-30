@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T14:26:22+00:00\n"
+"POT-Creation-Date: 2026-11-30T14:32:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: globus-debug-control\n"
@@ -40,7 +40,7 @@ msgstr ""
 msgid "https://leonidov.dev"
 msgstr ""
 
-#: globus-debug-control.php:201
+#: globus-debug-control.php:203
 msgid "Dashboard"
 msgstr ""
 
@@ -364,14 +364,26 @@ msgid "How many days of fatal errors to keep in the fatal history. Zero keeps en
 msgstr ""
 
 #: include/class-gdc-options-schema.php:101
-msgid "Remove the php-error CSS class from body."
+msgid "Send an email when a fatal error is recorded."
 msgstr ""
 
 #: include/class-gdc-options-schema.php:106
+msgid "Fatal alert recipient. Empty uses the site administrator email."
+msgstr ""
+
+#: include/class-gdc-options-schema.php:113
+msgid "Maximum fatal alert emails sent per hour."
+msgstr ""
+
+#: include/class-gdc-options-schema.php:118
+msgid "Remove the php-error CSS class from body."
+msgstr ""
+
+#: include/class-gdc-options-schema.php:123
 msgid "Keep error display enabled in AJAX, REST, cron and CLI contexts."
 msgstr ""
 
-#: include/class-gdc-options-schema.php:111
+#: include/class-gdc-options-schema.php:128
 msgid "Install the early-loader mu-plugin dropin so settings apply before regular plugins load."
 msgstr ""
 
@@ -684,6 +696,44 @@ msgstr ""
 msgid "in"
 msgstr ""
 
+#. translators: 1: site name, 2: fatal error message
+#: include/fatal-mailer.php:88
+#, php-format
+msgid "[%1$s] Fatal error: %2$s"
+msgstr ""
+
+#. translators: 1: site name, 2: time, 3: message, 4: file, 5: line, 6: log URL
+#: include/fatal-mailer.php:95
+#, php-format
+msgid ""
+"A fatal error was recorded on %1$s.\n"
+"\n"
+"Time: %2$s\n"
+"Message: %3$s\n"
+"Location: %4$s:%5$s\n"
+"\n"
+"Open the error log: %6$s\n"
+""
+msgstr ""
+
+#: include/fatal-mailer.php:160
+#: include/log-viewer.php:692
+#: include/trait-admin-settings.php:57
+msgid "Forbidden"
+msgstr ""
+
+#: include/fatal-mailer.php:164
+msgid "Set a valid recipient email first."
+msgstr ""
+
+#: include/fatal-mailer.php:169
+msgid "Test fatal error from GLOBUS Debug Control."
+msgstr ""
+
+#: include/fatal-mailer.php:178
+msgid "wp_mail() rejected the message. Check the site mail configuration."
+msgstr ""
+
 #: include/http-log.php:611
 msgid "HTTP capture"
 msgstr ""
@@ -846,11 +896,6 @@ msgstr ""
 
 #: include/log-viewer.php:661
 msgid "The requested line is outside the file."
-msgstr ""
-
-#: include/log-viewer.php:692
-#: include/trait-admin-settings.php:57
-msgid "Forbidden"
 msgstr ""
 
 #: include/log-viewer.php:699
@@ -1434,47 +1479,55 @@ msgstr ""
 msgid "Scrollable table"
 msgstr ""
 
-#: include/trait-admin-page.php:483
-msgid "Settings saved."
+#: include/trait-admin-page.php:480
+msgid "Test email sent."
 msgstr ""
 
-#: include/trait-admin-page.php:487
-msgid "wp-config.php updated."
+#: include/trait-admin-page.php:481
+msgid "The test email could not be sent."
 msgstr ""
 
 #: include/trait-admin-page.php:491
-msgid "wp-config.php restored from a backup."
+msgid "Settings saved."
 msgstr ""
 
 #: include/trait-admin-page.php:495
-msgid "Settings imported."
+msgid "wp-config.php updated."
 msgstr ""
 
 #: include/trait-admin-page.php:499
+msgid "wp-config.php restored from a backup."
+msgstr ""
+
+#: include/trait-admin-page.php:503
+msgid "Settings imported."
+msgstr ""
+
+#: include/trait-admin-page.php:507
 msgid "Settings could not be imported. Use a JSON file exported by this plugin."
 msgstr ""
 
-#: include/trait-admin-page.php:506
+#: include/trait-admin-page.php:514
 msgid "Could not create a wp-config.php backup, so no changes were written."
 msgstr ""
 
-#: include/trait-admin-page.php:508
+#: include/trait-admin-page.php:516
 msgid "Could not restore the wp-config.php backup."
 msgstr ""
 
-#: include/trait-admin-page.php:510
+#: include/trait-admin-page.php:518
 msgid "wp-config.php is not writable."
 msgstr ""
 
-#: include/trait-admin-page.php:515
+#: include/trait-admin-page.php:523
 msgid "WP_DEBUG and WP_DEBUG_LOG enabled."
 msgstr ""
 
-#: include/trait-admin-page.php:519
+#: include/trait-admin-page.php:527
 msgid "Log file cleared."
 msgstr ""
 
-#: include/trait-admin-page.php:523
+#: include/trait-admin-page.php:531
 msgid "Log file could not be cleared. Check file permissions."
 msgstr ""
 
@@ -1704,7 +1757,7 @@ msgid "Early error interception"
 msgstr ""
 
 #: include/ui/class-gdc-ui.php:267
-#: include/ui/partials/settings-tab.php:265
+#: include/ui/partials/settings-tab.php:318
 msgid "System information"
 msgstr ""
 
@@ -1879,7 +1932,7 @@ msgid "Attention"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:265
-#: include/ui/partials/settings-tab.php:272
+#: include/ui/partials/settings-tab.php:325
 msgid "Plugin version"
 msgstr ""
 
@@ -1892,29 +1945,29 @@ msgid "PHP"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:270
-#: include/ui/partials/settings-tab.php:286
+#: include/ui/partials/settings-tab.php:339
 msgid "MU dropin"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:270
-#: include/ui/partials/settings-tab.php:242
-#: include/ui/partials/settings-tab.php:286
+#: include/ui/partials/settings-tab.php:295
+#: include/ui/partials/settings-tab.php:339
 msgid "Installed"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:270
-#: include/ui/partials/settings-tab.php:242
-#: include/ui/partials/settings-tab.php:286
+#: include/ui/partials/settings-tab.php:295
+#: include/ui/partials/settings-tab.php:339
 msgid "Not installed"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:271
-#: include/ui/partials/settings-tab.php:287
+#: include/ui/partials/settings-tab.php:340
 msgid "Log file"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:271
-#: include/ui/partials/settings-tab.php:287
+#: include/ui/partials/settings-tab.php:340
 msgid "Not configured"
 msgstr ""
 
@@ -2130,63 +2183,109 @@ msgstr ""
 msgid "days"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:241
-msgid "Early interception"
+#: include/ui/partials/settings-tab.php:240
+msgid "Fatal email alerts"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:249
-msgid "Install the mu-plugin dropin"
+#. translators: %s: date and time
+#: include/ui/partials/settings-tab.php:252
+#, php-format
+msgid "Alerts were disabled after three consecutive send failures on %s. Fix the mail configuration, then enable alerts again."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:250
-msgid "Loads the error filter before regular plugins, so errors from plugins loaded earlier are intercepted too."
+#: include/ui/partials/settings-tab.php:264
+msgid "Email me on fatal errors"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:258
-msgid "Dropin file"
+#: include/ui/partials/settings-tab.php:265
+msgid "One email per unique fatal error, limited per hour."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:266
-msgid "API context"
+#: include/ui/partials/settings-tab.php:271
+msgid "Recipient"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:266
-msgid "Normal request"
+#: include/ui/partials/settings-tab.php:271
+msgid "Leave empty to use the site administrator email."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:273
-msgid "PHP version"
+#: include/ui/partials/settings-tab.php:276
+msgid "Maximum alerts per hour"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:283
-msgid "error_reporting"
+#: include/ui/partials/settings-tab.php:276
+msgid "Stops an error loop from flooding the inbox."
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:279
+msgid "per hour"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:286
+msgid "Send test email"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:288
+msgid "Uses the saved recipient, so save changes first."
 msgstr ""
 
 #: include/ui/partials/settings-tab.php:294
-msgid "Unsaved changes"
+msgid "Early interception"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:295
-msgid "Changes are stored in a single option and sanitized on save."
+#: include/ui/partials/settings-tab.php:302
+msgid "Install the mu-plugin dropin"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:298
-msgid "Save changes"
+#: include/ui/partials/settings-tab.php:303
+msgid "Loads the error filter before regular plugins, so errors from plugins loaded earlier are intercepted too."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:304
-msgid "Export and import"
-msgstr ""
-
-#: include/ui/partials/settings-tab.php:305
-msgid "Move these settings to another site as a JSON file. Import only applies options that exist in the current plugin version."
-msgstr ""
-
-#: include/ui/partials/settings-tab.php:310
-msgid "Download JSON"
+#: include/ui/partials/settings-tab.php:311
+msgid "Dropin file"
 msgstr ""
 
 #: include/ui/partials/settings-tab.php:319
+msgid "API context"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:319
+msgid "Normal request"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:326
+msgid "PHP version"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:336
+msgid "error_reporting"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:347
+msgid "Unsaved changes"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:348
+msgid "Changes are stored in a single option and sanitized on save."
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:351
+msgid "Save changes"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:357
+msgid "Export and import"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:358
+msgid "Move these settings to another site as a JSON file. Import only applies options that exist in the current plugin version."
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:363
+msgid "Download JSON"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:372
 msgid "Import JSON"
 msgstr ""
 

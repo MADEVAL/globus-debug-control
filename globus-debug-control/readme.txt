@@ -75,6 +75,7 @@ Enable logging to capture errors in a file instead of (or in addition to) showin
 * Set a maximum log file size (1-100 MB); the file rotates automatically when the limit is reached
 * Choose how often Live tail polls the Error Log: off, 3, 5 or 10 seconds
 * Defaults to `wp-content/debug.log` if no path is specified
+* Optionally email a fatal-error alert to the administrator or a custom address; identical errors are deduplicated and capped per hour, three consecutive failures disable alerts automatically, and the Send test button verifies mail delivery
 
 **Remove the php-error CSS class**
 
