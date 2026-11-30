@@ -206,7 +206,7 @@ final class WpConfigDebugTest extends WordPressTestCase {
 		$this->assertFalse($status);
 	}
 
-	public function testRenderOutputsFormWithCheckboxes(): void {
+	public function testRenderOutputsFormWithSwitches(): void {
 		$this->writeConfig("<?php\ndefine( 'WP_DEBUG', true );\n");
 
 		ob_start();
@@ -217,8 +217,18 @@ final class WpConfigDebugTest extends WordPressTestCase {
 		$this->assertStringContainsString('gdc_wpcfg[WP_DEBUG]', $html);
 	}
 
-	public function testRenderShowsWarningWhenConfigNotFound(): void {
-		if (file_exists($this->config_path)) {
+	public function testRenderShowsConstantStateAsOnOrOff(): void {
+		$this->writeConfig("<?php\ndefine( 'WP_DEBUG', true );\ndefine( 'SCRIPT_DEBUG', false );\n");
+
+		ob_start();
+		\GDC_WpConfig_Debug::render();
+		$html = ob_get_clean();
+
+		$this->assertMatchesRegularExpression( '/Currently\s*<strong class="gdc-tx-green">ON<\/strong>/', $html );
+		$this->assertMatchesRegularExpression( '/Currently\s*<strong class="gdc-dim">OFF<\/strong>/', $html );
+	}
+
+	public function testRenderShowsWarningWhenConfigNotFound(): void {		if (file_exists($this->config_path)) {
 			unlink($this->config_path);
 		}
 

@@ -1070,7 +1070,9 @@ final class GDC_WpConfig_Debug {
 									<?php if ( empty( $info['defined'] ) ) : ?>
 										<?php esc_html_e( 'Not defined yet. It will be added on save.', 'globus-debug-control' ); ?>
 									<?php else : ?>
-										<?php esc_html_e( 'Current:', 'globus-debug-control' ); ?> <code><?php echo esc_html( $raw ); ?></code>
+										<?php esc_html_e( 'Currently', 'globus-debug-control' ); ?>
+										<strong class="<?php echo $is_true ? 'gdc-tx-green' : 'gdc-dim'; ?>"><?php echo $is_true ? esc_html__( 'ON', 'globus-debug-control' ) : esc_html__( 'OFF', 'globus-debug-control' ); ?></strong>
+										<code><?php echo esc_html( $raw ); ?></code>
 									<?php endif; ?>
 								</div>
 
@@ -1120,6 +1122,10 @@ final class GDC_WpConfig_Debug {
 						<span><?php esc_html_e( 'Commented-out defines are never touched. Only the first active define is updated.', 'globus-debug-control' ); ?></span>
 					</div>
 					<div class="gdc-row gdc-g-2 gdc-row--top">
+						<?php echo GDC_UI::icon( 'x', 'gdc-ico--sm gdc-tx-amber' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+						<span><?php esc_html_e( 'Turning a constant off writes false. The define stays in wp-config.php; nothing is deleted.', 'globus-debug-control' ); ?></span>
+					</div>
+					<div class="gdc-row gdc-g-2 gdc-row--top">
 						<?php echo GDC_UI::icon( 'lock', 'gdc-ico--sm gdc-tx2' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 						<span><?php esc_html_e( 'Missing constants are inserted before the "stop editing" marker.', 'globus-debug-control' ); ?></span>
 					</div>
@@ -1130,7 +1136,7 @@ final class GDC_WpConfig_Debug {
 				<h2 class="gdc-section-title gdc-card-title gdc-mb-3"><?php esc_html_e( 'Related screens', 'globus-debug-control' ); ?></h2>
 				<div class="gdc-col gdc-g-1">
 					<a class="gdc-link gdc-fs-sm" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>"><?php echo GDC_UI::icon( 'code', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?> <?php esc_html_e( 'Error log', 'globus-debug-control' ); ?></a>
-					<a class="gdc-link gdc-fs-sm" href="<?php echo esc_url( GDC_UI::module_url( 'constants' ) ); ?>"><?php echo GDC_UI::icon( 'list', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?> <?php esc_html_e( 'All PHP constants', 'globus-debug-control' ); ?></a>
+					<a class="gdc-link gdc-fs-sm" href="<?php echo esc_url( GDC_UI::module_url( 'constants' ) ); ?>"><?php echo GDC_UI::icon( 'list', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?> <?php esc_html_e( 'All constants', 'globus-debug-control' ); ?></a>
 					<a class="gdc-link gdc-fs-sm" href="<?php echo esc_url( GDC_UI::module_url( 'settings' ) ); ?>"><?php echo GDC_UI::icon( 'gear', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?> <?php esc_html_e( 'Plugin settings', 'globus-debug-control' ); ?></a>
 				</div>
 				<div class="gdc-divider gdc-mt-3 gdc-fs-xs gdc-dim">

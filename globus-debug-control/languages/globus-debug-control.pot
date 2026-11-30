@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T11:32:33+00:00\n"
+"POT-Creation-Date: 2026-11-30T13:00:34+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: globus-debug-control\n"
@@ -40,7 +40,7 @@ msgstr ""
 msgid "https://leonidov.dev"
 msgstr ""
 
-#: globus-debug-control.php:189
+#: globus-debug-control.php:188
 msgid "Dashboard"
 msgstr ""
 
@@ -414,7 +414,7 @@ msgid "Triggered"
 msgstr ""
 
 #: include/cron-viewer.php:80
-#: include/http-log.php:378
+#: include/http-log.php:379
 msgid "Error"
 msgstr ""
 
@@ -435,7 +435,7 @@ msgid "Delete orphaned"
 msgstr ""
 
 #: include/cron-viewer.php:106
-msgid "Next Run"
+msgid "Due"
 msgstr ""
 
 #: include/cron-viewer.php:107
@@ -557,24 +557,28 @@ msgstr ""
 msgid "A cron run is in progress"
 msgstr ""
 
-#: include/cron-viewer.php:279
+#: include/cron-viewer.php:282
+msgid "Oldest overdue"
+msgstr ""
+
+#: include/cron-viewer.php:282
 msgid "Next run"
 msgstr ""
 
-#: include/cron-viewer.php:469
+#: include/cron-viewer.php:472
 msgid "DISABLE_WP_CRON is true - WP-Cron will not fire automatically on page load. Make sure a real system cron job is configured."
 msgstr ""
 
-#: include/cron-viewer.php:477
+#: include/cron-viewer.php:480
 msgid "ALTERNATE_WP_CRON is true - cron runs via a redirect instead of a non-blocking HTTP call."
 msgstr ""
 
-#: include/cron-viewer.php:485
+#: include/cron-viewer.php:488
 msgid "The doing_cron transient is older than 10 minutes - WP-Cron appears to be stuck. Consider clearing it."
 msgstr ""
 
 #. translators: %d: number of orphaned hooks
-#: include/cron-viewer.php:495
+#: include/cron-viewer.php:498
 #, php-format
 msgid "%d orphaned cron hook found - its plugin may have been deactivated without cleaning up."
 msgid_plural "%d orphaned cron hooks found - their plugins may have been deactivated without cleaning up."
@@ -582,7 +586,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of duplicated hooks
-#: include/cron-viewer.php:512
+#: include/cron-viewer.php:515
 #, php-format
 msgid "%d hook has multiple scheduled instances."
 msgid_plural "%d hooks have multiple scheduled instances."
@@ -590,16 +594,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: hook name
-#: include/cron-viewer.php:531
+#: include/cron-viewer.php:534
 #, php-format
 msgid "\"%s\" is scheduled with an interval shorter than 1 minute."
 msgstr ""
 
-#: include/cron-viewer.php:1364
+#: include/cron-viewer.php:1367
 msgid "ago"
 msgstr ""
 
-#: include/cron-viewer.php:1367
+#: include/cron-viewer.php:1370
 msgid "in"
 msgstr ""
 
@@ -641,7 +645,7 @@ msgid "Start capturing"
 msgstr ""
 
 #: include/http-log.php:350
-#: include/log-viewer.php:366
+#: include/log-viewer.php:394
 msgid "Clear log"
 msgstr ""
 
@@ -666,6 +670,10 @@ msgid "Status"
 msgstr ""
 
 #: include/http-log.php:377
+msgid "Duration"
+msgstr ""
+
+#: include/http-log.php:378
 msgid "Transport"
 msgstr ""
 
@@ -683,7 +691,7 @@ msgstr ""
 
 #. translators: %s: number of log lines
 #: include/log-viewer.php:336
-#: include/log-viewer.php:464
+#: include/log-viewer.php:468
 #: include/ui/partials/overview-tab.php:112
 #, php-format
 msgid "%s line"
@@ -703,61 +711,61 @@ msgstr ""
 msgid "Download"
 msgstr ""
 
-#: include/log-viewer.php:364
-msgid "Clear the log file?"
-msgstr ""
-
-#: include/log-viewer.php:377
+#: include/log-viewer.php:369
 msgid "Test error"
 msgstr ""
 
-#: include/log-viewer.php:384
+#: include/log-viewer.php:376
 msgid "Enable WP_DEBUG and error logging first."
 msgstr ""
 
-#: include/log-viewer.php:386
+#: include/log-viewer.php:378
 msgid "Generate"
 msgstr ""
 
-#: include/log-viewer.php:390
+#: include/log-viewer.php:382
 msgid "Auto-refresh when log file changes"
 msgstr ""
 
-#: include/log-viewer.php:392
+#: include/log-viewer.php:384
 msgid "Live tail"
 msgstr ""
 
-#: include/log-viewer.php:400
+#: include/log-viewer.php:392
+msgid "Clear the log file?"
+msgstr ""
+
+#: include/log-viewer.php:404
 msgid "Test errors are disabled because WP_DEBUG or error logging is off. Enable both to confirm that log writing works."
 msgstr ""
 
-#: include/log-viewer.php:417
+#: include/log-viewer.php:421
 msgid "Last fatal error:"
 msgstr ""
 
-#: include/log-viewer.php:434
+#: include/log-viewer.php:438
 msgid "The log file is larger than the render limit - only the last 2 MB are shown. Download the full file to inspect everything."
 msgstr ""
 
-#: include/log-viewer.php:468
+#: include/log-viewer.php:472
 #: include/transient-viewer.php:547
 msgid "Previous page"
 msgstr ""
 
-#: include/log-viewer.php:474
+#: include/log-viewer.php:478
 #: include/transient-viewer.php:552
 msgid "Next page"
 msgstr ""
 
-#: include/log-viewer.php:486
+#: include/log-viewer.php:490
 msgid "Log file is empty. WP_DEBUG is off, so PHP does not report new errors."
 msgstr ""
 
-#: include/log-viewer.php:488
+#: include/log-viewer.php:492
 msgid "Log file is empty. Error logging is disabled in the plugin settings."
 msgstr ""
 
-#: include/log-viewer.php:490
+#: include/log-viewer.php:494
 msgid "Log file is empty."
 msgstr ""
 
@@ -959,7 +967,10 @@ msgid "Logging off"
 msgstr ""
 
 #: include/trait-admin-page.php:164
-msgid "Open Error Log"
+#: include/ui/partials/overview-tab.php:39
+#: include/ui/partials/overview-tab.php:288
+#: include/ui/partials/settings-tab.php:35
+msgid "Open error log"
 msgstr ""
 
 #: include/trait-admin-page.php:251
@@ -970,10 +981,11 @@ msgid "WP_DEBUG"
 msgstr ""
 
 #: include/trait-admin-page.php:252
-msgid "Toggle wp-config.php constants without editing files or using FTP."
+msgid "Toggle wp-config.php constants without editing files or using FTP. Plugin runtime options live on the Settings screen."
 msgstr ""
 
 #: include/trait-admin-page.php:257
+#: include/wp-config-debug.php:1139
 msgid "All constants"
 msgstr ""
 
@@ -1261,7 +1273,7 @@ msgid "Constants"
 msgstr ""
 
 #: include/ui/class-gdc-ui.php:189
-msgid "Browse defined PHP constants with masked secrets."
+msgid "Read-only list of defined PHP constants with masked secrets. Debug constants are edited on the WP_DEBUG screen."
 msgstr ""
 
 #: include/ui/class-gdc-ui.php:210
@@ -1349,11 +1361,12 @@ msgid "Current WP_DEBUG state"
 msgstr ""
 
 #: include/ui/partials/header.php:31
-msgid "Open settings search"
+msgid "Open plugin search"
 msgstr ""
 
 #: include/ui/partials/header.php:33
-msgid "Find a setting or screen... (or press Ctrl K)"
+#: include/ui/partials/palette.php:16
+msgid "Find a setting or screen..."
 msgstr ""
 
 #: include/ui/partials/header.php:38
@@ -1367,11 +1380,6 @@ msgstr ""
 
 #: include/ui/partials/overview-tab.php:30
 msgid "Debug health, error log and diagnostics in one place."
-msgstr ""
-
-#: include/ui/partials/overview-tab.php:39
-#: include/ui/partials/settings-tab.php:35
-msgid "Open error log"
 msgstr ""
 
 #. translators: %d: number of suppressed error types
@@ -1534,10 +1542,6 @@ msgstr ""
 msgid "Recent activity"
 msgstr ""
 
-#: include/ui/partials/overview-tab.php:288
-msgid "Open log"
-msgstr ""
-
 #: include/ui/partials/overview-tab.php:296
 msgid "Quick actions"
 msgstr ""
@@ -1559,10 +1563,6 @@ msgid "Browse constants"
 msgstr ""
 
 #: include/ui/partials/palette.php:16
-msgid "Find a setting or screen..."
-msgstr ""
-
-#: include/ui/partials/palette.php:16
 msgid "Find a setting or screen"
 msgstr ""
 
@@ -1579,7 +1579,7 @@ msgid "close"
 msgstr ""
 
 #: include/ui/partials/settings-tab.php:30
-msgid "Filter PHP errors, control display and logging, and load the filter before other plugins."
+msgid "Filter PHP errors, control display and logging, and load the filter before other plugins. wp-config.php constants are on the WP_DEBUG screen."
 msgstr ""
 
 #: include/ui/partials/settings-tab.php:57
@@ -1615,15 +1615,15 @@ msgid "Selected types are neither displayed nor logged. Fatal errors are always 
 msgstr ""
 
 #: include/ui/partials/settings-tab.php:92
-msgid "Also hides E_USER_NOTICE."
+msgid "Notices. Also hides E_USER_NOTICE."
 msgstr ""
 
 #: include/ui/partials/settings-tab.php:100
-msgid "Also hides E_USER_DEPRECATED."
+msgid "Deprecated code. Also hides E_USER_DEPRECATED."
 msgstr ""
 
 #: include/ui/partials/settings-tab.php:111
-msgid "Also hides E_USER_WARNING. Use with caution."
+msgid "Warnings. Also hides E_USER_WARNING. Use with caution."
 msgstr ""
 
 #: include/ui/partials/settings-tab.php:123
@@ -1755,11 +1755,11 @@ msgid "Plugin sections"
 msgstr ""
 
 #: include/ui/partials/snav.php:30
-msgid "Find a screen..."
+msgid "Filter screens..."
 msgstr ""
 
 #: include/ui/partials/snav.php:30
-msgid "Find a screen"
+msgid "Filter screens"
 msgstr ""
 
 #: include/ui/partials/snav.php:31
@@ -1849,61 +1849,69 @@ msgid "Not defined yet. It will be added on save."
 msgstr ""
 
 #: include/wp-config-debug.php:1073
-msgid "Current:"
+msgid "Currently"
 msgstr ""
 
-#: include/wp-config-debug.php:1079
+#: include/wp-config-debug.php:1074
+msgid "ON"
+msgstr ""
+
+#: include/wp-config-debug.php:1074
+msgid "OFF"
+msgstr ""
+
+#: include/wp-config-debug.php:1081
 msgid "Custom log file path"
 msgstr ""
 
-#: include/wp-config-debug.php:1079
+#: include/wp-config-debug.php:1081
 msgid "Relative to wp-content or an absolute path. Leave empty to write to the default debug.log."
 msgstr ""
 
-#: include/wp-config-debug.php:1086
+#: include/wp-config-debug.php:1088
 msgid "e.g. custom/debug.log - leave empty for true"
 msgstr ""
 
-#: include/wp-config-debug.php:1100
+#: include/wp-config-debug.php:1102
 msgid "A timestamped backup is created before every write."
 msgstr ""
 
-#: include/wp-config-debug.php:1103
+#: include/wp-config-debug.php:1105
 msgid "Save to wp-config.php"
 msgstr ""
 
-#: include/wp-config-debug.php:1112
+#: include/wp-config-debug.php:1114
 msgid "How writes work"
 msgstr ""
 
-#: include/wp-config-debug.php:1116
+#: include/wp-config-debug.php:1118
 msgid "A backup copy named wp-config.php.gdc-backup-YYYYmmdd-HHMMSS-uuuuuu is written to wp-content/gdc-backups (protected by .htaccess). The five newest copies are kept."
 msgstr ""
 
-#: include/wp-config-debug.php:1120
+#: include/wp-config-debug.php:1122
 msgid "Commented-out defines are never touched. Only the first active define is updated."
 msgstr ""
 
-#: include/wp-config-debug.php:1124
-msgid "Missing constants are inserted before the \"stop editing\" marker."
+#: include/wp-config-debug.php:1126
+msgid "Turning a constant off writes false. The define stays in wp-config.php; nothing is deleted."
 msgstr ""
 
 #: include/wp-config-debug.php:1130
+msgid "Missing constants are inserted before the \"stop editing\" marker."
+msgstr ""
+
+#: include/wp-config-debug.php:1136
 msgid "Related screens"
 msgstr ""
 
-#: include/wp-config-debug.php:1132
+#: include/wp-config-debug.php:1138
 msgid "Error log"
 msgstr ""
 
-#: include/wp-config-debug.php:1133
-msgid "All PHP constants"
-msgstr ""
-
-#: include/wp-config-debug.php:1134
+#: include/wp-config-debug.php:1140
 msgid "Plugin settings"
 msgstr ""
 
-#: include/wp-config-debug.php:1137
+#: include/wp-config-debug.php:1143
 msgid "Runtime values are read from the constants above, not from the plugin options."
 msgstr ""

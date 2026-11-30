@@ -10,8 +10,8 @@
 			WP_DEBUG ON		</span>
 	</div>
 
-	<button type="button" class="gdc-search" id="gdc-search" aria-label="Open settings search">
-		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>		<span class="gdc-search-label">Find a setting or screen... (or press Ctrl K)</span>
+	<button type="button" class="gdc-search" id="gdc-search" aria-label="Open plugin search">
+		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>		<span class="gdc-search-label">Find a setting or screen...</span>
 		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
 	</button>
 
@@ -46,7 +46,7 @@
 	<div class="gdc-snav-header">
 		<div class="gdc-snav-search">
 			<div class="gdc-snav-search-field">
-				<svg class="gdc-ico gdc-snav-search-icon" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>				<input type="text" class="gdc-snav-search-input" placeholder="Find a screen..." aria-label="Find a screen" autocomplete="off" />
+				<svg class="gdc-ico gdc-snav-search-icon" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>				<input type="text" class="gdc-snav-search-input" placeholder="Filter screens..." aria-label="Filter screens" autocomplete="off" />
 				<button type="button" class="gdc-snav-search-clear" aria-label="Clear search">
 					<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-x"></use></svg>				</button>
 			</div>
@@ -185,6 +185,7 @@
 									<th class="gdc-col-time">Time</th>
 									<th>Request</th>
 									<th class="gdc-col-status">Status</th>
+									<th class="gdc-col-duration">Duration</th>
 									<th class="gdc-col-transport">Transport</th>
 									<th class="gdc-col-error">Error</th>
 								</tr>
@@ -199,10 +200,10 @@
 											</div>
 										</td>
 										<td>
-											<div class="gdc-row gdc-g-1h">
-												<span class="gdc-chip gdc-http-status gdc-http-status-2xx">200</span>
-												<span class="gdc-dim gdc-fs-2xs gdc-http-duration">0.412s</span>
-											</div>
+											<span class="gdc-chip gdc-http-status gdc-http-status-2xx">200</span>
+										</td>
+										<td class="gdc-col-duration">
+											<span class="gdc-dim gdc-fs-2xs gdc-http-duration">0.412s</span>
 										</td>
 										<td class="gdc-col-transport"><code class="gdc-fs-2xs">WP_Http_Curl</code></td>
 										<td class="gdc-col-error">
@@ -218,10 +219,10 @@
 											</div>
 										</td>
 										<td>
-											<div class="gdc-row gdc-g-1h">
-												<span class="gdc-chip gdc-http-status gdc-http-status-2xx">201</span>
-												<span class="gdc-dim gdc-fs-2xs gdc-http-duration">0.684s</span>
-											</div>
+											<span class="gdc-chip gdc-http-status gdc-http-status-2xx">201</span>
+										</td>
+										<td class="gdc-col-duration">
+											<span class="gdc-dim gdc-fs-2xs gdc-http-duration">0.684s</span>
 										</td>
 										<td class="gdc-col-transport"><code class="gdc-fs-2xs">WP_Http_Curl</code></td>
 										<td class="gdc-col-error">
@@ -237,10 +238,10 @@
 											</div>
 										</td>
 										<td>
-											<div class="gdc-row gdc-g-1h">
-												<span class="gdc-chip gdc-http-status gdc-http-status-3xx">304</span>
-												<span class="gdc-dim gdc-fs-2xs gdc-http-duration">0.231s</span>
-											</div>
+											<span class="gdc-chip gdc-http-status gdc-http-status-3xx">304</span>
+										</td>
+										<td class="gdc-col-duration">
+											<span class="gdc-dim gdc-fs-2xs gdc-http-duration">0.231s</span>
 										</td>
 										<td class="gdc-col-transport"><code class="gdc-fs-2xs">WP_Http_Curl</code></td>
 										<td class="gdc-col-error">
@@ -256,10 +257,10 @@
 											</div>
 										</td>
 										<td>
-											<div class="gdc-row gdc-g-1h">
-												<span class="gdc-chip gdc-http-status gdc-http-status-5xx">503</span>
-												<span class="gdc-dim gdc-fs-2xs gdc-http-duration">1.204s</span>
-											</div>
+											<span class="gdc-chip gdc-http-status gdc-http-status-5xx">503</span>
+										</td>
+										<td class="gdc-col-duration">
+											<span class="gdc-dim gdc-fs-2xs gdc-http-duration">1.204s</span>
 										</td>
 										<td class="gdc-col-transport"><code class="gdc-fs-2xs">WP_Http_Curl</code></td>
 										<td class="gdc-col-error">
@@ -275,10 +276,10 @@
 											</div>
 										</td>
 										<td>
-											<div class="gdc-row gdc-g-1h">
-												<span class="gdc-chip gdc-http-status gdc-http-status-err">—</span>
-												<span class="gdc-dim gdc-fs-2xs gdc-http-duration">5.001s</span>
-											</div>
+											<span class="gdc-chip gdc-http-status gdc-http-status-err">—</span>
+										</td>
+										<td class="gdc-col-duration">
+											<span class="gdc-dim gdc-fs-2xs gdc-http-duration">5.001s</span>
 										</td>
 										<td class="gdc-col-transport"><code class="gdc-fs-2xs">WP_Http_Curl</code></td>
 										<td class="gdc-col-error">
@@ -294,10 +295,10 @@
 											</div>
 										</td>
 										<td>
-											<div class="gdc-row gdc-g-1h">
-												<span class="gdc-chip gdc-http-status gdc-http-status-2xx">200</span>
-												<span class="gdc-dim gdc-fs-2xs gdc-http-duration">0.357s</span>
-											</div>
+											<span class="gdc-chip gdc-http-status gdc-http-status-2xx">200</span>
+										</td>
+										<td class="gdc-col-duration">
+											<span class="gdc-dim gdc-fs-2xs gdc-http-duration">0.357s</span>
 										</td>
 										<td class="gdc-col-transport"><code class="gdc-fs-2xs">WP_Http_Curl</code></td>
 										<td class="gdc-col-error">
@@ -313,10 +314,10 @@
 											</div>
 										</td>
 										<td>
-											<div class="gdc-row gdc-g-1h">
-												<span class="gdc-chip gdc-http-status gdc-http-status-2xx">204</span>
-												<span class="gdc-dim gdc-fs-2xs gdc-http-duration">0.118s</span>
-											</div>
+											<span class="gdc-chip gdc-http-status gdc-http-status-2xx">204</span>
+										</td>
+										<td class="gdc-col-duration">
+											<span class="gdc-dim gdc-fs-2xs gdc-http-duration">0.118s</span>
 										</td>
 										<td class="gdc-col-transport"><code class="gdc-fs-2xs">WP_Http_Curl</code></td>
 										<td class="gdc-col-error">
@@ -332,10 +333,10 @@
 											</div>
 										</td>
 										<td>
-											<div class="gdc-row gdc-g-1h">
-												<span class="gdc-chip gdc-http-status gdc-http-status-2xx">200</span>
-												<span class="gdc-dim gdc-fs-2xs gdc-http-duration">0.298s</span>
-											</div>
+											<span class="gdc-chip gdc-http-status gdc-http-status-2xx">200</span>
+										</td>
+										<td class="gdc-col-duration">
+											<span class="gdc-dim gdc-fs-2xs gdc-http-duration">0.298s</span>
 										</td>
 										<td class="gdc-col-transport"><code class="gdc-fs-2xs">WP_Http_Curl</code></td>
 										<td class="gdc-col-error">

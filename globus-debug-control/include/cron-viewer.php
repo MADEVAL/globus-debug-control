@@ -103,7 +103,7 @@ final class GDC_Cron_Viewer {
 						<table class="gdc-table gdc-cron-table gdc-table--wide">
 							<thead>
 								<tr>
-									<th scope="col" class="gdc-col-when"><?php esc_html_e( 'Next Run', 'globus-debug-control' ); ?></th>
+									<th scope="col" class="gdc-col-when"><?php esc_html_e( 'Due', 'globus-debug-control' ); ?></th>
 									<th scope="col" class="gdc-col-hook"><?php esc_html_e( 'Hook / Source', 'globus-debug-control' ); ?></th>
 									<th scope="col" class="gdc-col-schedule"><?php esc_html_e( 'Schedule', 'globus-debug-control' ); ?></th>
 									<th scope="col" class="gdc-col-actions"><?php esc_html_e( 'Actions', 'globus-debug-control' ); ?></th>
@@ -275,12 +275,15 @@ final class GDC_Cron_Viewer {
 		}
 
 		if ( null !== $summary['next_event'] ) {
+			$gdc_next_ts = (int) $summary['next_event'];
+			$gdc_is_late = $gdc_next_ts < time();
+
 			$cards[] = array(
-				'label' => __( 'Next run', 'globus-debug-control' ),
-				'value' => self::human_time_diff( (int) $summary['next_event'] ),
-				'sub'   => gmdate( 'Y-m-d H:i', (int) $summary['next_event'] ),
-				'icon'  => 'play',
-				'tone'  => 'blue',
+				'label' => $gdc_is_late ? __( 'Oldest overdue', 'globus-debug-control' ) : __( 'Next run', 'globus-debug-control' ),
+				'value' => self::human_time_diff( $gdc_next_ts ),
+				'sub'   => gmdate( 'Y-m-d H:i', $gdc_next_ts ),
+				'icon'  => $gdc_is_late ? 'warning' : 'play',
+				'tone'  => $gdc_is_late ? 'amber' : 'blue',
 			);
 		}
 		?>

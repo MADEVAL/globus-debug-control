@@ -285,7 +285,7 @@ $gdc_charts  = $gdc['charts'];
 							<?php endif; ?>
 							<a class="gdc-btn gdc-btn--sm gdc-mt-2" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
 								<?php echo GDC_UI::icon( 'code', 'gdc-ico--xs' ); ?>
-								<?php esc_html_e( 'Open log', 'globus-debug-control' ); ?>
+								<?php esc_html_e( 'Open error log', 'globus-debug-control' ); ?>
 							</a>
 						</div>
 					<?php else : ?>

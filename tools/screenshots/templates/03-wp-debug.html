@@ -10,8 +10,8 @@
 			WP_DEBUG ON		</span>
 	</div>
 
-	<button type="button" class="gdc-search" id="gdc-search" aria-label="Open settings search">
-		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>		<span class="gdc-search-label">Find a setting or screen... (or press Ctrl K)</span>
+	<button type="button" class="gdc-search" id="gdc-search" aria-label="Open plugin search">
+		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>		<span class="gdc-search-label">Find a setting or screen...</span>
 		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
 	</button>
 
@@ -29,7 +29,7 @@
 			<div class="gdc-pagehead">
 				<div>
 					<h1 class="gdc-pagehead-title">WP_DEBUG</h1>
-					<div class="gdc-pagehead-sub">Toggle wp-config.php constants without editing files or using FTP.</div>
+					<div class="gdc-pagehead-sub">Toggle wp-config.php constants without editing files or using FTP. Plugin runtime options live on the Settings screen.</div>
 				</div>
 				<div class="gdc-pagehead-actions">
 					<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=constants">
@@ -46,7 +46,7 @@
 	<div class="gdc-snav-header">
 		<div class="gdc-snav-search">
 			<div class="gdc-snav-search-field">
-				<svg class="gdc-ico gdc-snav-search-icon" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>				<input type="text" class="gdc-snav-search-input" placeholder="Find a screen..." aria-label="Find a screen" autocomplete="off" />
+				<svg class="gdc-ico gdc-snav-search-icon" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>				<input type="text" class="gdc-snav-search-input" placeholder="Filter screens..." aria-label="Filter screens" autocomplete="off" />
 				<button type="button" class="gdc-snav-search-clear" aria-label="Clear search">
 					<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-x"></use></svg>				</button>
 			</div>
@@ -158,7 +158,8 @@
 							<div class="gdc-togglerow-main">
 								<div class="gdc-togglerow-label"><code>WP_DEBUG</code></div>
 								<div class="gdc-togglerow-desc">
-																			Current: <code>true</code>
+																			Currently										<strong class="gdc-tx-green">ON</strong>
+										<code>true</code>
 																	</div>
 
 															</div>
@@ -168,7 +169,8 @@
 							<div class="gdc-togglerow-main">
 								<div class="gdc-togglerow-label"><code>WP_DEBUG_LOG</code></div>
 								<div class="gdc-togglerow-desc">
-																			Current: <code>true</code>
+																			Currently										<strong class="gdc-tx-green">ON</strong>
+										<code>true</code>
 																	</div>
 
 																	<label class="gdc-field gdc-mt-2h" for="gdc-wpcfg-log-path">
@@ -188,7 +190,8 @@
 							<div class="gdc-togglerow-main">
 								<div class="gdc-togglerow-label"><code>WP_DEBUG_DISPLAY</code></div>
 								<div class="gdc-togglerow-desc">
-																			Current: <code>false</code>
+																			Currently										<strong class="gdc-dim">OFF</strong>
+										<code>false</code>
 																	</div>
 
 															</div>
@@ -234,6 +237,9 @@
 						<svg class="gdc-ico gdc-ico--sm gdc-tx-blue" aria-hidden="true" focusable="false"><use href="#gdc-i-eye"></use></svg>						<span>Commented-out defines are never touched. Only the first active define is updated.</span>
 					</div>
 					<div class="gdc-row gdc-g-2 gdc-row--top">
+						<svg class="gdc-ico gdc-ico--sm gdc-tx-amber" aria-hidden="true" focusable="false"><use href="#gdc-i-x"></use></svg>						<span>Turning a constant off writes false. The define stays in wp-config.php; nothing is deleted.</span>
+					</div>
+					<div class="gdc-row gdc-g-2 gdc-row--top">
 						<svg class="gdc-ico gdc-ico--sm gdc-tx2" aria-hidden="true" focusable="false"><use href="#gdc-i-lock"></use></svg>						<span>Missing constants are inserted before the &quot;stop editing&quot; marker.</span>
 					</div>
 				</div>
@@ -243,7 +249,7 @@
 				<h2 class="gdc-section-title gdc-card-title gdc-mb-3">Related screens</h2>
 				<div class="gdc-col gdc-g-1">
 					<a class="gdc-link gdc-fs-sm" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log"><svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-code"></use></svg> Error log</a>
-					<a class="gdc-link gdc-fs-sm" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=constants"><svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-list"></use></svg> All PHP constants</a>
+					<a class="gdc-link gdc-fs-sm" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=constants"><svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-list"></use></svg> All constants</a>
 					<a class="gdc-link gdc-fs-sm" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings"><svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-gear"></use></svg> Plugin settings</a>
 				</div>
 				<div class="gdc-divider gdc-mt-3 gdc-fs-xs gdc-dim">

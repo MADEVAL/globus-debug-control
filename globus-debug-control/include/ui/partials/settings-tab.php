@@ -27,7 +27,7 @@ $gdc_field   = $gdc_opt . '[';
 	<div class="gdc-pagehead">
 		<div>
 			<h1 class="gdc-pagehead-title"><?php esc_html_e( 'Settings', 'globus-debug-control' ); ?></h1>
-			<div class="gdc-pagehead-sub"><?php esc_html_e( 'Filter PHP errors, control display and logging, and load the filter before other plugins.', 'globus-debug-control' ); ?></div>
+			<div class="gdc-pagehead-sub"><?php esc_html_e( 'Filter PHP errors, control display and logging, and load the filter before other plugins. wp-config.php constants are on the WP_DEBUG screen.', 'globus-debug-control' ); ?></div>
 		</div>
 		<div class="gdc-pagehead-actions">
 			<a class="gdc-btn gdc-btn--surface" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
@@ -89,7 +89,7 @@ $gdc_field   = $gdc_opt . '[';
 							$gdc_field . 'suppress_notices]',
 							! empty( $gdc_opts['suppress_notices'] ),
 							'E_NOTICE',
-							__( 'Also hides E_USER_NOTICE.', 'globus-debug-control' ),
+							__( 'Notices. Also hides E_USER_NOTICE.', 'globus-debug-control' ),
 							array( 'id' => 'gdc-opt-notices' )
 						); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
 
@@ -97,7 +97,7 @@ $gdc_field   = $gdc_opt . '[';
 							$gdc_field . 'suppress_deprecated]',
 							! empty( $gdc_opts['suppress_deprecated'] ),
 							'E_DEPRECATED',
-							__( 'Also hides E_USER_DEPRECATED.', 'globus-debug-control' ),
+							__( 'Deprecated code. Also hides E_USER_DEPRECATED.', 'globus-debug-control' ),
 							array(
 								'id'    => 'gdc-opt-deprecated',
 								'color' => 'green',
@@ -108,7 +108,7 @@ $gdc_field   = $gdc_opt . '[';
 							$gdc_field . 'suppress_warnings]',
 							! empty( $gdc_opts['suppress_warnings'] ),
 							'E_WARNING',
-							__( 'Also hides E_USER_WARNING. Use with caution.', 'globus-debug-control' ),
+							__( 'Warnings. Also hides E_USER_WARNING. Use with caution.', 'globus-debug-control' ),
 							array(
 								'id'    => 'gdc-opt-warnings',
 								'color' => 'amber',

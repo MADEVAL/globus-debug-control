@@ -27,7 +27,7 @@ $gdc_active_label = isset( $gdc_active_label ) ? (string) $gdc_active_label : __
 		<div class="gdc-snav-search">
 			<div class="gdc-snav-search-field">
 				<?php echo GDC_UI::icon( 'search', 'gdc-snav-search-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-				<input type="text" class="gdc-snav-search-input" placeholder="<?php esc_attr_e( 'Find a screen...', 'globus-debug-control' ); ?>" aria-label="<?php esc_attr_e( 'Find a screen', 'globus-debug-control' ); ?>" autocomplete="off" />
+				<input type="text" class="gdc-snav-search-input" placeholder="<?php esc_attr_e( 'Filter screens...', 'globus-debug-control' ); ?>" aria-label="<?php esc_attr_e( 'Filter screens', 'globus-debug-control' ); ?>" autocomplete="off" />
 				<button type="button" class="gdc-snav-search-clear" aria-label="<?php esc_attr_e( 'Clear search', 'globus-debug-control' ); ?>">
 					<?php echo GDC_UI::icon( 'x', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 				</button>

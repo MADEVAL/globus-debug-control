@@ -138,16 +138,20 @@ final class GDC_Http_Log {
 	}
 
 	/**
-	 * Returns the elapsed time for a request URL since it started, or 0.0.
+	 * Returns the elapsed time for a request URL since it started.
+	 *
+	 * Null means the start time was not recorded, so the duration is unknown
+	 * (for example a response served from cache or a request that began
+	 * before capture was enabled).
 	 *
 	 * @param string $url Request URL.
-	 * @return float Seconds with microsecond precision.
+	 * @return float|null Seconds with microsecond precision, or null when unknown.
 	 */
-	private static function duration_for( string $url ): float {
+	private static function duration_for( string $url ): ?float {
 		$key = md5( $url );
 
 		if ( empty( self::$start_times[ $key ] ) ) {
-			return 0.0;
+			return null;
 		}
 
 		$start = array_shift( self::$start_times[ $key ] );
@@ -374,6 +378,7 @@ final class GDC_Http_Log {
 									<th class="gdc-col-time"><?php esc_html_e( 'Time', 'globus-debug-control' ); ?></th>
 									<th><?php esc_html_e( 'Request', 'globus-debug-control' ); ?></th>
 									<th class="gdc-col-status"><?php esc_html_e( 'Status', 'globus-debug-control' ); ?></th>
+									<th class="gdc-col-duration"><?php esc_html_e( 'Duration', 'globus-debug-control' ); ?></th>
 									<th class="gdc-col-transport"><?php esc_html_e( 'Transport', 'globus-debug-control' ); ?></th>
 									<th class="gdc-col-error"><?php esc_html_e( 'Error', 'globus-debug-control' ); ?></th>
 								</tr>
@@ -396,10 +401,14 @@ final class GDC_Http_Log {
 											</div>
 										</td>
 										<td>
-											<div class="gdc-row gdc-g-1h">
-												<span class="gdc-chip gdc-http-status <?php echo esc_attr( $cls ); ?>"><?php echo esc_html( $s > 0 ? (string) $s : '—' ); ?></span>
-												<span class="gdc-dim gdc-fs-2xs gdc-http-duration"><?php echo esc_html( number_format_i18n( (float) ( $entry['duration'] ?? 0.0 ), 3 ) . 's' ); ?></span>
-											</div>
+											<span class="gdc-chip gdc-http-status <?php echo esc_attr( $cls ); ?>"><?php echo esc_html( $s > 0 ? (string) $s : '—' ); ?></span>
+										</td>
+										<td class="gdc-col-duration">
+											<?php if ( null === ( $entry['duration'] ?? null ) ) : ?>
+												<span class="gdc-dim">&mdash;</span>
+											<?php else : ?>
+												<span class="gdc-dim gdc-fs-2xs gdc-http-duration"><?php echo esc_html( number_format_i18n( (float) $entry['duration'], 3 ) . 's' ); ?></span>
+											<?php endif; ?>
 										</td>
 										<td class="gdc-col-transport"><code class="gdc-fs-2xs"><?php echo esc_html( isset( $entry['transport'] ) ? (string) $entry['transport'] : '-' ); ?></code></td>
 										<td class="gdc-col-error">

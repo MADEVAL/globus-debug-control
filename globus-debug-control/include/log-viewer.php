@@ -358,14 +358,6 @@ final class GDC_Log_Viewer {
 								<?php echo GDC_UI::icon( 'cloud-download', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 								<?php esc_html_e( 'Download', 'globus-debug-control' ); ?>
 							</a>
-							<form method="post" class="gdc-inline">
-								<?php wp_nonce_field( self::NONCE_CLEAR ); ?>
-								<input type="hidden" name="gdc_clear_log" value="1">
-								<button type="submit" class="gdc-btn gdc-btn--danger" data-gdc-confirm="<?php esc_attr_e( 'Clear the log file?', 'globus-debug-control' ); ?>">
-									<?php echo GDC_UI::icon( 'trash', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-									<?php esc_html_e( 'Clear log', 'globus-debug-control' ); ?>
-								</button>
-							</form>
 						</div>
 					<?php endif; ?>
 				</div>
@@ -392,6 +384,18 @@ final class GDC_Log_Viewer {
 							<?php esc_html_e( 'Live tail', 'globus-debug-control' ); ?>
 						</button>
 					</div>
+					<?php if ( $exists && $size > 0 ) : ?>
+						<div class="gdc-toolbar-group gdc-ml-auto">
+							<form method="post" class="gdc-inline">
+								<?php wp_nonce_field( self::NONCE_CLEAR ); ?>
+								<input type="hidden" name="gdc_clear_log" value="1">
+								<button type="submit" class="gdc-btn gdc-btn--danger" data-gdc-confirm="<?php esc_attr_e( 'Clear the log file?', 'globus-debug-control' ); ?>">
+									<?php echo GDC_UI::icon( 'trash', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+									<?php esc_html_e( 'Clear log', 'globus-debug-control' ); ?>
+								</button>
+							</form>
+						</div>
+					<?php endif; ?>
 				</div>
 
 				<?php if ( ! $can_generate ) : ?>

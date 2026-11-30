@@ -1144,6 +1144,60 @@ final class CronViewerTest extends WordPressTestCase {
 		$this->assertStringContainsString( 'Events', $html );
 	}
 
+	public function testRenderOutputsPendingEventAsNextRun(): void {
+		$ts = time() + 600;
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			$ts => [
+				'render_future_hook' => [
+					'a' => [ 'schedule' => 'hourly', 'interval' => 3600, 'args' => [] ],
+				],
+			],
+		];
+
+		ob_start();
+		\GDC_Cron_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( 'Next run', $html );
+		$this->assertStringNotContainsString( 'Oldest overdue', $html );
+	}
+
+	public function testRenderLabelsPastEventAsOldestOverdue(): void {
+		$ts = time() - 7200;
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			$ts => [
+				'render_overdue_hook' => [
+					'a' => [ 'schedule' => 'hourly', 'interval' => 3600, 'args' => [] ],
+				],
+			],
+		];
+
+		ob_start();
+		\GDC_Cron_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( 'Oldest overdue', $html );
+		$this->assertStringNotContainsString( 'Next run', $html );
+	}
+
+	public function testRenderDueColumnDescribesPastAndFutureDates(): void {
+		$ts = time() + 600;
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			$ts => [
+				'render_due_hook' => [
+					'a' => [ 'schedule' => 'hourly', 'interval' => 3600, 'args' => [] ],
+				],
+			],
+		];
+
+		ob_start();
+		\GDC_Cron_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( '>Due<', $html );
+		$this->assertStringNotContainsString( '>Next Run<', $html );
+	}
+
 	public function testRenderOutputsActionsColumn(): void {
 		$ts = time() + 600;
 		$GLOBALS['gdc_test_state']['cron_array'] = [

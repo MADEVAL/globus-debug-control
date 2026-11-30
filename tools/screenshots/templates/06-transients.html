@@ -10,8 +10,8 @@
 			WP_DEBUG ON		</span>
 	</div>
 
-	<button type="button" class="gdc-search" id="gdc-search" aria-label="Open settings search">
-		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>		<span class="gdc-search-label">Find a setting or screen... (or press Ctrl K)</span>
+	<button type="button" class="gdc-search" id="gdc-search" aria-label="Open plugin search">
+		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>		<span class="gdc-search-label">Find a setting or screen...</span>
 		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
 	</button>
 
@@ -46,7 +46,7 @@
 	<div class="gdc-snav-header">
 		<div class="gdc-snav-search">
 			<div class="gdc-snav-search-field">
-				<svg class="gdc-ico gdc-snav-search-icon" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>				<input type="text" class="gdc-snav-search-input" placeholder="Find a screen..." aria-label="Find a screen" autocomplete="off" />
+				<svg class="gdc-ico gdc-snav-search-icon" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>				<input type="text" class="gdc-snav-search-input" placeholder="Filter screens..." aria-label="Filter screens" autocomplete="off" />
 				<button type="button" class="gdc-snav-search-clear" aria-label="Clear search">
 					<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-x"></use></svg>				</button>
 			</div>
@@ -140,7 +140,7 @@
 
 			<div class="gdc-settings-content">
 						<script>var gdcTransient=
-		{"ajaxUrl":"https:\/\/example.com\/wp-admin\/admin-ajax.php","nonceDelete":"demo","noncePurge":"eb65c9be1e"}								;</script>
+		{"ajaxUrl":"https:\/\/example.com\/wp-admin\/admin-ajax.php","nonceDelete":"demo","noncePurge":"962260c487"}								;</script>
 
 		<div class="gdc-transient-viewer">
 
@@ -152,7 +152,7 @@
 						<span class="gdc-kpi-label">Total</span>
 						<span class="gdc-tx-blue"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-database"></use></svg></span>
 					</div>
-					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm">13</span></div>
+					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm">7</span></div>
 					<div class="gdc-kpi-sub">Stored transients</div>
 				</div>
 
@@ -161,7 +161,7 @@
 						<span class="gdc-kpi-label">Expired</span>
 						<span class="gdc-tx-amber"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-clock"></use></svg></span>
 					</div>
-					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm gdc-tx-amber">2</span></div>
+					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm gdc-tx-amber">1</span></div>
 					<div class="gdc-kpi-sub">Can be purged</div>
 				</div>
 
@@ -177,7 +177,7 @@
 
 							<div class="gdc-bulkbar">
 					<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-clock"></use></svg>					<span>
-						2 expired transients can be removed.					</span>
+						1 expired transient can be removed.					</span>
 					<button type="button" id="gdc-transient-purge" class="gdc-btn gdc-btn--sm gdc-btn--danger gdc-ml-auto">
 						<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>						Purge expired					</button>
 				</div>
@@ -194,87 +194,15 @@
 								</tr>
 							</thead>
 							<tbody>
-																	<tr class="gdc-transient-row gdc-transient-expired" data-key="dash_v2_88ae138922fe95674369b1cb3d215a2b">
+																	<tr class="gdc-transient-row" data-key="dash_v2_88ae138922fe95674369b1cb3d215a2b">
 										<td><code class="gdc-transient-key" title="dash_v2_88ae138922fe95674369b1cb3d215a2b">dash_v2_88ae138922fe95674369b1cb3d215a2b</code></td>
-										<td class="gdc-col-num">860 B</td>
+										<td class="gdc-col-num">838 B</td>
 										<td>
-											<span class="gdc-chip gdc-chip--red gdc-badge-expired">Expired</span>										</td>
+											<span class="gdc-chip">in 11 hours</span>										</td>
 										<td class="gdc-cron-actions">
 											<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--danger gdc-transient-delete"
 												aria-label="Delete transient: dash_v2_88ae138922fe95674369b1cb3d215a2b"
 												title="Delete transient: dash_v2_88ae138922fe95674369b1cb3d215a2b">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>												Delete											</button>
-										</td>
-									</tr>
-																	<tr class="gdc-transient-row" data-key="doing_cron">
-										<td><code class="gdc-transient-key" title="doing_cron">doing_cron</code></td>
-										<td class="gdc-col-num">33 B</td>
-										<td>
-											<span class="gdc-dim gdc-fs-xs">No expiry</span>										</td>
-										<td class="gdc-cron-actions">
-											<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--danger gdc-transient-delete"
-												aria-label="Delete transient: doing_cron"
-												title="Delete transient: doing_cron">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>												Delete											</button>
-										</td>
-									</tr>
-																	<tr class="gdc-transient-row" data-key="gdc_cron_src_1415f2766f26fbe75db22be4aae62aeb">
-										<td><code class="gdc-transient-key" title="gdc_cron_src_1415f2766f26fbe75db22be4aae62aeb">gdc_cron_src_1415f2766f26fbe75db22be4aae62aeb</code></td>
-										<td class="gdc-col-num">77 B</td>
-										<td>
-											<span class="gdc-chip">in 1 hour</span>										</td>
-										<td class="gdc-cron-actions">
-											<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--danger gdc-transient-delete"
-												aria-label="Delete transient: gdc_cron_src_1415f2766f26fbe75db22be4aae62aeb"
-												title="Delete transient: gdc_cron_src_1415f2766f26fbe75db22be4aae62aeb">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>												Delete											</button>
-										</td>
-									</tr>
-																	<tr class="gdc-transient-row" data-key="gdc_cron_src_8287012a421e881a6403c365ecd3f099">
-										<td><code class="gdc-transient-key" title="gdc_cron_src_8287012a421e881a6403c365ecd3f099">gdc_cron_src_8287012a421e881a6403c365ecd3f099</code></td>
-										<td class="gdc-col-num">77 B</td>
-										<td>
-											<span class="gdc-chip">in 1 hour</span>										</td>
-										<td class="gdc-cron-actions">
-											<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--danger gdc-transient-delete"
-												aria-label="Delete transient: gdc_cron_src_8287012a421e881a6403c365ecd3f099"
-												title="Delete transient: gdc_cron_src_8287012a421e881a6403c365ecd3f099">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>												Delete											</button>
-										</td>
-									</tr>
-																	<tr class="gdc-transient-row" data-key="gdc_cron_src_d0a24b9717c0ed24402fe1ee8a06903b">
-										<td><code class="gdc-transient-key" title="gdc_cron_src_d0a24b9717c0ed24402fe1ee8a06903b">gdc_cron_src_d0a24b9717c0ed24402fe1ee8a06903b</code></td>
-										<td class="gdc-col-num">68 B</td>
-										<td>
-											<span class="gdc-chip">in 12 hours</span>										</td>
-										<td class="gdc-cron-actions">
-											<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--danger gdc-transient-delete"
-												aria-label="Delete transient: gdc_cron_src_d0a24b9717c0ed24402fe1ee8a06903b"
-												title="Delete transient: gdc_cron_src_d0a24b9717c0ed24402fe1ee8a06903b">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>												Delete											</button>
-										</td>
-									</tr>
-																	<tr class="gdc-transient-row" data-key="gdc_cron_src_d7fe4ff8397829a71898fddf3ba6e9e3">
-										<td><code class="gdc-transient-key" title="gdc_cron_src_d7fe4ff8397829a71898fddf3ba6e9e3">gdc_cron_src_d7fe4ff8397829a71898fddf3ba6e9e3</code></td>
-										<td class="gdc-col-num">77 B</td>
-										<td>
-											<span class="gdc-chip">in 1 hour</span>										</td>
-										<td class="gdc-cron-actions">
-											<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--danger gdc-transient-delete"
-												aria-label="Delete transient: gdc_cron_src_d7fe4ff8397829a71898fddf3ba6e9e3"
-												title="Delete transient: gdc_cron_src_d7fe4ff8397829a71898fddf3ba6e9e3">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>												Delete											</button>
-										</td>
-									</tr>
-																	<tr class="gdc-transient-row" data-key="gdc_cron_src_da800d08e61bf7bc2517a938ed4156ee">
-										<td><code class="gdc-transient-key" title="gdc_cron_src_da800d08e61bf7bc2517a938ed4156ee">gdc_cron_src_da800d08e61bf7bc2517a938ed4156ee</code></td>
-										<td class="gdc-col-num">77 B</td>
-										<td>
-											<span class="gdc-chip">in 1 hour</span>										</td>
-										<td class="gdc-cron-actions">
-											<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--danger gdc-transient-delete"
-												aria-label="Delete transient: gdc_cron_src_da800d08e61bf7bc2517a938ed4156ee"
-												title="Delete transient: gdc_cron_src_da800d08e61bf7bc2517a938ed4156ee">
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>												Delete											</button>
 										</td>
 									</tr>
@@ -330,7 +258,7 @@
 										<td><code class="gdc-transient-key" title="wp_plugin_check_latest_version_info">wp_plugin_check_latest_version_info</code></td>
 										<td class="gdc-col-num">643 B</td>
 										<td>
-											<span class="gdc-chip">in 12 hours</span>										</td>
+											<span class="gdc-chip">in 10 hours</span>										</td>
 										<td class="gdc-cron-actions">
 											<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--danger gdc-transient-delete"
 												aria-label="Delete transient: wp_plugin_check_latest_version_info"

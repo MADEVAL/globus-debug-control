@@ -161,7 +161,7 @@ trait GDC_Admin_Page {
 			<div class="gdc-mt-2">
 				<a class="gdc-btn gdc-btn--sm gdc-btn--surface" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
 					<?php echo GDC_UI::icon( 'code', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-					<?php esc_html_e( 'Open Error Log', 'globus-debug-control' ); ?>
+					<?php esc_html_e( 'Open error log', 'globus-debug-control' ); ?>
 				</a>
 			</div>
 		</div>
@@ -249,7 +249,7 @@ trait GDC_Admin_Page {
 			<div class="gdc-pagehead">
 				<div>
 					<h1 class="gdc-pagehead-title"><?php esc_html_e( 'WP_DEBUG', 'globus-debug-control' ); ?></h1>
-					<div class="gdc-pagehead-sub"><?php esc_html_e( 'Toggle wp-config.php constants without editing files or using FTP.', 'globus-debug-control' ); ?></div>
+					<div class="gdc-pagehead-sub"><?php esc_html_e( 'Toggle wp-config.php constants without editing files or using FTP. Plugin runtime options live on the Settings screen.', 'globus-debug-control' ); ?></div>
 				</div>
 				<div class="gdc-pagehead-actions">
 					<a class="gdc-btn gdc-btn--surface" href="<?php echo esc_url( GDC_UI::module_url( 'constants' ) ); ?>">

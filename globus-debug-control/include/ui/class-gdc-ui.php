@@ -186,7 +186,7 @@ final class GDC_UI {
 			),
 			'constants'  => array(
 				'label' => __( 'Constants', 'globus-debug-control' ),
-				'desc'  => __( 'Browse defined PHP constants with masked secrets.', 'globus-debug-control' ),
+				'desc'  => __( 'Read-only list of defined PHP constants with masked secrets. Debug constants are edited on the WP_DEBUG screen.', 'globus-debug-control' ),
 				'icon'  => 'list',
 				'group' => 'diagnostics',
 				'slug'  => 'gdc-constants',

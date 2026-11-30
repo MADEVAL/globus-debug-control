@@ -167,7 +167,7 @@ final class HttpLogTest extends WordPressTestCase {
 		\GDC_Http_Log::on_request($response, 'response', 'WP_Http', $args, 'https://example.com');
 
 		$log = \GDC_Http_Log::get_log();
-		$this->assertSame(0.0, $log[0]['duration']);
+		$this->assertNull($log[0]['duration']);
 	}
 
 	public function testMaskUrlMasksSensitiveQueryParams(): void {
@@ -345,8 +345,22 @@ final class HttpLogTest extends WordPressTestCase {
 		\GDC_Http_Log::render();
 		$html = ob_get_clean();
 
+		$this->assertMatchesRegularExpression( '/<th class="gdc-col-duration">Duration<\/th>/', $html );
+		$this->assertMatchesRegularExpression( '/<td class="gdc-col-duration">\s*<span class="gdc-dim gdc-fs-2xs gdc-http-duration">0\.250s<\/span>/', $html );
 		$this->assertStringContainsString('WP_Http_Curl', $html);
-		$this->assertStringContainsString('0.25', $html);
+	}
+
+	public function testRenderShowsDashForUnknownDuration(): void {
+		$GLOBALS['gdc_test_state']['transients']['gdc_http_log'] = [
+			['ts' => time(), 'method' => 'GET', 'url' => 'https://api.example.com', 'status' => 200, 'error' => '', 'transport' => 'WP_Http_Curl', 'duration' => null],
+		];
+
+		ob_start();
+		\GDC_Http_Log::render();
+		$html = ob_get_clean();
+
+		$this->assertMatchesRegularExpression( '/<td class="gdc-col-duration">\s*<span class="gdc-dim">&mdash;<\/span>/', $html );
+		$this->assertStringNotContainsString( '0.000s', $html );
 	}
 
 	public function testRenderStatusCodeClassification(): void {
