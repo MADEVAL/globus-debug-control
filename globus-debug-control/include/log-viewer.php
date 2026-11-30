@@ -478,6 +478,12 @@ final class GDC_Log_Viewer {
 		$grouped    = isset( $_GET[ self::GROUP_VAR ] ) && '1' === sanitize_key( wp_unslash( $_GET[ self::GROUP_VAR ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view toggle.
 		$group_meta = array();
 
+		$refresh_interval = (int) Globus_Debug_Control::instance()->get_options()['log_refresh_interval'];
+
+		if ( ! in_array( $refresh_interval, array( 0, 3, 5, 10 ), true ) ) {
+			$refresh_interval = 5;
+		}
+
 		/** Maximum bytes to read for log rendering (shared with the Overview). */
 		$max_render_bytes = self::TAIL_BYTES;
 
@@ -564,6 +570,7 @@ final class GDC_Log_Viewer {
 					'nonce'           => wp_create_nonce( self::NONCE_GENERATE ),
 					'statusNonce'     => wp_create_nonce( self::NONCE_ACTION ),
 					'mtime'           => $mtime,
+					'refreshInterval' => $refresh_interval,
 					'suppressedTypes' => $suppressed_types,
 					'query'           => $filters['q'],
 					'maxHighlights'   => self::MAX_HIGHLIGHTS,
@@ -666,7 +673,13 @@ final class GDC_Log_Viewer {
 						</button>
 					</div>
 					<div class="gdc-toolbar-group">
-						<button type="button" id="gdc-live-toggle" class="gdc-btn gdc-btn--surface" title="<?php esc_attr_e( 'Auto-refresh when log file changes', 'globus-debug-control' ); ?>">
+						<button
+							type="button"
+							id="gdc-live-toggle"
+							class="gdc-btn gdc-btn--surface"
+							<?php disabled( $refresh_interval < 1 ); ?>
+							title="<?php echo esc_attr( $refresh_interval < 1 ? __( 'Auto-refresh is off. Set an interval on the Settings screen.', 'globus-debug-control' ) : __( 'Auto-refresh when the log file changes', 'globus-debug-control' ) ); ?>"
+						>
 							<?php echo GDC_UI::icon( 'refresh', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 							<?php esc_html_e( 'Live tail', 'globus-debug-control' ); ?>
 						</button>

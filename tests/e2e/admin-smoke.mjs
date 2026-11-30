@@ -277,6 +277,16 @@ try {
 	}
 	check( 'state restored', ( await toggle.getAttribute( 'aria-checked' ) ) === before );
 
+	console.log( '\nLog refresh setting' );
+
+	await gotoPage( page, 'settings' );
+	const refreshSelect = page.locator( '#gdc-opt-log-refresh' );
+	check( 'refresh select renders', ( await refreshSelect.count() ) === 1 );
+	check(
+		'refresh select offers every interval',
+		( await refreshSelect.locator( 'option' ).evaluateAll( ( options ) => options.map( ( option ) => option.value ).join( ',' ) ) ) === '0,3,5,10'
+	);
+
 	console.log( '\nSettings save' );
 
 	await gotoPage( page, 'settings' );

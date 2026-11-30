@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T13:52:31+00:00\n"
+"POT-Creation-Date: 2026-11-30T13:57:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: globus-debug-control\n"
@@ -309,15 +309,19 @@ msgstr ""
 msgid "Rotate the log file when it exceeds this size in megabytes."
 msgstr ""
 
-#: include/class-gdc-options-schema.php:81
+#: include/class-gdc-options-schema.php:82
+msgid "Seconds between Live tail polls in the error log. Zero turns auto-refresh off."
+msgstr ""
+
+#: include/class-gdc-options-schema.php:87
 msgid "Remove the php-error CSS class from body."
 msgstr ""
 
-#: include/class-gdc-options-schema.php:86
+#: include/class-gdc-options-schema.php:92
 msgid "Keep error display enabled in AJAX, REST, cron and CLI contexts."
 msgstr ""
 
-#: include/class-gdc-options-schema.php:91
+#: include/class-gdc-options-schema.php:97
 msgid "Install the early-loader mu-plugin dropin so settings apply before regular plugins load."
 msgstr ""
 
@@ -645,7 +649,7 @@ msgid "Start capturing"
 msgstr ""
 
 #: include/http-log.php:354
-#: include/log-viewer.php:681
+#: include/log-viewer.php:694
 msgid "Clear log"
 msgstr ""
 
@@ -714,28 +718,28 @@ msgstr ""
 msgid "No file was provided."
 msgstr ""
 
-#: include/log-viewer.php:572
+#: include/log-viewer.php:579
 msgid "Loading code context..."
 msgstr ""
 
-#: include/log-viewer.php:573
+#: include/log-viewer.php:580
 msgid "Could not load the file context."
 msgstr ""
 
-#: include/log-viewer.php:576
+#: include/log-viewer.php:583
 msgid "First seen"
 msgstr ""
 
-#: include/log-viewer.php:577
+#: include/log-viewer.php:584
 msgid "Last seen"
 msgstr ""
 
-#: include/log-viewer.php:589
+#: include/log-viewer.php:596
 msgid "Copy log path"
 msgstr ""
 
 #. translators: 1: number of groups, 2: number of matching log lines
-#: include/log-viewer.php:599
+#: include/log-viewer.php:606
 #, php-format
 msgid "%1$s group from %2$s lines"
 msgid_plural "%1$s groups from %2$s lines"
@@ -743,14 +747,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: matching log lines, 2: all log lines in the tail window
-#: include/log-viewer.php:608
+#: include/log-viewer.php:615
 #, php-format
 msgid "%1$s of %2$s lines"
 msgstr ""
 
 #. translators: %s: number of log lines
-#: include/log-viewer.php:617
-#: include/log-viewer.php:882
+#: include/log-viewer.php:624
+#: include/log-viewer.php:895
 #: include/ui/partials/overview-tab.php:112
 #, php-format
 msgid "%s line"
@@ -758,122 +762,126 @@ msgid_plural "%s lines"
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/log-viewer.php:625
+#: include/log-viewer.php:632
 msgid "Log file does not exist."
 msgstr ""
 
-#: include/log-viewer.php:633
+#: include/log-viewer.php:640
 msgid "Word wrap"
 msgstr ""
 
-#: include/log-viewer.php:646
+#: include/log-viewer.php:653
 msgid "Download"
 msgstr ""
 
-#: include/log-viewer.php:656
+#: include/log-viewer.php:663
 msgid "Test error"
 msgstr ""
 
-#: include/log-viewer.php:663
+#: include/log-viewer.php:670
 msgid "Enable WP_DEBUG and error logging first."
 msgstr ""
 
-#: include/log-viewer.php:665
+#: include/log-viewer.php:672
 msgid "Generate"
 msgstr ""
 
-#: include/log-viewer.php:669
-msgid "Auto-refresh when log file changes"
+#: include/log-viewer.php:681
+msgid "Auto-refresh is off. Set an interval on the Settings screen."
 msgstr ""
 
-#: include/log-viewer.php:671
+#: include/log-viewer.php:681
+msgid "Auto-refresh when the log file changes"
+msgstr ""
+
+#: include/log-viewer.php:684
 msgid "Live tail"
 msgstr ""
 
-#: include/log-viewer.php:679
+#: include/log-viewer.php:692
 msgid "Clear the log file?"
 msgstr ""
 
-#: include/log-viewer.php:696
+#: include/log-viewer.php:709
 #: include/ui/partials/header.php:42
 #: include/ui/partials/palette.php:13
 msgid "Search"
 msgstr ""
 
-#: include/log-viewer.php:703
+#: include/log-viewer.php:716
 msgid "Message, file or function"
 msgstr ""
 
-#: include/log-viewer.php:708
+#: include/log-viewer.php:721
 msgid "Severity"
 msgstr ""
 
-#: include/log-viewer.php:712
+#: include/log-viewer.php:725
 msgid "All severities"
 msgstr ""
 
-#: include/log-viewer.php:713
+#: include/log-viewer.php:726
 msgid "Fatal / parse"
 msgstr ""
 
-#: include/log-viewer.php:714
+#: include/log-viewer.php:727
 msgid "Errors"
 msgstr ""
 
-#: include/log-viewer.php:715
+#: include/log-viewer.php:728
 msgid "Warnings"
 msgstr ""
 
-#: include/log-viewer.php:716
+#: include/log-viewer.php:729
 msgid "Notices"
 msgstr ""
 
-#: include/log-viewer.php:717
+#: include/log-viewer.php:730
 msgid "Deprecated"
 msgstr ""
 
-#: include/log-viewer.php:718
+#: include/log-viewer.php:731
 msgid "Cron"
 msgstr ""
 
-#: include/log-viewer.php:719
+#: include/log-viewer.php:732
 msgid "Info"
 msgstr ""
 
-#: include/log-viewer.php:730
+#: include/log-viewer.php:743
 msgid "From"
 msgstr ""
 
-#: include/log-viewer.php:741
+#: include/log-viewer.php:754
 msgid "To"
 msgstr ""
 
-#: include/log-viewer.php:753
+#: include/log-viewer.php:766
 msgid "Group identical lines"
 msgstr ""
 
-#: include/log-viewer.php:758
+#: include/log-viewer.php:771
 msgid "Filter"
 msgstr ""
 
-#: include/log-viewer.php:763
+#: include/log-viewer.php:776
 msgid "Reset"
 msgstr ""
 
-#: include/log-viewer.php:772
+#: include/log-viewer.php:785
 msgid "Test errors are disabled because WP_DEBUG or error logging is off. Enable both to confirm that log writing works."
 msgstr ""
 
-#: include/log-viewer.php:789
+#: include/log-viewer.php:802
 msgid "Last fatal error:"
 msgstr ""
 
-#: include/log-viewer.php:806
+#: include/log-viewer.php:819
 msgid "The log file is larger than the render limit - only the last 2 MB are shown. Download the full file to inspect everything."
 msgstr ""
 
 #. translators: 1: number of groups, 2: number of matching log lines
-#: include/log-viewer.php:864
+#: include/log-viewer.php:877
 #, php-format
 msgid "%1$s group from %2$s matching lines"
 msgid_plural "%1$s groups from %2$s matching lines"
@@ -881,46 +889,46 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: matching log lines, 2: all log lines in the tail window
-#: include/log-viewer.php:873
+#: include/log-viewer.php:886
 #, php-format
 msgid "%1$s of %2$s lines match"
 msgstr ""
 
-#: include/log-viewer.php:891
+#: include/log-viewer.php:904
 #: include/transient-viewer.php:547
 msgid "Previous page"
 msgstr ""
 
-#: include/log-viewer.php:897
+#: include/log-viewer.php:910
 #: include/transient-viewer.php:552
 msgid "Next page"
 msgstr ""
 
-#: include/log-viewer.php:909
+#: include/log-viewer.php:922
 msgid "No log lines match the current filters."
 msgstr ""
 
-#: include/log-viewer.php:911
+#: include/log-viewer.php:924
 msgid "Log file is empty. WP_DEBUG is off, so PHP does not report new errors."
 msgstr ""
 
-#: include/log-viewer.php:913
+#: include/log-viewer.php:926
 msgid "Log file is empty. Error logging is disabled in the plugin settings."
 msgstr ""
 
-#: include/log-viewer.php:915
+#: include/log-viewer.php:928
 msgid "Log file is empty."
 msgstr ""
 
-#: include/log-viewer.php:924
+#: include/log-viewer.php:937
 msgid "Reset filters"
 msgstr ""
 
-#: include/log-viewer.php:936
+#: include/log-viewer.php:949
 msgid "Code context"
 msgstr ""
 
-#: include/log-viewer.php:937
+#: include/log-viewer.php:950
 #: include/trait-admin-page.php:462
 #: include/ui/partials/palette.php:17
 msgid "Close"
@@ -1476,7 +1484,7 @@ msgid "Early error interception"
 msgstr ""
 
 #: include/ui/class-gdc-ui.php:267
-#: include/ui/partials/settings-tab.php:239
+#: include/ui/partials/settings-tab.php:249
 msgid "System information"
 msgstr ""
 
@@ -1485,6 +1493,7 @@ msgid "On"
 msgstr ""
 
 #: include/ui/class-gdc-ui.php:316
+#: include/ui/partials/settings-tab.php:215
 msgid "Off"
 msgstr ""
 
@@ -1650,7 +1659,7 @@ msgid "Attention"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:265
-#: include/ui/partials/settings-tab.php:246
+#: include/ui/partials/settings-tab.php:256
 msgid "Plugin version"
 msgstr ""
 
@@ -1663,29 +1672,29 @@ msgid "PHP"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:270
-#: include/ui/partials/settings-tab.php:260
+#: include/ui/partials/settings-tab.php:270
 msgid "MU dropin"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:270
-#: include/ui/partials/settings-tab.php:216
-#: include/ui/partials/settings-tab.php:260
+#: include/ui/partials/settings-tab.php:226
+#: include/ui/partials/settings-tab.php:270
 msgid "Installed"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:270
-#: include/ui/partials/settings-tab.php:216
-#: include/ui/partials/settings-tab.php:260
+#: include/ui/partials/settings-tab.php:226
+#: include/ui/partials/settings-tab.php:270
 msgid "Not installed"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:271
-#: include/ui/partials/settings-tab.php:261
+#: include/ui/partials/settings-tab.php:271
 msgid "Log file"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:271
-#: include/ui/partials/settings-tab.php:261
+#: include/ui/partials/settings-tab.php:271
 msgid "Not configured"
 msgstr ""
 
@@ -1857,47 +1866,67 @@ msgstr ""
 msgid "MB"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:215
+#: include/ui/partials/settings-tab.php:213
+msgid "Live tail refresh"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:213
+msgid "How often the Error Log polls for new lines while Live tail is on."
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:216
+msgid "3 seconds"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:217
+msgid "5 seconds"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:218
+msgid "10 seconds"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:225
 msgid "Early interception"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:223
+#: include/ui/partials/settings-tab.php:233
 msgid "Install the mu-plugin dropin"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:224
+#: include/ui/partials/settings-tab.php:234
 msgid "Loads the error filter before regular plugins, so errors from plugins loaded earlier are intercepted too."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:232
+#: include/ui/partials/settings-tab.php:242
 msgid "Dropin file"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:240
+#: include/ui/partials/settings-tab.php:250
 msgid "API context"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:240
+#: include/ui/partials/settings-tab.php:250
 msgid "Normal request"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:247
+#: include/ui/partials/settings-tab.php:257
 msgid "PHP version"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:257
+#: include/ui/partials/settings-tab.php:267
 msgid "error_reporting"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:268
+#: include/ui/partials/settings-tab.php:278
 msgid "Unsaved changes"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:269
+#: include/ui/partials/settings-tab.php:279
 msgid "Changes are stored in a single option and sanitized on save."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:272
+#: include/ui/partials/settings-tab.php:282
 msgid "Save changes"
 msgstr ""
 

@@ -291,7 +291,7 @@
 			);
 		}
 
-		// Log Viewer: Live auto-refresh (polls file mtime every 2 s; state persists across tab switches)
+		// Log Viewer: Live auto-refresh (polls file mtime at the configured interval; state persists across tab switches)
 		var RESTORE_KEY = 'gdc_log_restore';
 
 		function rememberLogPosition() {
@@ -352,7 +352,7 @@
 		}
 
 		var liveBtn = document.getElementById( 'gdc-live-toggle' );
-		if ( liveBtn && typeof gdcLog !== 'undefined' ) {
+		if ( liveBtn && typeof gdcLog !== 'undefined' && gdcLog.refreshInterval > 0 ) {
 			var liveTimer = null;
 			var liveMtime = gdcLog.mtime;
 			var LIVE_KEY  = 'gdc_live_enabled';
@@ -379,7 +379,7 @@
 								}
 							);
 					},
-					2000
+					gdcLog.refreshInterval * 1000
 				);
 			}
 

@@ -129,6 +129,14 @@ trait GDC_Admin_Settings {
 			$output['log_max_size_mb'] = max( 1, min( 100, (int) $input['log_max_size_mb'] ) );
 		}
 
+		if ( isset( $input['log_refresh_interval'] ) ) {
+			$interval = (int) $input['log_refresh_interval'];
+
+			$output['log_refresh_interval'] = in_array( $interval, array( 0, 3, 5, 10 ), true )
+				? $interval
+				: (int) GDC_Options_Schema::definitions()['log_refresh_interval']['default'];
+		}
+
 		return $output;
 	}
 }

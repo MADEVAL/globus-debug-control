@@ -75,6 +75,12 @@ final class GDC_Options_Schema {
 				'maximum'     => 100,
 				'description' => __( 'Rotate the log file when it exceeds this size in megabytes.', 'globus-debug-control' ),
 			),
+			'log_refresh_interval'       => array(
+				'type'        => 'integer',
+				'default'     => 5,
+				'enum'        => array( 0, 3, 5, 10 ),
+				'description' => __( 'Seconds between Live tail polls in the error log. Zero turns auto-refresh off.', 'globus-debug-control' ),
+			),
 			'remove_php_error_bodyclass' => array(
 				'type'        => 'boolean',
 				'default'     => true,

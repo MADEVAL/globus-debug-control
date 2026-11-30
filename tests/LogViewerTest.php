@@ -194,6 +194,34 @@ final class LogViewerTest extends WordPressTestCase {
 		$this->assertStringContainsString('gdc-error-type', $html);
 	}
 
+	public function testRenderEmbedsConfiguredRefreshInterval(): void {
+		$html = $this->write_log_and_render(
+			"[12-Apr-2026] PHP Warning: test\n",
+			[],
+			['log_refresh_interval' => 3]
+		);
+
+		$this->assertMatchesRegularExpression('/"refreshInterval"\s*:\s*3/', $html);
+	}
+
+	public function testRenderDisablesLiveTailWhenRefreshIsOff(): void {
+		$html = $this->write_log_and_render(
+			"[12-Apr-2026] PHP Warning: test\n",
+			[],
+			['log_refresh_interval' => 0]
+		);
+
+		$this->assertMatchesRegularExpression('/id="gdc-live-toggle"[\s\S]{0,240}?disabled=/', $html);
+		$this->assertMatchesRegularExpression('/"refreshInterval"\s*:\s*0/', $html);
+	}
+
+	public function testRenderKeepsLiveTailEnabledByDefault(): void {
+		$html = $this->write_log_and_render("[12-Apr-2026] PHP Warning: test\n");
+
+		$this->assertMatchesRegularExpression('/"refreshInterval"\s*:\s*5/', $html);
+		$this->assertDoesNotMatchRegularExpression('/id="gdc-live-toggle"[\s\S]{0,240}?disabled=/', $html);
+	}
+
 	public function testRenderToolbarPresentWhenLogEmpty(): void {
 		$this->refreshOptions([
 			'enabled'     => 1,
@@ -1035,12 +1063,12 @@ final class LogViewerTest extends WordPressTestCase {
 	// Render: filter controls and filtered output
 	// -------------------------------------------------------------------------
 
-	private function write_log_and_render(string $contents, array $get = []): string {
-		$this->refreshOptions([
+	private function write_log_and_render(string $contents, array $get = [], array $options = []): string {
+		$this->refreshOptions(array_merge([
 			'enabled'     => 1,
 			'log_enabled' => 1,
 			'log_path'    => '',
-		]);
+		], $options));
 
 		$path = $this->runtimePath('wp-content/debug.log');
 		file_put_contents($path, $contents);

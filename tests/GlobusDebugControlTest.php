@@ -88,6 +88,28 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->assertSame(0, $options['install_mu_dropin']);
 	}
 
+	public function testSanitizeOptionsAcceptsEveryRefreshInterval(): void {
+		foreach ([0, 3, 5, 10] as $interval) {
+			$options = $this->plugin()->sanitize_options(['log_refresh_interval' => $interval]);
+
+			$this->assertSame($interval, $options['log_refresh_interval']);
+		}
+	}
+
+	public function testSanitizeOptionsRejectsUnknownRefreshInterval(): void {
+		$options = $this->plugin()->sanitize_options(['log_refresh_interval' => 7]);
+
+		$this->assertSame(5, $options['log_refresh_interval']);
+	}
+
+	public function testOptionSchemaDeclaresRefreshInterval(): void {
+		$definitions = \GDC_Options_Schema::definitions();
+
+		$this->assertArrayHasKey('log_refresh_interval', $definitions);
+		$this->assertSame(5, $definitions['log_refresh_interval']['default']);
+		$this->assertSame([0, 3, 5, 10], $definitions['log_refresh_interval']['enum']);
+	}
+
 	public function testFilterBodyClassRemovesPhpErrorWhenFeatureEnabled(): void {
 		$this->refreshOptions([
 			'enabled' => 1,

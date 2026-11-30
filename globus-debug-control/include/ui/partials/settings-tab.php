@@ -208,6 +208,16 @@ $gdc_field   = $gdc_opt . '[';
 								<span class="gdc-field-suffix"><?php esc_html_e( 'MB', 'globus-debug-control' ); ?></span>
 							</span>
 						</label>
+
+						<label class="gdc-field" for="gdc-opt-log-refresh" id="gdc-setting-logrefresh">
+							<?php echo GDC_UI::field_label( __( 'Live tail refresh', 'globus-debug-control' ), __( 'How often the Error Log polls for new lines while Live tail is on.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+							<select class="gdc-input" id="gdc-opt-log-refresh" name="<?php echo esc_attr( $gdc_field . 'log_refresh_interval]' ); ?>">
+								<option value="0" <?php selected( (int) $gdc_opts['log_refresh_interval'], 0 ); ?>><?php esc_html_e( 'Off', 'globus-debug-control' ); ?></option>
+								<option value="3" <?php selected( (int) $gdc_opts['log_refresh_interval'], 3 ); ?>><?php esc_html_e( '3 seconds', 'globus-debug-control' ); ?></option>
+								<option value="5" <?php selected( (int) $gdc_opts['log_refresh_interval'], 5 ); ?>><?php esc_html_e( '5 seconds', 'globus-debug-control' ); ?></option>
+								<option value="10" <?php selected( (int) $gdc_opts['log_refresh_interval'], 10 ); ?>><?php esc_html_e( '10 seconds', 'globus-debug-control' ); ?></option>
+							</select>
+						</label>
 					</div>
 
 					<div class="gdc-card gdc-card-pad" id="gdc-setting-mu">
