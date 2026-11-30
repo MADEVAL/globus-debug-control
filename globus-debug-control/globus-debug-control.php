@@ -38,6 +38,7 @@ spl_autoload_register(
 	static function ( string $class_name ): void {
 		$map = array(
 			'GDC_Log_Viewer'       => 'log-viewer.php',
+			'GDC_Admin_Bar'        => 'admin-bar.php',
 			'GDC_Cron_Viewer'      => 'cron-viewer.php',
 			'GDC_WpConfig_Debug'   => 'wp-config-debug.php',
 			'GDC_Transient_Viewer' => 'transient-viewer.php',
@@ -126,6 +127,8 @@ final class Globus_Debug_Control {
 		add_action( 'init', array( $this, 'maybe_redirect_legacy_url' ), 1 );
 		add_action( 'wp_ajax_gdc_toggle_setting', array( $this, 'ajax_toggle_setting' ) );
 		add_action( 'wp_dashboard_setup', array( $this, 'add_dashboard_widgets' ) );
+		add_action( 'admin_bar_menu', array( 'GDC_Admin_Bar', 'add_nodes' ), 80 );
+		add_action( 'admin_enqueue_scripts', array( 'GDC_Admin_Bar', 'enqueue' ) );
 		add_action( 'after_setup_theme', array( $this, 'early_body_class_filter' ), 1 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_php_error_assets' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_settings_assets' ) );
@@ -173,6 +176,7 @@ final class Globus_Debug_Control {
 	 */
 	public function handle_module_actions(): void {
 		GDC_Log_Viewer::handle_clear_action();
+		GDC_Log_Viewer::handle_admin_bar_clear_action();
 		GDC_Log_Viewer::handle_download_action();
 		GDC_WpConfig_Debug::handle_action();
 		GDC_WpConfig_Debug::handle_quick_enable_action();

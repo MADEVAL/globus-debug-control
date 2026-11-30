@@ -77,6 +77,8 @@ function gdc_test_default_state(): array {
 		'inline_scripts' => [],
 		'deleted_files' => [],
 		'current_user_can' => true,
+		'current_user_id' => 1,
+		'user_meta' => [],
 		'capability_checks' => [],
 		'filter_overrides' => [],
 		'admin_page_title' => 'GLOBUS Debug Control',
@@ -696,6 +698,48 @@ if (! function_exists('is_admin')) {
 
 if (! function_exists('is_user_logged_in')) {
 	function is_user_logged_in(): bool {
+		return true;
+	}
+}
+
+if (! function_exists('get_current_user_id')) {
+	function get_current_user_id(): int {
+		return (int) $GLOBALS['gdc_test_state']['current_user_id'];
+	}
+}
+
+if (! function_exists('get_user_meta')) {
+	function get_user_meta(int $user_id, string $key = '', bool $single = false) {
+		$meta = $GLOBALS['gdc_test_state']['user_meta'][ $user_id ][ $key ] ?? null;
+
+		if ($single) {
+			return null === $meta ? '' : $meta;
+		}
+
+		return null === $meta ? [] : [$meta];
+	}
+}
+
+if (! function_exists('update_user_meta')) {
+	function update_user_meta(int $user_id, string $key, $value): bool {
+		$GLOBALS['gdc_test_state']['user_meta'][ $user_id ][ $key ] = $value;
+		return true;
+	}
+}
+
+if (! function_exists('delete_user_meta')) {
+	function delete_user_meta(int $user_id, string $key): bool {
+		unset($GLOBALS['gdc_test_state']['user_meta'][ $user_id ][ $key ]);
+		return true;
+	}
+}
+
+if (! function_exists('delete_metadata')) {
+	function delete_metadata(string $meta_type, int $object_id, string $meta_key, $meta_value = '', bool $delete_all = false): bool {
+		foreach (array_keys($GLOBALS['gdc_test_state']['user_meta']) as $user_id) {
+			unset($GLOBALS['gdc_test_state']['user_meta'][ $user_id ][ $meta_key ]);
+		}
+
 		return true;
 	}
 }

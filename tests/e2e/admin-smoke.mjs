@@ -92,6 +92,14 @@ try {
 	const menuBox = await menuItem.boundingBox();
 	check( 'menu item height <= 40px', !! menuBox && menuBox.height <= 40, menuBox ? `${ Math.round( menuBox.height ) }px` : 'missing' );
 
+	const adminBarNode = page.locator( '#wp-admin-bar-gdc-debug' );
+	check( 'admin bar node renders', ( await adminBarNode.count() ) === 1 );
+	check( 'admin bar has three actions', ( await adminBarNode.locator( '#wp-admin-bar-gdc-debug-default li a.ab-item' ).count() ) === 3 );
+	check(
+		'admin bar shows debug status',
+		( ( await page.locator( '#wp-admin-bar-gdc-debug-status' ).textContent() ) || '' ).includes( 'WP_DEBUG' )
+	);
+
 	console.log( '\nScreens' );
 
 	for ( const [ slug, heading ] of PAGES ) {

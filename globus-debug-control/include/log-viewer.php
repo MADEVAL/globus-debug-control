@@ -24,6 +24,12 @@ final class GDC_Log_Viewer {
 	private const NONCE_GENERATE = 'gdc_generate_error';
 
 	/**
+	 * Admin bar clear action.
+	 */
+	private const AB_CLEAR_VAR   = 'gdc_clear_log_ab';
+	private const AB_CLEAR_NONCE = 'gdc_log_clear_ab';
+
+	/**
 	 * Query argument names used by the log filter form.
 	 */
 	private const QUERY_VAR    = 'logq';
@@ -103,6 +109,112 @@ final class GDC_Log_Viewer {
 			)
 		);
 		exit;
+	}
+
+	/**
+	 * Returns the nonced URL used by the admin bar "Clear log" link.
+	 *
+	 * @return string
+	 */
+	public static function admin_bar_clear_url(): string {
+		return wp_nonce_url(
+			GDC_UI::module_url( 'log', array( self::AB_CLEAR_VAR => '1' ) ),
+			self::AB_CLEAR_NONCE
+		);
+	}
+
+	/**
+	 * Handles the admin bar "Clear log" link.
+	 *
+	 * Uses a dedicated nonce and query argument so it cannot be confused with
+	 * the POST form on the log screen.
+	 */
+	public static function handle_admin_bar_clear_action(): void {
+		if ( ! isset( $_GET[ self::AB_CLEAR_VAR ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified below.
+			return;
+		}
+
+		check_admin_referer( self::AB_CLEAR_NONCE );
+
+		if ( ! current_user_can( \Globus_Debug_Control::manage_capability() ) ) {
+			return;
+		}
+
+		$path    = self::get_log_path();
+		$cleared = false;
+
+		if ( is_file( $path ) && wp_is_writable( $path ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+			$cleared = false !== @file_put_contents( $path, '' );
+		}
+
+		wp_safe_redirect(
+			GDC_UI::module_url(
+				'log',
+				$cleared ? array( 'cleared' => '1' ) : array( 'gdc_clear_error' => '1' )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * Returns the number of log lines added since the user last opened the log.
+	 *
+	 * Returns zero until the user has opened the log at least once, so a fresh
+	 * install does not report the entire backlog as unread.
+	 *
+	 * @return int
+	 */
+	public static function get_new_error_count(): int {
+		$path = self::get_log_path();
+
+		if ( ! is_file( $path ) || ! is_readable( $path ) ) {
+			return 0;
+		}
+
+		$size = (int) @filesize( $path );
+		$seen = get_user_meta( get_current_user_id(), 'gdc_log_seen_size', true );
+
+		if ( '' === $seen ) {
+			return 0;
+		}
+
+		$seen = (int) $seen;
+
+		if ( $size <= $seen ) {
+			return 0;
+		}
+
+		// Read at most 256 KB after the last seen offset; enough for the badge.
+		$length = min( $size - $seen, 262144 );
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Counting new log lines from the last seen offset.
+		$handle = @fopen( $path, 'rb' );
+
+		if ( false === $handle ) {
+			return 0;
+		}
+
+		fseek( $handle, $seen );
+		$chunk = fread( $handle, $length ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread
+		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+
+		return false === $chunk ? 0 : substr_count( $chunk, "\n" );
+	}
+
+	/**
+	 * Stores the current log size as the user's last seen position.
+	 *
+	 * @param string $path Absolute log path.
+	 */
+	public static function mark_log_seen( string $path ): void {
+		if ( ! is_user_logged_in() ) {
+			return;
+		}
+
+		$size = is_file( $path ) ? (int) @filesize( $path ) : 0;
+
+		update_user_meta( get_current_user_id(), 'gdc_log_seen_size', $size );
 	}
 
 	/**
@@ -469,9 +581,11 @@ final class GDC_Log_Viewer {
 		$can_generate = $debug_state['logging_active'];
 		$page         = max( 1, isset( $_GET['logpage'] ) ? (int) $_GET['logpage'] : 1 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination.
 
-		$exists     = file_exists( $path );
-		$size       = $exists ? @filesize( $path ) : 0;
-		$mtime      = $exists ? (int) @filemtime( $path ) : 0;
+		$exists = file_exists( $path );
+		$size   = $exists ? @filesize( $path ) : 0;
+		$mtime  = $exists ? (int) @filemtime( $path ) : 0;
+
+		self::mark_log_seen( $path );
 		$lines      = array();
 		$total      = 0;
 		$filters    = self::get_request_filters();

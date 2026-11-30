@@ -66,6 +66,8 @@ production sites need.
 | **HTTP Log** | Outgoing `wp_remote_*` requests via `http_api_debug`: method, status, transport class and duration. Sensitive query parameters are masked before an entry is stored. |
 | **Constants** | All WordPress-related runtime constants grouped by category. Database passwords, auth keys and salts are masked automatically. |
 
+The admin bar mirrors the current `WP_DEBUG` state and shows a badge with log lines added since you last opened the log, with links to open, download or clear it.
+
 ## Production-safe by default
 
 - **Errors never leak into JSON.** Display is forced off in AJAX, REST API, WP-Cron,

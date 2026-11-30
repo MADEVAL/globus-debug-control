@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T13:57:51+00:00\n"
+"POT-Creation-Date: 2026-11-30T14:02:39+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: globus-debug-control\n"
@@ -40,7 +40,7 @@ msgstr ""
 msgid "https://leonidov.dev"
 msgstr ""
 
-#: globus-debug-control.php:189
+#: globus-debug-control.php:193
 msgid "Dashboard"
 msgstr ""
 
@@ -271,6 +271,48 @@ msgstr ""
 
 #: include/abilities.php:580
 msgid "Optional case-insensitive constant name filter."
+msgstr ""
+
+#: include/admin-bar.php:38
+msgid "Debug ON"
+msgstr ""
+
+#: include/admin-bar.php:38
+msgid "Debug OFF"
+msgstr ""
+
+#: include/admin-bar.php:55
+msgid "WP_DEBUG: ON"
+msgstr ""
+
+#: include/admin-bar.php:55
+msgid "WP_DEBUG: OFF"
+msgstr ""
+
+#: include/admin-bar.php:57
+msgid "Logging active"
+msgstr ""
+
+#: include/admin-bar.php:57
+msgid "Logging inactive"
+msgstr ""
+
+#: include/admin-bar.php:72
+#: include/trait-admin-page.php:164
+#: include/ui/partials/overview-tab.php:39
+#: include/ui/partials/overview-tab.php:288
+#: include/ui/partials/settings-tab.php:35
+msgid "Open error log"
+msgstr ""
+
+#: include/admin-bar.php:81
+msgid "Download log"
+msgstr ""
+
+#: include/admin-bar.php:93
+#: include/http-log.php:354
+#: include/log-viewer.php:808
+msgid "Clear log"
 msgstr ""
 
 #: include/class-gdc-options-schema.php:33
@@ -648,11 +690,6 @@ msgstr ""
 msgid "Start capturing"
 msgstr ""
 
-#: include/http-log.php:354
-#: include/log-viewer.php:694
-msgid "Clear log"
-msgstr ""
-
 #: include/http-log.php:364
 msgid "No requests captured yet. Browse other pages to record HTTP API calls."
 msgstr ""
@@ -681,65 +718,65 @@ msgstr ""
 msgid "Transport"
 msgstr ""
 
-#: include/log-viewer.php:119
+#: include/log-viewer.php:231
 msgid "Insufficient permissions."
 msgstr ""
 
-#: include/log-viewer.php:125
+#: include/log-viewer.php:237
 msgid "Log file not found."
 msgstr ""
 
-#: include/log-viewer.php:388
+#: include/log-viewer.php:500
 msgid "Invalid line number."
 msgstr ""
 
-#: include/log-viewer.php:392
+#: include/log-viewer.php:504
 msgid "This file is outside the allowed WordPress directories."
 msgstr ""
 
-#: include/log-viewer.php:398
+#: include/log-viewer.php:510
 msgid "The file is too large to show a context window."
 msgstr ""
 
-#: include/log-viewer.php:405
+#: include/log-viewer.php:517
 msgid "The file could not be read."
 msgstr ""
 
-#: include/log-viewer.php:411
+#: include/log-viewer.php:523
 msgid "The requested line is outside the file."
 msgstr ""
 
-#: include/log-viewer.php:442
+#: include/log-viewer.php:554
 #: include/trait-admin-settings.php:57
 msgid "Forbidden"
 msgstr ""
 
-#: include/log-viewer.php:449
+#: include/log-viewer.php:561
 msgid "No file was provided."
 msgstr ""
 
-#: include/log-viewer.php:579
+#: include/log-viewer.php:693
 msgid "Loading code context..."
 msgstr ""
 
-#: include/log-viewer.php:580
+#: include/log-viewer.php:694
 msgid "Could not load the file context."
 msgstr ""
 
-#: include/log-viewer.php:583
+#: include/log-viewer.php:697
 msgid "First seen"
 msgstr ""
 
-#: include/log-viewer.php:584
+#: include/log-viewer.php:698
 msgid "Last seen"
 msgstr ""
 
-#: include/log-viewer.php:596
+#: include/log-viewer.php:710
 msgid "Copy log path"
 msgstr ""
 
 #. translators: 1: number of groups, 2: number of matching log lines
-#: include/log-viewer.php:606
+#: include/log-viewer.php:720
 #, php-format
 msgid "%1$s group from %2$s lines"
 msgid_plural "%1$s groups from %2$s lines"
@@ -747,14 +784,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: matching log lines, 2: all log lines in the tail window
-#: include/log-viewer.php:615
+#: include/log-viewer.php:729
 #, php-format
 msgid "%1$s of %2$s lines"
 msgstr ""
 
 #. translators: %s: number of log lines
-#: include/log-viewer.php:624
-#: include/log-viewer.php:895
+#: include/log-viewer.php:738
+#: include/log-viewer.php:1009
 #: include/ui/partials/overview-tab.php:112
 #, php-format
 msgid "%s line"
@@ -762,126 +799,126 @@ msgid_plural "%s lines"
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/log-viewer.php:632
+#: include/log-viewer.php:746
 msgid "Log file does not exist."
 msgstr ""
 
-#: include/log-viewer.php:640
+#: include/log-viewer.php:754
 msgid "Word wrap"
 msgstr ""
 
-#: include/log-viewer.php:653
+#: include/log-viewer.php:767
 msgid "Download"
 msgstr ""
 
-#: include/log-viewer.php:663
+#: include/log-viewer.php:777
 msgid "Test error"
 msgstr ""
 
-#: include/log-viewer.php:670
+#: include/log-viewer.php:784
 msgid "Enable WP_DEBUG and error logging first."
 msgstr ""
 
-#: include/log-viewer.php:672
+#: include/log-viewer.php:786
 msgid "Generate"
 msgstr ""
 
-#: include/log-viewer.php:681
+#: include/log-viewer.php:795
 msgid "Auto-refresh is off. Set an interval on the Settings screen."
 msgstr ""
 
-#: include/log-viewer.php:681
+#: include/log-viewer.php:795
 msgid "Auto-refresh when the log file changes"
 msgstr ""
 
-#: include/log-viewer.php:684
+#: include/log-viewer.php:798
 msgid "Live tail"
 msgstr ""
 
-#: include/log-viewer.php:692
+#: include/log-viewer.php:806
 msgid "Clear the log file?"
 msgstr ""
 
-#: include/log-viewer.php:709
+#: include/log-viewer.php:823
 #: include/ui/partials/header.php:42
 #: include/ui/partials/palette.php:13
 msgid "Search"
 msgstr ""
 
-#: include/log-viewer.php:716
+#: include/log-viewer.php:830
 msgid "Message, file or function"
 msgstr ""
 
-#: include/log-viewer.php:721
+#: include/log-viewer.php:835
 msgid "Severity"
 msgstr ""
 
-#: include/log-viewer.php:725
+#: include/log-viewer.php:839
 msgid "All severities"
 msgstr ""
 
-#: include/log-viewer.php:726
+#: include/log-viewer.php:840
 msgid "Fatal / parse"
 msgstr ""
 
-#: include/log-viewer.php:727
+#: include/log-viewer.php:841
 msgid "Errors"
 msgstr ""
 
-#: include/log-viewer.php:728
+#: include/log-viewer.php:842
 msgid "Warnings"
 msgstr ""
 
-#: include/log-viewer.php:729
+#: include/log-viewer.php:843
 msgid "Notices"
 msgstr ""
 
-#: include/log-viewer.php:730
+#: include/log-viewer.php:844
 msgid "Deprecated"
 msgstr ""
 
-#: include/log-viewer.php:731
+#: include/log-viewer.php:845
 msgid "Cron"
 msgstr ""
 
-#: include/log-viewer.php:732
+#: include/log-viewer.php:846
 msgid "Info"
 msgstr ""
 
-#: include/log-viewer.php:743
+#: include/log-viewer.php:857
 msgid "From"
 msgstr ""
 
-#: include/log-viewer.php:754
+#: include/log-viewer.php:868
 msgid "To"
 msgstr ""
 
-#: include/log-viewer.php:766
+#: include/log-viewer.php:880
 msgid "Group identical lines"
 msgstr ""
 
-#: include/log-viewer.php:771
+#: include/log-viewer.php:885
 msgid "Filter"
 msgstr ""
 
-#: include/log-viewer.php:776
+#: include/log-viewer.php:890
 msgid "Reset"
 msgstr ""
 
-#: include/log-viewer.php:785
+#: include/log-viewer.php:899
 msgid "Test errors are disabled because WP_DEBUG or error logging is off. Enable both to confirm that log writing works."
 msgstr ""
 
-#: include/log-viewer.php:802
+#: include/log-viewer.php:916
 msgid "Last fatal error:"
 msgstr ""
 
-#: include/log-viewer.php:819
+#: include/log-viewer.php:933
 msgid "The log file is larger than the render limit - only the last 2 MB are shown. Download the full file to inspect everything."
 msgstr ""
 
 #. translators: 1: number of groups, 2: number of matching log lines
-#: include/log-viewer.php:877
+#: include/log-viewer.php:991
 #, php-format
 msgid "%1$s group from %2$s matching lines"
 msgid_plural "%1$s groups from %2$s matching lines"
@@ -889,46 +926,46 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: matching log lines, 2: all log lines in the tail window
-#: include/log-viewer.php:886
+#: include/log-viewer.php:1000
 #, php-format
 msgid "%1$s of %2$s lines match"
 msgstr ""
 
-#: include/log-viewer.php:904
+#: include/log-viewer.php:1018
 #: include/transient-viewer.php:547
 msgid "Previous page"
 msgstr ""
 
-#: include/log-viewer.php:910
+#: include/log-viewer.php:1024
 #: include/transient-viewer.php:552
 msgid "Next page"
 msgstr ""
 
-#: include/log-viewer.php:922
+#: include/log-viewer.php:1036
 msgid "No log lines match the current filters."
 msgstr ""
 
-#: include/log-viewer.php:924
+#: include/log-viewer.php:1038
 msgid "Log file is empty. WP_DEBUG is off, so PHP does not report new errors."
 msgstr ""
 
-#: include/log-viewer.php:926
+#: include/log-viewer.php:1040
 msgid "Log file is empty. Error logging is disabled in the plugin settings."
 msgstr ""
 
-#: include/log-viewer.php:928
+#: include/log-viewer.php:1042
 msgid "Log file is empty."
 msgstr ""
 
-#: include/log-viewer.php:937
+#: include/log-viewer.php:1051
 msgid "Reset filters"
 msgstr ""
 
-#: include/log-viewer.php:949
+#: include/log-viewer.php:1063
 msgid "Code context"
 msgstr ""
 
-#: include/log-viewer.php:950
+#: include/log-viewer.php:1064
 #: include/trait-admin-page.php:462
 #: include/ui/partials/palette.php:17
 msgid "Close"
@@ -1129,13 +1166,6 @@ msgstr ""
 
 #: include/trait-admin-page.php:153
 msgid "Logging off"
-msgstr ""
-
-#: include/trait-admin-page.php:164
-#: include/ui/partials/overview-tab.php:39
-#: include/ui/partials/overview-tab.php:288
-#: include/ui/partials/settings-tab.php:35
-msgid "Open error log"
 msgstr ""
 
 #: include/trait-admin-page.php:251
