@@ -1581,6 +1581,64 @@ final class LogViewerTest extends WordPressTestCase {
 		$this->assertStringNotContainsString('log_csv=1', $html);
 	}
 
+	// -------------------------------------------------------------------------
+	// mask_secrets()
+	// -------------------------------------------------------------------------
+
+	public function testMaskSecretsMasksAssignmentsAndDefines(): void {
+		$masked = \GDC_Log_Viewer::mask_secrets(
+			"define( 'DB_PASSWORD', 'hunter2' ); AUTH_KEY = \"abc123\"; API_KEY: 'k-1';"
+		);
+
+		$this->assertStringNotContainsString('hunter2', $masked);
+		$this->assertStringNotContainsString('abc123', $masked);
+		$this->assertStringNotContainsString('k-1', $masked);
+		$this->assertSame(3, substr_count($masked, '***'));
+	}
+
+	public function testMaskSecretsMasksBearerTokensAndQueryParameters(): void {
+		$masked = \GDC_Log_Viewer::mask_secrets(
+			'GET https://api.example.com/data?token=abc&plain=visible with Authorization: Bearer eyJhbGciOi.abc'
+		);
+
+		$this->assertStringNotContainsString('token=abc', $masked);
+		$this->assertStringContainsString('token=***', $masked);
+		$this->assertStringContainsString('plain=visible', $masked);
+		$this->assertStringNotContainsString('eyJhbGciOi.abc', $masked);
+		$this->assertStringContainsString('Bearer ***', $masked);
+	}
+
+	public function testMaskSecretsMasksUrlCredentials(): void {
+		$masked = \GDC_Log_Viewer::mask_secrets('Request to https://user:pass@example.com/path failed');
+
+		$this->assertStringNotContainsString('user:pass', $masked);
+		$this->assertStringContainsString('https://***:***@example.com/path', $masked);
+	}
+
+	public function testMaskSecretsLeavesOrdinaryTextUntouched(): void {
+		$line = 'Token expired while loading translation, password policy is active';
+
+		$this->assertSame($line, \GDC_Log_Viewer::mask_secrets($line));
+	}
+
+	public function testRenderMasksSecrets(): void {
+		$html = $this->write_log_and_render(
+			"[12-Apr-2026 10:00:00 UTC] PHP Notice: DB_PASSWORD = 'hunter2'\n"
+		);
+
+		$this->assertStringNotContainsString('hunter2', $html);
+		$this->assertStringContainsString('***', $html);
+	}
+
+	public function testBuildCsvMasksSecrets(): void {
+		$csv = \GDC_Log_Viewer::build_csv([
+			"[12-Apr-2026 10:00:00 UTC] PHP Notice: DB_PASSWORD = 'hunter2'",
+		]);
+
+		$this->assertStringNotContainsString('hunter2', $csv);
+		$this->assertStringContainsString('***', $csv);
+	}
+
 	private function attribute_value(string $html, string $attribute): string {
 		if (preg_match('/' . preg_quote($attribute, '/') . '="([^"]*)"/', $html, $matches)) {
 			return $matches[1];

@@ -73,7 +73,9 @@ The admin bar mirrors the current `WP_DEBUG` state and shows a badge with log li
 - **Errors never leak into JSON.** Display is forced off in AJAX, REST API, WP-Cron,
   WP-CLI and XML-RPC contexts, whatever the screen setting says.
 - **Secrets stay secret.** HTTP query parameters and constant values are masked
-  before they reach the admin table.
+  before they reach the admin table. The log viewer and CSV export mask database
+  passwords, auth keys, bearer tokens and secret query parameters without
+  modifying the file on disk.
 - **Your config is backed up.** Every `wp-config.php` write creates a timestamped
   copy first and leaves commented-out defines alone.
 - **No autoload bloat.** Plugin options are stored with autoload disabled.

@@ -253,14 +253,15 @@ final class GDC_Log_Viewer {
 
 		foreach ( $lines as $line ) {
 			$timestamp = self::parse_log_timestamp( $line );
-			$location  = self::extract_location( $line );
+			$display   = self::mask_secrets( $line );
+			$location  = self::extract_location( $display );
 
 			fputcsv(
 				$handle,
 				array(
 					null !== $timestamp ? gmdate( 'Y-m-d H:i:s', $timestamp ) : '',
-					self::severity_key( $line ),
-					$line,
+					self::severity_key( $display ),
+					$display,
 					null !== $location ? $location['file'] : '',
 					null !== $location ? (string) $location['line'] : '',
 				),
@@ -1083,6 +1084,7 @@ final class GDC_Log_Viewer {
 				$line_data  = array();
 				$text_lines = array();
 				foreach ( $lines as $i => $line ) {
+					$line         = self::mask_secrets( $line );
 					$text_lines[] = $line;
 
 					if ( '' === trim( $line ) ) {
@@ -1301,6 +1303,39 @@ final class GDC_Log_Viewer {
 		}
 
 		return 'info';
+	}
+
+	/**
+	 * Masks common secret values before a log line is displayed or exported.
+	 *
+	 * The file on disk is never modified; this only protects the viewer, the
+	 * CSV export and anything pasted from them.
+	 *
+	 * @param string $line Raw log line.
+	 * @return string Line with secret values replaced by ***.
+	 */
+	public static function mask_secrets( string $line ): string {
+		$names = 'DB_PASSWORD|DB_USER|AUTH_KEY|SECURE_AUTH_KEY|LOGGED_IN_KEY|NONCE_KEY|AUTH_SALT|SECURE_AUTH_SALT|LOGGED_IN_SALT|NONCE_SALT|API_KEY|SECRET_KEY|ACCESS_TOKEN|CLIENT_SECRET';
+
+		$patterns = array(
+			'/(\b(?:' . $names . ')\b\s*[:=]\s*)([\'"])[^\'"]*\2/i',
+			'/(define\s*\(\s*[\'"](?:' . $names . ')[\'"]\s*,\s*)([\'"])[^\'"]*\2/i',
+			'/\b(Bearer\s+)[A-Za-z0-9\-._~+\/]+=*/i',
+			'/([?&](?:api_key|apikey|access_token|token|secret|password|passwd|client_secret|sig|signature|key)=)[^&\s"\']+/i',
+			'#(https?://)[^/\s:@]+:[^/\s@]+@#i',
+		);
+
+		$replacements = array(
+			'$1$2***$2',
+			'$1$2***$2',
+			'$1***',
+			'$1***',
+			'$1***:***@',
+		);
+
+		$masked = preg_replace( $patterns, $replacements, $line );
+
+		return is_string( $masked ) ? $masked : $line;
 	}
 
 	/**
