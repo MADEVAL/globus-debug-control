@@ -690,6 +690,63 @@ final class WpConfigDebugTest extends WordPressTestCase {
 	}
 
 	// -------------------------------------------------------------------------
+	// Security constants
+	// -------------------------------------------------------------------------
+
+	public function testReadConstantsDetectsSecurityToggles(): void {
+		$this->writeConfig(
+			"<?php\n" .
+			"define( 'WP_DISABLE_FATAL_ERROR_HANDLER', true );\n" .
+			"define( 'DISALLOW_FILE_EDIT', true );\n" .
+			"define( 'DISALLOW_FILE_MODS', false );\n"
+		);
+
+		$constants = \GDC_WpConfig_Debug::read_constants($this->config_path);
+
+		$this->assertTrue($constants['WP_DISABLE_FATAL_ERROR_HANDLER']['defined']);
+		$this->assertTrue($constants['WP_DISABLE_FATAL_ERROR_HANDLER']['value']);
+		$this->assertTrue($constants['DISALLOW_FILE_EDIT']['value']);
+		$this->assertFalse($constants['DISALLOW_FILE_MODS']['value']);
+		$this->assertNotSame('', $constants['DISALLOW_FILE_MODS']['hint']);
+	}
+
+	public function testSetConstantWritesSecurityToggle(): void {
+		$this->writeConfig("<?php\n// no debug constants\n");
+
+		$this->assertTrue(\GDC_WpConfig_Debug::set_constant($this->config_path, 'DISALLOW_FILE_EDIT', 'true'));
+
+		$content = (string) file_get_contents($this->config_path);
+		$this->assertStringContainsString("define( 'DISALLOW_FILE_EDIT', true );", $content);
+	}
+
+	public function testSetConstantPreservesExistingSecurityToggle(): void {
+		$this->writeConfig("<?php\ndefine( 'DISALLOW_FILE_MODS', false );\n");
+
+		$this->assertTrue(\GDC_WpConfig_Debug::set_constant($this->config_path, 'DISALLOW_FILE_MODS', 'true'));
+
+		$content = (string) file_get_contents($this->config_path);
+		$this->assertStringContainsString("define( 'DISALLOW_FILE_MODS', true );", $content);
+		$this->assertStringNotContainsString("define( 'DISALLOW_FILE_MODS', false );", $content);
+		$this->assertSame(1, substr_count($content, "define( 'DISALLOW_FILE_MODS'"));
+	}
+
+	public function testRenderListsSecurityTogglesWithHints(): void {
+		$this->writeConfig("<?php\n// no debug constants\n");
+
+		ob_start();
+		\GDC_WpConfig_Debug::render();
+		$html = (string) ob_get_clean();
+
+		foreach (['wp_disable_fatal_error_handler', 'disallow_file_edit', 'disallow_file_mods'] as $slug) {
+			$this->assertStringContainsString('gdc-wpcfg-' . $slug, $html);
+		}
+
+		$this->assertStringContainsString('Stops core from showing the recovery-mode screen', $html);
+		$this->assertStringContainsString('Removes the plugin and theme file editor', $html);
+		$this->assertStringContainsString('Blocks plugin and theme installs', $html);
+	}
+
+	// -------------------------------------------------------------------------
 	// Backups list and restore
 	// -------------------------------------------------------------------------
 

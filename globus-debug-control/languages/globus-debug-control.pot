@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T13:50:02+00:00\n"
+"POT-Creation-Date: 2026-11-30T13:52:31+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: globus-debug-control\n"
@@ -174,7 +174,7 @@ msgid "No constants supplied."
 msgstr ""
 
 #: include/abilities.php:332
-#: include/wp-config-debug.php:884
+#: include/wp-config-debug.php:920
 msgid "wp-config.php is missing or not writable."
 msgstr ""
 
@@ -1142,7 +1142,7 @@ msgid "Toggle wp-config.php constants without editing files or using FTP. Plugin
 msgstr ""
 
 #: include/trait-admin-page.php:257
-#: include/wp-config-debug.php:1272
+#: include/wp-config-debug.php:1312
 msgid "All constants"
 msgstr ""
 
@@ -1921,168 +1921,180 @@ msgstr ""
 msgid "Quick search"
 msgstr ""
 
-#: include/wp-config-debug.php:893
+#: include/wp-config-debug.php:94
+msgid "Stops core from showing the recovery-mode screen after a fatal error."
+msgstr ""
+
+#: include/wp-config-debug.php:96
+msgid "Removes the plugin and theme file editor from the admin menu."
+msgstr ""
+
+#: include/wp-config-debug.php:98
+msgid "Blocks plugin and theme installs, updates and deletions. Keep it off if you update from the admin."
+msgstr ""
+
+#: include/wp-config-debug.php:929
 msgid "Could not create a wp-config.php backup. No changes were written."
 msgstr ""
 
-#: include/wp-config-debug.php:899
+#: include/wp-config-debug.php:935
 msgid "Could not update WP_DEBUG in wp-config.php."
 msgstr ""
 
-#: include/wp-config-debug.php:907
+#: include/wp-config-debug.php:943
 msgid "Could not update WP_DEBUG_LOG in wp-config.php."
 msgstr ""
 
-#: include/wp-config-debug.php:918
+#: include/wp-config-debug.php:954
 msgid "Could not update WP_DEBUG_DISPLAY in wp-config.php."
 msgstr ""
 
-#: include/wp-config-debug.php:1046
+#: include/wp-config-debug.php:1082
 msgid "WP_DEBUG is off."
 msgstr ""
 
-#: include/wp-config-debug.php:1048
+#: include/wp-config-debug.php:1084
 msgid "WP_DEBUG_LOG is off."
 msgstr ""
 
-#: include/wp-config-debug.php:1054
+#: include/wp-config-debug.php:1090
 msgid "PHP does not report debug errors, so error filtering and test errors have no effect until WP_DEBUG is enabled."
 msgstr ""
 
-#: include/wp-config-debug.php:1056
+#: include/wp-config-debug.php:1092
 msgid "WordPress does not write debug.log on its own. The plugin can still log to the path configured below."
 msgstr ""
 
-#: include/wp-config-debug.php:1063
+#: include/wp-config-debug.php:1099
 msgid "Writes to wp-config.php after creating a backup. WP_DEBUG_DISPLAY is switched off when debug mode is enabled for the first time."
 msgstr ""
 
-#: include/wp-config-debug.php:1065
+#: include/wp-config-debug.php:1101
 msgid "wp-config.php is not writable, so the constants must be enabled manually."
 msgstr ""
 
-#: include/wp-config-debug.php:1081
+#: include/wp-config-debug.php:1117
 msgid "Enable WP_DEBUG + WP_DEBUG_LOG"
 msgstr ""
 
-#: include/wp-config-debug.php:1083
+#: include/wp-config-debug.php:1119
 msgid "Enable WP_DEBUG_LOG"
 msgstr ""
 
-#: include/wp-config-debug.php:1091
+#: include/wp-config-debug.php:1127
 msgid "Open WP_DEBUG settings"
 msgstr ""
 
-#: include/wp-config-debug.php:1116
+#: include/wp-config-debug.php:1152
 msgid "wp-config.php not found. The constants cannot be read or changed."
 msgstr ""
 
 #. translators: %s: file path
-#: include/wp-config-debug.php:1124
+#: include/wp-config-debug.php:1160
 #, php-format
 msgid "%s is not writable. Changes cannot be saved until the file permissions are fixed."
 msgstr ""
 
-#: include/wp-config-debug.php:1136
+#: include/wp-config-debug.php:1172
 msgid "wp-config.php constants"
 msgstr ""
 
-#: include/wp-config-debug.php:1141
+#: include/wp-config-debug.php:1177
 msgid "Writable"
 msgstr ""
 
-#: include/wp-config-debug.php:1141
+#: include/wp-config-debug.php:1177
 msgid "Read-only"
 msgstr ""
 
-#: include/wp-config-debug.php:1162
+#: include/wp-config-debug.php:1198
 msgid "Not defined yet. It will be added on save."
 msgstr ""
 
-#: include/wp-config-debug.php:1164
+#: include/wp-config-debug.php:1200
 msgid "Currently"
 msgstr ""
 
-#: include/wp-config-debug.php:1165
+#: include/wp-config-debug.php:1201
 msgid "ON"
 msgstr ""
 
-#: include/wp-config-debug.php:1165
+#: include/wp-config-debug.php:1201
 msgid "OFF"
 msgstr ""
 
-#: include/wp-config-debug.php:1172
+#: include/wp-config-debug.php:1212
 msgid "Custom log file path"
 msgstr ""
 
-#: include/wp-config-debug.php:1172
+#: include/wp-config-debug.php:1212
 msgid "Relative to wp-content or an absolute path. Leave empty to write to the default debug.log."
 msgstr ""
 
-#: include/wp-config-debug.php:1179
+#: include/wp-config-debug.php:1219
 msgid "e.g. custom/debug.log - leave empty for true"
 msgstr ""
 
-#: include/wp-config-debug.php:1193
+#: include/wp-config-debug.php:1233
 msgid "A timestamped backup is created before every write."
 msgstr ""
 
-#: include/wp-config-debug.php:1196
+#: include/wp-config-debug.php:1236
 msgid "Save to wp-config.php"
 msgstr ""
 
-#: include/wp-config-debug.php:1206
+#: include/wp-config-debug.php:1246
 msgid "wp-config.php backups"
 msgstr ""
 
-#: include/wp-config-debug.php:1207
+#: include/wp-config-debug.php:1247
 msgid "A copy is created before every write. Restoring replaces the current wp-config.php and keeps the other backups."
 msgstr ""
 
-#: include/wp-config-debug.php:1216
+#: include/wp-config-debug.php:1256
 msgid "No wp-config.php backups yet."
 msgstr ""
 
-#: include/wp-config-debug.php:1234
+#: include/wp-config-debug.php:1274
 msgid "Restore this backup? The current wp-config.php will be overwritten."
 msgstr ""
 
-#: include/wp-config-debug.php:1236
+#: include/wp-config-debug.php:1276
 msgid "Restore"
 msgstr ""
 
-#: include/wp-config-debug.php:1247
+#: include/wp-config-debug.php:1287
 msgid "How writes work"
 msgstr ""
 
-#: include/wp-config-debug.php:1251
+#: include/wp-config-debug.php:1291
 msgid "A backup copy named wp-config.php.gdc-backup-YYYYmmdd-HHMMSS-uuuuuu is written to wp-content/gdc-backups (protected by .htaccess). The five newest copies are kept."
 msgstr ""
 
-#: include/wp-config-debug.php:1255
+#: include/wp-config-debug.php:1295
 msgid "Commented-out defines are never touched. Only the first active define is updated."
 msgstr ""
 
-#: include/wp-config-debug.php:1259
+#: include/wp-config-debug.php:1299
 msgid "Turning a constant off writes false. The define stays in wp-config.php; nothing is deleted."
 msgstr ""
 
-#: include/wp-config-debug.php:1263
+#: include/wp-config-debug.php:1303
 msgid "Missing constants are inserted before the \"stop editing\" marker."
 msgstr ""
 
-#: include/wp-config-debug.php:1269
+#: include/wp-config-debug.php:1309
 msgid "Related screens"
 msgstr ""
 
-#: include/wp-config-debug.php:1271
+#: include/wp-config-debug.php:1311
 msgid "Error log"
 msgstr ""
 
-#: include/wp-config-debug.php:1273
+#: include/wp-config-debug.php:1313
 msgid "Plugin settings"
 msgstr ""
 
-#: include/wp-config-debug.php:1276
+#: include/wp-config-debug.php:1316
 msgid "Runtime values are read from the constants above, not from the plugin options."
 msgstr ""

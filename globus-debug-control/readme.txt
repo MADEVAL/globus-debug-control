@@ -85,13 +85,16 @@ WordPress loads plugins in alphabetical order. If another plugin throws an error
 
 = WP_DEBUG =
 
-Normally, toggling `WP_DEBUG` means SSH access, finding wp-config.php, and editing PHP constants by hand. This screen lets you flip the five most important debug constants from the admin panel:
+Normally, toggling `WP_DEBUG` means SSH access, finding wp-config.php, and editing PHP constants by hand. This screen lets you flip the debug and hardening constants from the admin panel:
 
 * `WP_DEBUG` - master debug switch
 * `WP_DEBUG_LOG` - write errors to a log file (supports a custom log path)
 * `WP_DEBUG_DISPLAY` - show errors on screen
 * `SCRIPT_DEBUG` - use unminified core JS/CSS
 * `SAVEQUERIES` - log all database queries
+* `WP_DISABLE_FATAL_ERROR_HANDLER` - skip the core recovery-mode screen
+* `DISALLOW_FILE_EDIT` - remove the plugin and theme file editor
+* `DISALLOW_FILE_MODS` - block plugin and theme installs and updates
 
 The plugin locates your `wp-config.php` automatically and patches it in place, adding the constant if it is missing or updating the existing value. A timestamped backup copy of `wp-config.php` is created before the first write, and the newest copies are listed on the same screen with a one-click restore. Commented-out defines and block-comment sections are never touched. The current status of `WP_DEBUG` is always visible as a badge in the plugin header.
 

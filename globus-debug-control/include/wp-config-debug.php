@@ -24,25 +24,40 @@ final class GDC_WpConfig_Debug {
 	private const BACKUP_DIRNAME = 'gdc-backups';
 
 	private const CONSTANTS = array(
-		'WP_DEBUG'         => array(
+		'WP_DEBUG'                       => array(
 			'type'  => 'bool',
 			'label' => 'WP_DEBUG',
 		),
-		'WP_DEBUG_LOG'     => array(
+		'WP_DEBUG_LOG'                   => array(
 			'type'  => 'bool_or_string',
 			'label' => 'WP_DEBUG_LOG',
 		),
-		'WP_DEBUG_DISPLAY' => array(
+		'WP_DEBUG_DISPLAY'               => array(
 			'type'  => 'bool',
 			'label' => 'WP_DEBUG_DISPLAY',
 		),
-		'SCRIPT_DEBUG'     => array(
+		'SCRIPT_DEBUG'                   => array(
 			'type'  => 'bool',
 			'label' => 'SCRIPT_DEBUG',
 		),
-		'SAVEQUERIES'      => array(
+		'SAVEQUERIES'                    => array(
 			'type'  => 'bool',
 			'label' => 'SAVEQUERIES',
+		),
+		'WP_DISABLE_FATAL_ERROR_HANDLER' => array(
+			'type'  => 'bool',
+			'label' => 'WP_DISABLE_FATAL_ERROR_HANDLER',
+			'hint'  => 'fatal_handler',
+		),
+		'DISALLOW_FILE_EDIT'             => array(
+			'type'  => 'bool',
+			'label' => 'DISALLOW_FILE_EDIT',
+			'hint'  => 'file_edit',
+		),
+		'DISALLOW_FILE_MODS'             => array(
+			'type'  => 'bool',
+			'label' => 'DISALLOW_FILE_MODS',
+			'hint'  => 'file_mods',
 		),
 	);
 
@@ -62,6 +77,25 @@ final class GDC_WpConfig_Debug {
 
 		if ( file_exists( $parent ) && ! file_exists( dirname( ABSPATH ) . '/wp-settings.php' ) ) {
 			return $parent;
+		}
+
+		return '';
+	}
+
+	/**
+	 * Returns the translated help text for a constant hint key.
+	 *
+	 * @param string $key Hint key from the CONSTANTS map.
+	 * @return string Translated hint, or an empty string.
+	 */
+	private static function hint_text( string $key ): string {
+		switch ( $key ) {
+			case 'fatal_handler':
+				return __( 'Stops core from showing the recovery-mode screen after a fatal error.', 'globus-debug-control' );
+			case 'file_edit':
+				return __( 'Removes the plugin and theme file editor from the admin menu.', 'globus-debug-control' );
+			case 'file_mods':
+				return __( 'Blocks plugin and theme installs, updates and deletions. Keep it off if you update from the admin.', 'globus-debug-control' );
 		}
 
 		return '';
@@ -100,6 +134,7 @@ final class GDC_WpConfig_Debug {
 					'value'   => self::parse_raw_value( $raw ),
 					'label'   => $meta['label'],
 					'type'    => $meta['type'],
+					'hint'    => self::hint_text( (string) ( $meta['hint'] ?? '' ) ),
 				);
 			} else {
 				$result[ $name ] = array(
@@ -108,6 +143,7 @@ final class GDC_WpConfig_Debug {
 					'value'   => null,
 					'label'   => $meta['label'],
 					'type'    => $meta['type'],
+					'hint'    => self::hint_text( (string) ( $meta['hint'] ?? '' ) ),
 				);
 			}
 		}
@@ -1166,6 +1202,10 @@ final class GDC_WpConfig_Debug {
 										<code><?php echo esc_html( $raw ); ?></code>
 									<?php endif; ?>
 								</div>
+
+								<?php if ( '' !== (string) ( $info['hint'] ?? '' ) ) : ?>
+									<div class="gdc-fs-2xs gdc-dim gdc-mt-1"><?php echo esc_html( (string) $info['hint'] ); ?></div>
+								<?php endif; ?>
 
 								<?php if ( 'WP_DEBUG_LOG' === $name && $writable ) : ?>
 									<label class="gdc-field gdc-mt-2h" for="gdc-wpcfg-log-path">

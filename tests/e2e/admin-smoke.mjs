@@ -156,6 +156,10 @@ try {
 	const backupRows = backupCard.locator( '.gdc-togglerow' );
 	check( 'backup card renders', ( await backupCard.count() ) === 1 );
 	check(
+		'security toggles render',
+		( await page.locator( '#gdc-wpcfg-wp_disable_fatal_error_handler, #gdc-wpcfg-disallow_file_edit, #gdc-wpcfg-disallow_file_mods' ).count() ) === 3
+	);
+	check(
 		'every backup has a restore button',
 		( await backupRows.count() ) === ( await backupCard.locator( 'button[type="submit"]' ).count() ),
 		`${ await backupRows.count() } rows`
