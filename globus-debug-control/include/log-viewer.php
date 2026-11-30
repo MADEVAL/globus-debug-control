@@ -37,6 +37,18 @@ final class GDC_Log_Viewer {
 	private const MAX_HIGHLIGHTS = 500;
 
 	/**
+	 * Code context panel: nonce, radius and read limits.
+	 */
+	private const CONTEXT_NONCE     = 'gdc_log_context';
+	private const CONTEXT_RADIUS    = 10;
+	private const CONTEXT_MAX_BYTES = 2097152;
+
+	/**
+	 * File extensions the context panel is allowed to read.
+	 */
+	private const CONTEXT_EXTENSIONS = array( 'php', 'inc', 'phtml' );
+
+	/**
 	 * Maximum number of bytes read from the end of the log for any view.
 	 *
 	 * Shared by the log viewer, the Overview line counter and the severity
@@ -177,6 +189,7 @@ final class GDC_Log_Viewer {
 	public static function register_ajax_hooks(): void {
 		add_action( 'wp_ajax_gdc_log_status', array( self::class, 'ajax_log_status' ) );
 		add_action( 'wp_ajax_gdc_generate_error', array( self::class, 'ajax_generate_error' ) );
+		add_action( 'wp_ajax_gdc_log_context', array( self::class, 'ajax_log_context' ) );
 	}
 
 	/**
@@ -262,6 +275,188 @@ final class GDC_Log_Viewer {
 		}
 
 		wp_send_json_success( array( 'type' => $type ) );
+	}
+
+	/**
+	 * Extracts a PHP file location from a log line.
+	 *
+	 * Handles `in /path/file.php on line 42`, `in /path/file.php:42` and the
+	 * shorter `/path/file.php:42` form. URLs are ignored.
+	 *
+	 * @param string $line Single log line text.
+	 * @return array{text: string, file: string, line: int}|null Location or null.
+	 */
+	public static function extract_location( string $line ): ?array {
+		$patterns = array(
+			'/\bin\s+(?P<file>(?:[A-Za-z]:[\\\\\/]|\/)[^\s"\'<>]+?\.(?:php|inc|phtml))(?::(?P<colon_line>\d+)| on line (?P<on_line>\d+))/i',
+			'/(?<![A-Za-z0-9:\/\\\\])(?P<file>(?:[A-Za-z]:[\\\\\/]|\/)[^\s"\'<>:]+?\.(?:php|inc|phtml)):(?P<path_line>\d+)/i',
+		);
+
+		foreach ( $patterns as $pattern ) {
+			if ( ! preg_match( $pattern, $line, $matches ) ) {
+				continue;
+			}
+
+			$line_number = 0;
+
+			foreach ( array( 'colon_line', 'on_line', 'path_line' ) as $group ) {
+				if ( ! empty( $matches[ $group ] ) ) {
+					$line_number = (int) $matches[ $group ];
+					break;
+				}
+			}
+
+			if ( $line_number < 1 || empty( $matches['file'] ) ) {
+				continue;
+			}
+
+			$text = (string) $matches['file'];
+
+			// Keep the visible highlight matching what the reader sees.
+			if ( ! empty( $matches['path_line'] ) ) {
+				$text .= ':' . $line_number;
+			}
+
+			return array(
+				'text' => $text,
+				'file' => (string) $matches['file'],
+				'line' => $line_number,
+			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns true when a file may be read by the context panel.
+	 *
+	 * Only readable source files inside ABSPATH or WP_CONTENT_DIR qualify. The
+	 * realpath check resolves `..`, symlinks and Windows short names first.
+	 *
+	 * @param string $path Absolute or relative file path from a log line.
+	 * @return bool
+	 */
+	public static function is_allowed_context_path( string $path ): bool {
+		$real = realpath( $path );
+
+		if ( false === $real || ! is_file( $real ) || ! is_readable( $real ) ) {
+			return false;
+		}
+
+		$extension = strtolower( (string) pathinfo( $real, PATHINFO_EXTENSION ) );
+
+		if ( ! in_array( $extension, self::CONTEXT_EXTENSIONS, true ) ) {
+			return false;
+		}
+
+		$normalize = static function ( string $value ): string {
+			$value = str_replace( '\\', '/', $value );
+
+			return DIRECTORY_SEPARATOR === '\\' ? strtolower( $value ) : $value;
+		};
+
+		$target = $normalize( $real ) . '/';
+		$roots  = array( ABSPATH, WP_CONTENT_DIR );
+
+		foreach ( $roots as $root ) {
+			$real_root = realpath( $root );
+
+			if ( false === $real_root ) {
+				continue;
+			}
+
+			$prefix = $normalize( $real_root ) . '/';
+
+			if ( 0 === strpos( $target, $prefix ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Returns the source lines around a location.
+	 *
+	 * @param string $file Absolute path from the log line.
+	 * @param int    $line Target line, 1-based.
+	 * @return array<string, mixed>|\WP_Error Context payload or an error.
+	 */
+	public static function read_context( string $file, int $line ) {
+		if ( $line < 1 ) {
+			return new \WP_Error( 'gdc_context_invalid_line', __( 'Invalid line number.', 'globus-debug-control' ) );
+		}
+
+		if ( ! self::is_allowed_context_path( $file ) ) {
+			return new \WP_Error( 'gdc_context_forbidden', __( 'This file is outside the allowed WordPress directories.', 'globus-debug-control' ), array( 'status' => 403 ) );
+		}
+
+		$size = @filesize( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Unreadable files are reported below.
+
+		if ( false !== $size && $size > self::CONTEXT_MAX_BYTES ) {
+			return new \WP_Error( 'gdc_context_too_large', __( 'The file is too large to show a context window.', 'globus-debug-control' ) );
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file -- Reading a local source file for the admin context panel.
+		$source = @file( $file, FILE_IGNORE_NEW_LINES );
+
+		if ( false === $source ) {
+			return new \WP_Error( 'gdc_context_unreadable', __( 'The file could not be read.', 'globus-debug-control' ) );
+		}
+
+		$count = count( $source );
+
+		if ( $line > $count ) {
+			return new \WP_Error( 'gdc_context_out_of_range', __( 'The requested line is outside the file.', 'globus-debug-control' ) );
+		}
+
+		$start = max( 1, $line - self::CONTEXT_RADIUS );
+		$end   = min( $count, $line + self::CONTEXT_RADIUS );
+		$lines = array();
+		for ( $number = $start; $number <= $end; $number++ ) {
+			$lines[] = array(
+				'n'       => $number,
+				'text'    => (string) $source[ $number - 1 ],
+				'current' => $number === $line,
+			);
+		}
+
+		return array(
+			'file'  => $file,
+			'line'  => $line,
+			'start' => $start,
+			'end'   => $end,
+			'total' => $count,
+			'lines' => $lines,
+		);
+	}
+
+	/**
+	 * AJAX handler: returns the source context around a log file location.
+	 */
+	public static function ajax_log_context(): void {
+		check_ajax_referer( self::CONTEXT_NONCE );
+
+		if ( ! current_user_can( \Globus_Debug_Control::manage_capability() ) ) {
+			wp_send_json_error( array( 'message' => __( 'Forbidden', 'globus-debug-control' ) ), 403 );
+		}
+
+		$file = isset( $_POST['file'] ) ? sanitize_text_field( wp_unslash( $_POST['file'] ) ) : '';
+		$line = isset( $_POST['line'] ) ? (int) $_POST['line'] : 0;
+
+		if ( '' === $file ) {
+			wp_send_json_error( array( 'message' => __( 'No file was provided.', 'globus-debug-control' ) ), 400 );
+		}
+
+		$context = self::read_context( $file, $line );
+
+		if ( is_wp_error( $context ) ) {
+			$error_data = $context->get_error_data();
+			$status     = is_array( $error_data ) && isset( $error_data['status'] ) ? (int) $error_data['status'] : 400;
+			wp_send_json_error( array( 'message' => $context->get_error_message() ), $status );
+		}
+
+		wp_send_json_success( $context );
 	}
 
 	/**
@@ -352,6 +547,11 @@ final class GDC_Log_Viewer {
 					'suppressedTypes' => $suppressed_types,
 					'query'           => $filters['q'],
 					'maxHighlights'   => self::MAX_HIGHLIGHTS,
+					'contextNonce'    => wp_create_nonce( self::CONTEXT_NONCE ),
+					'contextLabels'   => array(
+						'loading' => __( 'Loading code context...', 'globus-debug-control' ),
+						'error'   => __( 'Could not load the file context.', 'globus-debug-control' ),
+					),
 				)
 			);
 			?>
@@ -575,15 +775,29 @@ final class GDC_Log_Viewer {
 				$text_lines = array();
 				foreach ( $lines as $i => $line ) {
 					$text_lines[] = $line;
-					if ( '' !== trim( $line ) ) {
-						$cls = self::classify_line( $line );
-						if ( 'gdc-log-info' !== $cls ) {
-							$line_data[] = array(
-								'l' => $i,
-								'c' => $cls,
-							);
-						}
+
+					if ( '' === trim( $line ) ) {
+						continue;
 					}
+
+					$cls        = self::classify_line( $line );
+					$location   = self::extract_location( $line );
+					$is_visible = 'gdc-log-info' !== $cls || null !== $location;
+
+					if ( ! $is_visible ) {
+						continue;
+					}
+
+					$entry = array(
+						'l' => $i,
+						'c' => $cls,
+					);
+
+					if ( null !== $location ) {
+						$entry['loc'] = $location;
+					}
+
+					$line_data[] = $entry;
 				}
 				?>
 				<div class="gdc-console" id="gdc-log-wrap">
@@ -658,6 +872,21 @@ final class GDC_Log_Viewer {
 					?>
 				</div>
 			<?php endif; ?>
+
+			<div class="gdc-modal-overlay" id="gdc-context-modal" hidden>
+				<div class="gdc-modal" role="dialog" aria-modal="true" aria-labelledby="gdc-context-title">
+					<div class="gdc-modal-header">
+						<h3 class="gdc-modal-title" id="gdc-context-title"><?php esc_html_e( 'Code context', 'globus-debug-control' ); ?></h3>
+						<button type="button" class="gdc-btn gdc-btn--ghost gdc-btn--icon" data-gdc-context-close aria-label="<?php esc_attr_e( 'Close', 'globus-debug-control' ); ?>">
+							<?php echo GDC_UI::icon( 'x', 'gdc-ico--sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+						</button>
+					</div>
+					<div class="gdc-modal-body gdc-context-body">
+						<div class="gdc-context-path gdc-mono" id="gdc-context-path"></div>
+						<div class="gdc-context-code gdc-mono" id="gdc-context-code" role="region" aria-live="polite"></div>
+					</div>
+				</div>
+			</div>
 		</div>
 		<?php
 	}

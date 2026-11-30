@@ -29,6 +29,30 @@
 					JSON.parse( lineDataEl.textContent || '[]' ).forEach(
 						function ( item ) {
 							cm.addLineClass( item.l, 'wrap', item.c );
+
+							if ( ! item.loc || ! item.loc.text ) {
+								return;
+							}
+
+							var lineText = cm.getLine( item.l ) || '';
+							var start    = lineText.indexOf( item.loc.text );
+
+							if ( start === -1 ) {
+								return;
+							}
+
+							cm.markText(
+								{ line: item.l, ch: start },
+								{ line: item.l, ch: start + String( item.loc.text ).length },
+								{
+									className: 'gdc-log-loc',
+									attributes: {
+										'data-gdc-file': String( item.loc.file ),
+										'data-gdc-line': String( item.loc.line ),
+										title: String( item.loc.file ) + ':' + String( item.loc.line )
+									}
+								}
+							);
 						}
 					);
 			}
@@ -80,6 +104,140 @@
 				);
 			}
 		}
+
+		// Log Viewer: file:line context panel.
+		var contextModal = document.getElementById( 'gdc-context-modal' );
+		if ( contextModal && typeof gdcLog !== 'undefined' && gdcLog.contextNonce ) {
+			var contextCode    = document.getElementById( 'gdc-context-code' );
+			var contextPath    = document.getElementById( 'gdc-context-path' );
+			var contextTrigger = null;
+			var labels         = gdcLog.contextLabels || {};
+
+			function closeContext() {
+				contextModal.hidden = true;
+
+				if ( contextTrigger && typeof contextTrigger.focus === 'function' ) {
+					contextTrigger.focus();
+				} else if ( logArea && typeof logArea.focus === 'function' ) {
+					logArea.focus();
+				}
+			}
+
+			function renderContext( data ) {
+				contextPath.textContent = String( data.file ) + ':' + String( data.line );
+				contextCode.textContent = '';
+
+				( data.lines || [] ).forEach(
+					function ( row ) {
+						var line = document.createElement( 'div' );
+						line.className = 'gdc-context-line' + ( row.current ? ' is-current' : '' );
+
+						var number = document.createElement( 'span' );
+						number.className = 'gdc-context-n';
+						number.textContent = String( row.n );
+
+						var text = document.createElement( 'span' );
+						text.className = 'gdc-context-t';
+						text.textContent = String( row.text );
+
+						line.appendChild( number );
+						line.appendChild( text );
+						contextCode.appendChild( line );
+					}
+				);
+
+				var current = contextCode.querySelector( '.is-current' );
+
+				if ( current && typeof current.scrollIntoView === 'function' ) {
+					current.scrollIntoView( { block: 'center' } );
+				}
+			}
+
+			function openContext( file, line, trigger ) {
+				if ( ! file || ! line ) {
+					return;
+				}
+
+				contextTrigger          = trigger || null;
+				contextModal.hidden     = false;
+				contextPath.textContent = file + ':' + line;
+				contextCode.textContent = labels.loading || 'Loading code context...';
+
+				var body = new FormData();
+				body.append( 'action', 'gdc_log_context' );
+				body.append( '_ajax_nonce', gdcLog.contextNonce );
+				body.append( 'file', file );
+				body.append( 'line', String( line ) );
+
+				fetch( gdcLog.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
+					.then( function ( response ) { return response.json(); } )
+					.then(
+						function ( resp ) {
+							if ( ! resp || ! resp.success ) {
+								contextCode.textContent =
+									( resp && resp.data && resp.data.message ) ||
+									labels.error ||
+									'Could not load the file context.';
+								return;
+							}
+
+							renderContext( resp.data );
+						}
+					)
+					.catch( function () {
+						contextCode.textContent = labels.error || 'Could not load the file context.';
+					} );
+
+				var closeBtn = contextModal.querySelector( '[data-gdc-context-close]' );
+
+				if ( closeBtn ) {
+					closeBtn.focus();
+				}
+			}
+
+			document.querySelectorAll( '[data-gdc-context-close]' ).forEach(
+				function ( btn ) {
+					btn.addEventListener( 'click', closeContext );
+				}
+			);
+
+			contextModal.addEventListener(
+				'click',
+				function ( event ) {
+					if ( event.target === contextModal ) {
+						closeContext();
+					}
+				}
+			);
+
+			document.addEventListener(
+				'keydown',
+				function ( event ) {
+					if ( ! contextModal.hidden && event.key === 'Escape' ) {
+						closeContext();
+					}
+				}
+			);
+
+			document.addEventListener(
+				'click',
+				function ( event ) {
+					var mark = event.target.closest ? event.target.closest( '.gdc-log-loc' ) : null;
+
+					if ( ! mark ) {
+						return;
+					}
+
+					event.preventDefault();
+					openContext(
+						mark.getAttribute( 'data-gdc-file' ),
+						parseInt( mark.getAttribute( 'data-gdc-line' ), 10 ),
+						mark
+					);
+				}
+			);
+		}
+
 		// Log Viewer: Generate test error
 		var genBtn = document.getElementById( 'gdc-generate-error' );
 		if ( genBtn && typeof gdcLog !== 'undefined' ) {

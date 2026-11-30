@@ -1128,6 +1128,286 @@ final class LogViewerTest extends WordPressTestCase {
 		$this->assertStringContainsString('1 / 2', $html);
 	}
 
+	// -------------------------------------------------------------------------
+	// extract_location()
+	// -------------------------------------------------------------------------
+
+	public function testExtractLocationFromOnLineSyntax(): void {
+		$location = \GDC_Log_Viewer::extract_location(
+			'[30-Nov-2026] PHP Fatal error: Call to undefined function in /var/www/html/wp-content/plugins/demo/a.php on line 42'
+		);
+
+		$this->assertSame(
+			[
+				'text' => '/var/www/html/wp-content/plugins/demo/a.php',
+				'file' => '/var/www/html/wp-content/plugins/demo/a.php',
+				'line' => 42,
+			],
+			$location
+		);
+	}
+
+	public function testExtractLocationFromColonSyntax(): void {
+		$location = \GDC_Log_Viewer::extract_location(
+			'[30-Nov-2026] PHP Warning: something in /var/www/html/wp-content/plugins/demo/a.php:15'
+		);
+
+		$this->assertSame('/var/www/html/wp-content/plugins/demo/a.php', $location['file']);
+		$this->assertSame(15, $location['line']);
+	}
+
+	public function testExtractLocationWithoutInKeyword(): void {
+		$location = \GDC_Log_Viewer::extract_location('Stack trace: /var/www/html/wp-content/a.php:77');
+
+		$this->assertSame('/var/www/html/wp-content/a.php:77', $location['text']);
+		$this->assertSame(77, $location['line']);
+	}
+
+	public function testExtractLocationFromWindowsPath(): void {
+		$location = \GDC_Log_Viewer::extract_location(
+			'[30-Nov-2026] PHP Fatal error: boom in D:\\site\\wp-content\\plugins\\demo\\a.php on line 9'
+		);
+
+		$this->assertSame('D:\\site\\wp-content\\plugins\\demo\\a.php', $location['file']);
+		$this->assertSame(9, $location['line']);
+	}
+
+	public function testExtractLocationIgnoresUrlsAndLinesWithoutNumbers(): void {
+		$this->assertNull(\GDC_Log_Viewer::extract_location('Request to https://example.test/file.php:10 failed'));
+		$this->assertNull(\GDC_Log_Viewer::extract_location('Something in /var/www/html/wp-content/a.php broke'));
+	}
+
+	// -------------------------------------------------------------------------
+	// is_allowed_context_path()
+	// -------------------------------------------------------------------------
+
+	private function context_file(string $suffix, string $contents): string {
+		$path = $this->runtimePath($suffix);
+		$dir  = dirname($path);
+
+		if (! is_dir($dir)) {
+			mkdir($dir, 0777, true);
+		}
+
+		file_put_contents($path, $contents);
+
+		return $path;
+	}
+
+	public function testContextPathAllowsFilesInsideWpContent(): void {
+		$file = $this->context_file('wp-content/plugins/demo/context.php', "<?php\n");
+
+		$this->assertTrue(\GDC_Log_Viewer::is_allowed_context_path($file));
+	}
+
+	public function testContextPathAllowsFilesInsideAbspath(): void {
+		$file = $this->context_file('wordpress/wp-includes/context.php', "<?php\n");
+
+		$this->assertTrue(\GDC_Log_Viewer::is_allowed_context_path($file));
+	}
+
+	public function testContextPathRejectsFilesOutsideWordPress(): void {
+		$file = $this->context_file('outside.php', "<?php\n");
+
+		$this->assertFalse(\GDC_Log_Viewer::is_allowed_context_path($file));
+	}
+
+	public function testContextPathRejectsTraversalOutsideRoots(): void {
+		$this->context_file('outside.php', "<?php\n");
+		$path = WP_CONTENT_DIR . '/../outside.php';
+
+		$this->assertFalse(\GDC_Log_Viewer::is_allowed_context_path($path));
+	}
+
+	public function testContextPathRejectsNonSourceExtensions(): void {
+		$file = $this->context_file('wp-content/plugins/demo/readme.txt', 'text');
+
+		$this->assertFalse(\GDC_Log_Viewer::is_allowed_context_path($file));
+	}
+
+	public function testContextPathRejectsMissingFile(): void {
+		$this->assertFalse(\GDC_Log_Viewer::is_allowed_context_path($this->runtimePath('wp-content/missing.php')));
+	}
+
+	// -------------------------------------------------------------------------
+	// read_context()
+	// -------------------------------------------------------------------------
+
+	private function context_source_file(int $lines = 30): string {
+		$contents = [];
+
+		for ($i = 1; $i <= $lines; $i++) {
+			$contents[] = "// line $i";
+		}
+
+		return $this->context_file('wp-content/plugins/demo/source.php', implode("\n", $contents) . "\n");
+	}
+
+	public function testReadContextReturnsTenLinesAroundTarget(): void {
+		$context = \GDC_Log_Viewer::read_context($this->context_source_file(), 15);
+
+		$this->assertFalse(is_wp_error($context));
+		$this->assertSame(5, $context['start']);
+		$this->assertSame(25, $context['end']);
+		$this->assertSame(30, $context['total']);
+		$this->assertCount(21, $context['lines']);
+		$this->assertSame(15, $context['lines'][10]['n']);
+		$this->assertTrue($context['lines'][10]['current']);
+		$this->assertSame('// line 15', $context['lines'][10]['text']);
+	}
+
+	public function testReadContextClampsAtStartAndEnd(): void {
+		$file = $this->context_source_file();
+
+		$first = \GDC_Log_Viewer::read_context($file, 1);
+		$this->assertSame(1, $first['start']);
+		$this->assertSame(11, $first['end']);
+		$this->assertCount(11, $first['lines']);
+
+		$last = \GDC_Log_Viewer::read_context($file, 30);
+		$this->assertSame(20, $last['start']);
+		$this->assertSame(30, $last['end']);
+		$this->assertCount(11, $last['lines']);
+	}
+
+	public function testReadContextRejectsLineBeyondFile(): void {
+		$context = \GDC_Log_Viewer::read_context($this->context_source_file(), 31);
+
+		$this->assertTrue(is_wp_error($context));
+		$this->assertSame('gdc_context_out_of_range', $context->get_error_code());
+	}
+
+	public function testReadContextRejectsZeroLine(): void {
+		$context = \GDC_Log_Viewer::read_context($this->context_source_file(), 0);
+
+		$this->assertTrue(is_wp_error($context));
+		$this->assertSame('gdc_context_invalid_line', $context->get_error_code());
+	}
+
+	public function testReadContextRejectsForbiddenFile(): void {
+		$context = \GDC_Log_Viewer::read_context($this->context_file('outside.php', "<?php\n"), 1);
+
+		$this->assertTrue(is_wp_error($context));
+		$this->assertSame('gdc_context_forbidden', $context->get_error_code());
+	}
+
+	public function testReadContextRejectsOversizedFile(): void {
+		$file = $this->runtimePath('wp-content/plugins/demo/huge.php');
+		mkdir(dirname($file), 0777, true);
+
+		$handle = fopen($file, 'w');
+		fseek($handle, 2 * 1024 * 1024 + 10);
+		fwrite($handle, "\n");
+		fclose($handle);
+
+		$context = \GDC_Log_Viewer::read_context($file, 1);
+
+		$this->assertTrue(is_wp_error($context));
+		$this->assertSame('gdc_context_too_large', $context->get_error_code());
+	}
+
+	// -------------------------------------------------------------------------
+	// ajax_log_context()
+	// -------------------------------------------------------------------------
+
+	public function testAjaxLogContextReturnsSourceWindow(): void {
+		$file = $this->context_source_file();
+
+		$_POST['file']        = $file;
+		$_POST['line']        = '3';
+		$_POST['_ajax_nonce'] = 'test_nonce';
+
+		try {
+			\GDC_Log_Viewer::ajax_log_context();
+		} catch (\GDC_Test_WpDieException $e) {
+		}
+
+		$response = $GLOBALS['gdc_test_state']['json_response'];
+
+		$this->assertTrue($response['success']);
+		$this->assertSame($file, $response['data']['file']);
+		$this->assertSame(3, $response['data']['line']);
+		$this->assertCount(13, $response['data']['lines']);
+	}
+
+	public function testAjaxLogContextRejectsForbiddenFile(): void {
+		$_POST['file']        = $this->context_file('outside.php', "<?php\n");
+		$_POST['line']        = '1';
+		$_POST['_ajax_nonce'] = 'test_nonce';
+
+		try {
+			\GDC_Log_Viewer::ajax_log_context();
+		} catch (\GDC_Test_WpDieException $e) {
+		}
+
+		$response = $GLOBALS['gdc_test_state']['json_response'];
+
+		$this->assertFalse($response['success']);
+		$this->assertSame(403, $GLOBALS['gdc_test_state']['json_status']);
+	}
+
+	public function testAjaxLogContextRequiresCapability(): void {
+		$GLOBALS['gdc_test_state']['current_user_can'] = false;
+
+		$_POST['file']        = $this->context_source_file();
+		$_POST['line']        = '1';
+		$_POST['_ajax_nonce'] = 'test_nonce';
+
+		try {
+			\GDC_Log_Viewer::ajax_log_context();
+		} catch (\GDC_Test_WpDieException $e) {
+		}
+
+		$response = $GLOBALS['gdc_test_state']['json_response'];
+
+		$this->assertFalse($response['success']);
+		$this->assertSame(403, $GLOBALS['gdc_test_state']['json_status']);
+	}
+
+	public function testAjaxLogContextRejectsMissingFileParameter(): void {
+		$_POST['line']        = '1';
+		$_POST['_ajax_nonce'] = 'test_nonce';
+
+		try {
+			\GDC_Log_Viewer::ajax_log_context();
+		} catch (\GDC_Test_WpDieException $e) {
+		}
+
+		$response = $GLOBALS['gdc_test_state']['json_response'];
+
+		$this->assertFalse($response['success']);
+		$this->assertSame(400, $GLOBALS['gdc_test_state']['json_status']);
+	}
+
+	// -------------------------------------------------------------------------
+	// Render: context links
+	// -------------------------------------------------------------------------
+
+	public function testRenderEmbedsLocationDataAndContextModal(): void {
+		$file = $this->runtimePath('wp-content/plugins/demo/source.php');
+
+		$html = $this->write_log_and_render(
+			'[30-Nov-2026 15:32:00 UTC] PHP Fatal error: boom in ' . $file . " on line 12\n"
+		);
+
+		$this->assertStringContainsString('gdc-context-modal', $html);
+		$this->assertStringContainsString('gdc-context-code', $html);
+		$this->assertStringContainsString('"contextNonce"', $html);
+		$this->assertStringContainsString('"loc"', $html);
+		$this->assertStringContainsString('"line":12', $html);
+	}
+
+	public function testRenderIncludesInfoLinesThatCarryALocation(): void {
+		$file = $this->runtimePath('wp-content/plugins/demo/source.php');
+
+		$html = $this->write_log_and_render(
+			'Plain message mentioning ' . $file . ":8 without severity prefix\n"
+		);
+
+		$this->assertStringContainsString('"loc"', $html);
+		$this->assertStringContainsString('"line":8', $html);
+	}
+
 	private function attribute_value(string $html, string $attribute): string {
 		if (preg_match('/' . preg_quote($attribute, '/') . '="([^"]*)"/', $html, $matches)) {
 			return $matches[1];

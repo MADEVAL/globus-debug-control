@@ -116,7 +116,7 @@ All abilities require the `manage_options` capability. The early-loader dropin i
 
 = Error Log =
 
-Your debug.log file can grow to hundreds of megabytes without you noticing. This screen displays it directly in the admin panel using a CodeMirror editor with line numbers. Lines are color-coded by severity: fatal/parse errors, warnings, notices, deprecations, and cron-related messages. A search box highlights every match, and severity plus date-range filters narrow the view before pagination. The log is paginated (200 lines per page), supports live polling for new entries, and can be downloaded or cleared with one click. Large log files (over 2 MB) are read from the tail to keep memory usage low. When `WP_DEBUG` is off, the screen explains why no new lines arrive, disables the test-error generator, and offers a one-click fix that writes the debug constants to `wp-config.php`.
+Your debug.log file can grow to hundreds of megabytes without you noticing. This screen displays it directly in the admin panel using a CodeMirror editor with line numbers. Lines are color-coded by severity: fatal/parse errors, warnings, notices, deprecations, and cron-related messages. A search box highlights every match, severity plus date-range filters narrow the view before pagination, and clicking a `file:line` location opens ten lines of source around it. The log is paginated (200 lines per page), supports live polling for new entries, and can be downloaded or cleared with one click. Large log files (over 2 MB) are read from the tail to keep memory usage low. When `WP_DEBUG` is off, the screen explains why no new lines arrive, disables the test-error generator, and offers a one-click fix that writes the debug constants to `wp-config.php`.
 
 = Cron Tasks =
 

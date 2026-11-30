@@ -194,6 +194,26 @@ try {
 	check( 'reset clears the query', ! page.url().includes( 'logq=' ) );
 	check( 'reset clears the input', ( await page.inputValue( '#gdc-log-search' ) ) === '' );
 
+	console.log( '\nLog context panel' );
+
+	const locationMarks = page.locator( '.gdc-log-loc' );
+
+	if ( ( await locationMarks.count() ) > 0 ) {
+		await locationMarks.first().click();
+		await page.waitForTimeout( 900 );
+
+		check( 'context modal opens', ( await page.locator( '#gdc-context-modal:not([hidden])' ).count() ) === 1 );
+		check( 'context rows render', ( await page.locator( '.gdc-context-line' ).count() ) > 0 );
+		check( 'current line is marked', ( await page.locator( '.gdc-context-line.is-current' ).count() ) === 1 );
+		check( 'context path is shown', ( ( await page.locator( '#gdc-context-path' ).textContent() ) || '' ).includes( ':' ) );
+
+		await page.keyboard.press( 'Escape' );
+		await page.waitForTimeout( 250 );
+		check( 'Escape closes the context modal', ( await page.locator( '#gdc-context-modal[hidden]' ).count() ) === 1 );
+	} else {
+		console.log( '  skip context panel - log has no file:line locations' );
+	}
+
 	console.log( '\nMaster switch' );
 
 	await gotoPage( page, 'overview' );

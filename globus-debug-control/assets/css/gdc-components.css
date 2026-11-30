@@ -54,6 +54,64 @@
 	box-shadow: 0 0 0 1px rgba(240, 195, 60, .25);
 }
 
+.gdc-console .gdc-log-loc {
+	color: #7cc4ff;
+	text-decoration: underline;
+	text-decoration-style: dotted;
+	text-underline-offset: 2px;
+	cursor: pointer;
+}
+
+.gdc-console .gdc-log-loc:hover {
+	color: #b6dcff;
+	background: rgba(114, 174, 230, .14);
+	border-radius: 2px;
+}
+
+/* Code context panel opened from a file:line location. */
+.gdc-context-body { padding-top: var(--gdc-sp-3); }
+
+.gdc-context-path {
+	font-size: var(--gdc-fs-2xs);
+	color: var(--gdc-tx2);
+	margin-bottom: var(--gdc-sp-2);
+	word-break: break-all;
+}
+
+.gdc-context-code {
+	background: #1e1e1e;
+	border: 1px solid var(--gdc-line);
+	border-radius: var(--gdc-r-md);
+	max-height: 55vh;
+	overflow: auto;
+	padding: var(--gdc-sp-2) 0;
+}
+
+.gdc-context-line {
+	display: flex;
+	gap: var(--gdc-sp-2);
+	padding: 0 var(--gdc-sp-3);
+	line-height: 1.6;
+	font-size: 12px;
+}
+
+.gdc-context-line.is-current {
+	background: rgba(240, 195, 60, .14);
+	box-shadow: inset 2px 0 0 #f0c33c;
+}
+
+.gdc-context-n {
+	flex: 0 0 48px;
+	text-align: right;
+	color: #4a5568;
+	user-select: none;
+}
+
+.gdc-context-t {
+	white-space: pre;
+	color: #abb2bf;
+}
+
 /* ------------------------------------------------------------
    Log filters: search, severity, date range
    ------------------------------------------------------------ */

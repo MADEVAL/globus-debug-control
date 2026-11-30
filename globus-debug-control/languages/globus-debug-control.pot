@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T13:29:00+00:00\n"
+"POT-Creation-Date: 2026-11-30T13:35:50+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: globus-debug-control\n"
@@ -645,7 +645,7 @@ msgid "Start capturing"
 msgstr ""
 
 #: include/http-log.php:354
-#: include/log-viewer.php:448
+#: include/log-viewer.php:648
 msgid "Clear log"
 msgstr ""
 
@@ -677,27 +677,64 @@ msgstr ""
 msgid "Transport"
 msgstr ""
 
-#: include/log-viewer.php:106
+#: include/log-viewer.php:118
 msgid "Insufficient permissions."
 msgstr ""
 
-#: include/log-viewer.php:112
+#: include/log-viewer.php:124
 msgid "Log file not found."
 msgstr ""
 
-#: include/log-viewer.php:365
+#: include/log-viewer.php:387
+msgid "Invalid line number."
+msgstr ""
+
+#: include/log-viewer.php:391
+msgid "This file is outside the allowed WordPress directories."
+msgstr ""
+
+#: include/log-viewer.php:397
+msgid "The file is too large to show a context window."
+msgstr ""
+
+#: include/log-viewer.php:404
+msgid "The file could not be read."
+msgstr ""
+
+#: include/log-viewer.php:410
+msgid "The requested line is outside the file."
+msgstr ""
+
+#: include/log-viewer.php:441
+#: include/trait-admin-settings.php:57
+msgid "Forbidden"
+msgstr ""
+
+#: include/log-viewer.php:448
+msgid "No file was provided."
+msgstr ""
+
+#: include/log-viewer.php:552
+msgid "Loading code context..."
+msgstr ""
+
+#: include/log-viewer.php:553
+msgid "Could not load the file context."
+msgstr ""
+
+#: include/log-viewer.php:565
 msgid "Copy log path"
 msgstr ""
 
 #. translators: 1: matching log lines, 2: all log lines in the tail window
-#: include/log-viewer.php:375
+#: include/log-viewer.php:575
 #, php-format
 msgid "%1$s of %2$s lines"
 msgstr ""
 
 #. translators: %s: number of log lines
-#: include/log-viewer.php:384
-#: include/log-viewer.php:611
+#: include/log-viewer.php:584
+#: include/log-viewer.php:825
 #: include/ui/partials/overview-tab.php:112
 #, php-format
 msgid "%s line"
@@ -705,150 +742,160 @@ msgid_plural "%s lines"
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/log-viewer.php:392
+#: include/log-viewer.php:592
 msgid "Log file does not exist."
 msgstr ""
 
-#: include/log-viewer.php:400
+#: include/log-viewer.php:600
 msgid "Word wrap"
 msgstr ""
 
-#: include/log-viewer.php:413
+#: include/log-viewer.php:613
 msgid "Download"
 msgstr ""
 
-#: include/log-viewer.php:423
+#: include/log-viewer.php:623
 msgid "Test error"
 msgstr ""
 
-#: include/log-viewer.php:430
+#: include/log-viewer.php:630
 msgid "Enable WP_DEBUG and error logging first."
 msgstr ""
 
-#: include/log-viewer.php:432
+#: include/log-viewer.php:632
 msgid "Generate"
 msgstr ""
 
-#: include/log-viewer.php:436
+#: include/log-viewer.php:636
 msgid "Auto-refresh when log file changes"
 msgstr ""
 
-#: include/log-viewer.php:438
+#: include/log-viewer.php:638
 msgid "Live tail"
 msgstr ""
 
-#: include/log-viewer.php:446
+#: include/log-viewer.php:646
 msgid "Clear the log file?"
 msgstr ""
 
-#: include/log-viewer.php:463
+#: include/log-viewer.php:663
 #: include/ui/partials/header.php:42
 #: include/ui/partials/palette.php:13
 msgid "Search"
 msgstr ""
 
-#: include/log-viewer.php:470
+#: include/log-viewer.php:670
 msgid "Message, file or function"
 msgstr ""
 
-#: include/log-viewer.php:475
+#: include/log-viewer.php:675
 msgid "Severity"
 msgstr ""
 
-#: include/log-viewer.php:479
+#: include/log-viewer.php:679
 msgid "All severities"
 msgstr ""
 
-#: include/log-viewer.php:480
+#: include/log-viewer.php:680
 msgid "Fatal / parse"
 msgstr ""
 
-#: include/log-viewer.php:481
+#: include/log-viewer.php:681
 msgid "Errors"
 msgstr ""
 
-#: include/log-viewer.php:482
+#: include/log-viewer.php:682
 msgid "Warnings"
 msgstr ""
 
-#: include/log-viewer.php:483
+#: include/log-viewer.php:683
 msgid "Notices"
 msgstr ""
 
-#: include/log-viewer.php:484
+#: include/log-viewer.php:684
 msgid "Deprecated"
 msgstr ""
 
-#: include/log-viewer.php:485
+#: include/log-viewer.php:685
 msgid "Cron"
 msgstr ""
 
-#: include/log-viewer.php:486
+#: include/log-viewer.php:686
 msgid "Info"
 msgstr ""
 
-#: include/log-viewer.php:497
+#: include/log-viewer.php:697
 msgid "From"
 msgstr ""
 
-#: include/log-viewer.php:508
+#: include/log-viewer.php:708
 msgid "To"
 msgstr ""
 
-#: include/log-viewer.php:520
+#: include/log-viewer.php:720
 msgid "Filter"
 msgstr ""
 
-#: include/log-viewer.php:525
+#: include/log-viewer.php:725
 msgid "Reset"
 msgstr ""
 
-#: include/log-viewer.php:534
+#: include/log-viewer.php:734
 msgid "Test errors are disabled because WP_DEBUG or error logging is off. Enable both to confirm that log writing works."
 msgstr ""
 
-#: include/log-viewer.php:551
+#: include/log-viewer.php:751
 msgid "Last fatal error:"
 msgstr ""
 
-#: include/log-viewer.php:568
+#: include/log-viewer.php:768
 msgid "The log file is larger than the render limit - only the last 2 MB are shown. Download the full file to inspect everything."
 msgstr ""
 
 #. translators: 1: matching log lines, 2: all log lines in the tail window
-#: include/log-viewer.php:602
+#: include/log-viewer.php:816
 #, php-format
 msgid "%1$s of %2$s lines match"
 msgstr ""
 
-#: include/log-viewer.php:620
+#: include/log-viewer.php:834
 #: include/transient-viewer.php:547
 msgid "Previous page"
 msgstr ""
 
-#: include/log-viewer.php:626
+#: include/log-viewer.php:840
 #: include/transient-viewer.php:552
 msgid "Next page"
 msgstr ""
 
-#: include/log-viewer.php:638
+#: include/log-viewer.php:852
 msgid "No log lines match the current filters."
 msgstr ""
 
-#: include/log-viewer.php:640
+#: include/log-viewer.php:854
 msgid "Log file is empty. WP_DEBUG is off, so PHP does not report new errors."
 msgstr ""
 
-#: include/log-viewer.php:642
+#: include/log-viewer.php:856
 msgid "Log file is empty. Error logging is disabled in the plugin settings."
 msgstr ""
 
-#: include/log-viewer.php:644
+#: include/log-viewer.php:858
 msgid "Log file is empty."
 msgstr ""
 
-#: include/log-viewer.php:653
+#: include/log-viewer.php:867
 msgid "Reset filters"
+msgstr ""
+
+#: include/log-viewer.php:879
+msgid "Code context"
+msgstr ""
+
+#: include/log-viewer.php:880
+#: include/trait-admin-page.php:462
+#: include/ui/partials/palette.php:17
+msgid "Close"
 msgstr ""
 
 #: include/options-viewer.php:135
@@ -1097,11 +1144,6 @@ msgstr ""
 msgid "Confirm"
 msgstr ""
 
-#: include/trait-admin-page.php:462
-#: include/ui/partials/palette.php:17
-msgid "Close"
-msgstr ""
-
 #: include/trait-admin-page.php:463
 msgid "Copied to clipboard."
 msgstr ""
@@ -1178,10 +1220,6 @@ msgstr ""
 
 #: include/trait-admin-page.php:509
 msgid "Log file could not be cleared. Check file permissions."
-msgstr ""
-
-#: include/trait-admin-settings.php:57
-msgid "Forbidden"
 msgstr ""
 
 #: include/trait-admin-settings.php:63
