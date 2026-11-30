@@ -12,14 +12,10 @@
 
 	<button type="button" class="gdc-search" id="gdc-search" aria-label="Open settings search">
 		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>		<span class="gdc-search-label">Find a setting or screen... (or press Ctrl K)</span>
-		<span class="gdc-chip gdc-chip--kbd">Ctrl K</span>
+		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
 	</button>
 
 	<div class="gdc-plughead-right">
-		<a class="gdc-btn gdc-btn--ghost gdc-btn--icon" href="https://example.com/wp-admin/admin.php?page=gdc-log" title="Error Log" aria-label="Error Log">
-			<svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-code"></use></svg>		</a>
-		<a class="gdc-btn gdc-btn--ghost gdc-btn--icon" href="https://example.com/wp-admin/admin.php?page=gdc-settings" title="Settings" aria-label="Settings">
-			<svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-gear"></use></svg>		</a>
 		<a class="gdc-btn gdc-btn--ghost gdc-btn--icon" href="https://wordpress.org/plugins/globus-debug-control/" target="_blank" rel="noopener noreferrer" title="Plugin page and documentation" aria-label="Plugin page and documentation">
 			<svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-support"></use></svg>		</a>
 		<button type="button" class="gdc-btn gdc-btn--ghost gdc-btn--icon gdc-search-mob" id="gdc-search-mob" aria-label="Search">
@@ -36,7 +32,7 @@
 					<div class="gdc-pagehead-sub">Toggle wp-config.php constants without editing files or using FTP.</div>
 				</div>
 				<div class="gdc-pagehead-actions">
-					<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=gdc-constants">
+					<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=constants">
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-list"></use></svg>						All constants					</a>
 				</div>
 			</div>
@@ -73,14 +69,14 @@
 					</div>
 													<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-settings"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings"
 						data-snav-label="Settings"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-gear"></use></svg>						<span class="gdc-snav-label">Settings</span>
 					</a>
 									<a
 						class="gdc-snav-item is-active"
-						href="https://example.com/wp-admin/admin.php?page=gdc-wp-debug"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=wpcfg"
 						data-snav-label="WP_DEBUG"
 						 aria-current="page"					>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-debug"></use></svg>						<span class="gdc-snav-label">WP_DEBUG</span>
@@ -92,42 +88,42 @@
 					</div>
 													<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-log"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log"
 						data-snav-label="Error Log"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-code"></use></svg>						<span class="gdc-snav-label">Error Log</span>
 					</a>
 									<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-cron"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=cron"
 						data-snav-label="Cron Tasks"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-clock"></use></svg>						<span class="gdc-snav-label">Cron Tasks</span>
 					</a>
 									<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-transients"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=transients"
 						data-snav-label="Transients"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-transient"></use></svg>						<span class="gdc-snav-label">Transients</span>
 					</a>
 									<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-autoloaded"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=autoloaded"
 						data-snav-label="Autoloaded Options"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-database"></use></svg>						<span class="gdc-snav-label">Autoloaded Options</span>
 					</a>
 									<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-http"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=http"
 						data-snav-label="HTTP Log"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-globe"></use></svg>						<span class="gdc-snav-label">HTTP Log</span>
 					</a>
 									<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-constants"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=constants"
 						data-snav-label="Constants"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-list"></use></svg>						<span class="gdc-snav-label">Constants</span>
@@ -136,7 +132,10 @@
 			</div>
 
 	<div class="gdc-snav-foot gdc-dim gdc-fs-2xs">
-		<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-command"></use></svg>		Press Ctrl+K for search	</div>
+		<span class="gdc-snav-foot-label">
+			<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>			Quick search		</span>
+		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
+	</div>
 </nav>
 
 				<div class="gdc-settings-content">
@@ -154,7 +153,7 @@
 
 				<div class="gdc-divider"></div>
 
-				<div class="gdc-col">
+				<div class="gdc-col gdc-card-pad-x">
 											<div class="gdc-togglerow">
 							<div class="gdc-togglerow-main">
 								<div class="gdc-togglerow-label"><code>WP_DEBUG</code></div>
@@ -173,7 +172,7 @@
 																	</div>
 
 																	<label class="gdc-field gdc-mt-2h" for="gdc-wpcfg-log-path">
-										<span class="gdc-field-label"><span>Custom log file path</span><span class="gdc-help"><span class="gdc-help-q" role="button" tabindex="0" aria-label="Help">?</span><span class="gdc-help-tip">Relative to wp-content or an absolute path. Leave empty to write to the default debug.log.</span></span></span>										<input
+										<span class="gdc-field-label"><span>Custom log file path</span><span class="gdc-help"><button type="button" class="gdc-help-q" aria-label="Help" aria-describedby="gdc-help-tip-4">?</button><span class="gdc-help-tip" id="gdc-help-tip-4" role="tooltip">Relative to wp-content or an absolute path. Leave empty to write to the default debug.log.</span></span></span>										<input
 											type="text"
 											id="gdc-wpcfg-log-path"
 											class="gdc-input gdc-input--mono"
@@ -229,7 +228,7 @@
 				<h2 class="gdc-section-title gdc-card-title gdc-mb-3">How writes work</h2>
 				<div class="gdc-col gdc-g-2 gdc-fs-sm">
 					<div class="gdc-row gdc-g-2 gdc-row--top">
-						<svg class="gdc-ico gdc-ico--sm gdc-tx-green" aria-hidden="true" focusable="false"><use href="#gdc-i-shieldCheck"></use></svg>						<span>A backup copy named wp-config.php.gdc-backup-YYYYmmdd-HHMMSS is written next to the file.</span>
+						<svg class="gdc-ico gdc-ico--sm gdc-tx-green" aria-hidden="true" focusable="false"><use href="#gdc-i-shieldCheck"></use></svg>						<span>A backup copy named wp-config.php.gdc-backup-YYYYmmdd-HHMMSS-uuuuuu is written to wp-content/gdc-backups (protected by .htaccess). The five newest copies are kept.</span>
 					</div>
 					<div class="gdc-row gdc-g-2 gdc-row--top">
 						<svg class="gdc-ico gdc-ico--sm gdc-tx-blue" aria-hidden="true" focusable="false"><use href="#gdc-i-eye"></use></svg>						<span>Commented-out defines are never touched. Only the first active define is updated.</span>
@@ -243,9 +242,9 @@
 			<div class="gdc-card gdc-card-pad">
 				<h2 class="gdc-section-title gdc-card-title gdc-mb-3">Related screens</h2>
 				<div class="gdc-col gdc-g-1">
-					<a class="gdc-link gdc-fs-sm" href="https://example.com/wp-admin/admin.php?page=gdc-log"><svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-code"></use></svg> Error log</a>
-					<a class="gdc-link gdc-fs-sm" href="https://example.com/wp-admin/admin.php?page=gdc-constants"><svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-list"></use></svg> All PHP constants</a>
-					<a class="gdc-link gdc-fs-sm" href="https://example.com/wp-admin/admin.php?page=gdc-settings"><svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-gear"></use></svg> Plugin settings</a>
+					<a class="gdc-link gdc-fs-sm" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log"><svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-code"></use></svg> Error log</a>
+					<a class="gdc-link gdc-fs-sm" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=constants"><svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-list"></use></svg> All PHP constants</a>
+					<a class="gdc-link gdc-fs-sm" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings"><svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-gear"></use></svg> Plugin settings</a>
 				</div>
 				<div class="gdc-divider gdc-mt-3 gdc-fs-xs gdc-dim">
 					Runtime values are read from the constants above, not from the plugin options.				</div>

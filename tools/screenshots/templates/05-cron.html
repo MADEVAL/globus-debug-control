@@ -12,14 +12,10 @@
 
 	<button type="button" class="gdc-search" id="gdc-search" aria-label="Open settings search">
 		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>		<span class="gdc-search-label">Find a setting or screen... (or press Ctrl K)</span>
-		<span class="gdc-chip gdc-chip--kbd">Ctrl K</span>
+		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
 	</button>
 
 	<div class="gdc-plughead-right">
-		<a class="gdc-btn gdc-btn--ghost gdc-btn--icon" href="https://example.com/wp-admin/admin.php?page=gdc-log" title="Error Log" aria-label="Error Log">
-			<svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-code"></use></svg>		</a>
-		<a class="gdc-btn gdc-btn--ghost gdc-btn--icon" href="https://example.com/wp-admin/admin.php?page=gdc-settings" title="Settings" aria-label="Settings">
-			<svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-gear"></use></svg>		</a>
 		<a class="gdc-btn gdc-btn--ghost gdc-btn--icon" href="https://wordpress.org/plugins/globus-debug-control/" target="_blank" rel="noopener noreferrer" title="Plugin page and documentation" aria-label="Plugin page and documentation">
 			<svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-support"></use></svg>		</a>
 		<button type="button" class="gdc-btn gdc-btn--ghost gdc-btn--icon gdc-search-mob" id="gdc-search-mob" aria-label="Search">
@@ -29,13 +25,14 @@
 
 			<div class="gdc-content">
 				<div class="gdc-wrap">
-							<div class="gdc-pagehead">
+							<div class="gdc-page" data-page="cron">
+		<div class="gdc-pagehead">
 			<div>
 				<h1 class="gdc-pagehead-title">Cron Tasks</h1>
 									<div class="gdc-pagehead-sub">Inspect scheduled events and remove orphaned hooks.</div>
 							</div>
 			<div class="gdc-pagehead-actions">
-				<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=gdc-settings">
+				<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings">
 					<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-gear"></use></svg>					Settings				</a>
 			</div>
 		</div>
@@ -72,14 +69,14 @@
 					</div>
 													<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-settings"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings"
 						data-snav-label="Settings"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-gear"></use></svg>						<span class="gdc-snav-label">Settings</span>
 					</a>
 									<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-wp-debug"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=wpcfg"
 						data-snav-label="WP_DEBUG"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-debug"></use></svg>						<span class="gdc-snav-label">WP_DEBUG</span>
@@ -91,42 +88,42 @@
 					</div>
 													<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-log"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log"
 						data-snav-label="Error Log"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-code"></use></svg>						<span class="gdc-snav-label">Error Log</span>
 					</a>
 									<a
 						class="gdc-snav-item is-active"
-						href="https://example.com/wp-admin/admin.php?page=gdc-cron"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=cron"
 						data-snav-label="Cron Tasks"
 						 aria-current="page"					>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-clock"></use></svg>						<span class="gdc-snav-label">Cron Tasks</span>
 					</a>
 									<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-transients"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=transients"
 						data-snav-label="Transients"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-transient"></use></svg>						<span class="gdc-snav-label">Transients</span>
 					</a>
 									<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-autoloaded"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=autoloaded"
 						data-snav-label="Autoloaded Options"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-database"></use></svg>						<span class="gdc-snav-label">Autoloaded Options</span>
 					</a>
 									<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-http"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=http"
 						data-snav-label="HTTP Log"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-globe"></use></svg>						<span class="gdc-snav-label">HTTP Log</span>
 					</a>
 									<a
 						class="gdc-snav-item"
-						href="https://example.com/wp-admin/admin.php?page=gdc-constants"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=constants"
 						data-snav-label="Constants"
 											>
 						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-list"></use></svg>						<span class="gdc-snav-label">Constants</span>
@@ -135,13 +132,16 @@
 			</div>
 
 	<div class="gdc-snav-foot gdc-dim gdc-fs-2xs">
-		<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-command"></use></svg>		Press Ctrl+K for search	</div>
+		<span class="gdc-snav-foot-label">
+			<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>			Quick search		</span>
+		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
+	</div>
 </nav>
 
 			<div class="gdc-settings-content">
 						<div class="gdc-cron-viewer">
 
-					<div class="gdc-cron-summary gdc-grid gdc-grid--auto gdc-mb-3h">
+					<div class="gdc-cron-summary gdc-grid gdc-grid--4 gdc-mb-3h">
 							<div class="gdc-card gdc-kpi">
 					<div class="gdc-row gdc-row--between">
 						<span class="gdc-kpi-label">WP-Cron</span>
@@ -167,7 +167,16 @@
 							<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-list"></use></svg>						</span>
 					</div>
 					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm">12</span></div>
-					<div class="gdc-kpi-sub">Distinct callbacks</div>
+					<div class="gdc-kpi-sub">Distinct hooks</div>
+				</div>
+							<div class="gdc-card gdc-kpi">
+					<div class="gdc-row gdc-row--between">
+						<span class="gdc-kpi-label">Overdue</span>
+						<span class="gdc-tx-amber">
+							<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-warning"></use></svg>						</span>
+					</div>
+					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm">6</span></div>
+					<div class="gdc-kpi-sub">Late events</div>
 				</div>
 							<div class="gdc-card gdc-kpi">
 					<div class="gdc-row gdc-row--between">
@@ -175,8 +184,8 @@
 						<span class="gdc-tx-blue">
 							<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>						</span>
 					</div>
-					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm">in 10 minutes</span></div>
-					<div class="gdc-kpi-sub">2026-11-25 22:14</div>
+					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm">12 hours ago</span></div>
+					<div class="gdc-kpi-sub">2026-11-29 23:31</div>
 				</div>
 					</div>
 		
@@ -187,7 +196,7 @@
 				
 				<div class="gdc-card">
 					<div class="gdc-table-wrap">
-						<table class="gdc-table gdc-cron-table">
+						<table class="gdc-table gdc-cron-table gdc-table--wide">
 							<thead>
 								<tr>
 									<th scope="col" class="gdc-col-when">Next Run</th>
@@ -197,349 +206,14 @@
 								</tr>
 							</thead>
 							<tbody>
-																										<tr class=""
-										data-hook="wp_update_themes"
-										data-ts="1795644864">
-										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 10 minutes											</span>
-											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-25 22:14:24</div>
-																					</td>
-										<td class="gdc-col-hook">
-											<div class="gdc-row gdc-g-1h gdc-row--wrap">
-												<code class="gdc-cron-hook-name">wp_update_themes</code>
-																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
-														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
-													</button>
-																							</div>
-
-																							<ul class="gdc-cron-callbacks" hidden>
-																											<li><code class="gdc-cron-cb">wp_update_themes()</code></li>
-																									</ul>
-											
-											<div class="gdc-row gdc-g-2 gdc-mt-1h">
-												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="wp_update_themes">
-													<span class="gdc-source-badge gdc-source-core">WordPress</span>
-												</span>
-											</div>
-										</td>
-										<td class="gdc-col-schedule">
-																							<span class="gdc-chip gdc-chip--blue">twicedaily</span>
-																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">12h</div>
-																																	</td>
-										<td class="gdc-col-actions gdc-cron-actions">
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
-												title="Trigger now"
-												aria-label="Trigger now"
-												data-hook="wp_update_themes"
-												data-ts="1795644864">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
-												title="Delete event"
-												aria-label="Delete event"
-												data-hook="wp_update_themes"
-												data-ts="1795644864"
-												data-args="[]">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
-										</td>
-									</tr>
-																										<tr class=""
-										data-hook="wp_privacy_delete_old_export_files"
-										data-ts="1795644874">
-										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 10 minutes											</span>
-											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-25 22:14:34</div>
-																					</td>
-										<td class="gdc-col-hook">
-											<div class="gdc-row gdc-g-1h gdc-row--wrap">
-												<code class="gdc-cron-hook-name">wp_privacy_delete_old_export_files</code>
-																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
-														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
-													</button>
-																							</div>
-
-																							<ul class="gdc-cron-callbacks" hidden>
-																											<li><code class="gdc-cron-cb">wp_privacy_delete_old_export_files()</code></li>
-																									</ul>
-											
-											<div class="gdc-row gdc-g-2 gdc-mt-1h">
-												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="wp_privacy_delete_old_export_files">
-													<span class="gdc-source-badge gdc-source-core">WordPress</span>
-												</span>
-											</div>
-										</td>
-										<td class="gdc-col-schedule">
-																							<span class="gdc-chip gdc-chip--blue">hourly</span>
-																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">1h</div>
-																																	</td>
-										<td class="gdc-col-actions gdc-cron-actions">
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
-												title="Trigger now"
-												aria-label="Trigger now"
-												data-hook="wp_privacy_delete_old_export_files"
-												data-ts="1795644874">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
-												title="Delete event"
-												aria-label="Delete event"
-												data-hook="wp_privacy_delete_old_export_files"
-												data-ts="1795644874"
-												data-args="[]">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
-										</td>
-									</tr>
-																										<tr class=""
-										data-hook="wp_update_user_counts"
-										data-ts="1795645875">
-										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 27 minutes											</span>
-											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-25 22:31:15</div>
-																					</td>
-										<td class="gdc-col-hook">
-											<div class="gdc-row gdc-g-1h gdc-row--wrap">
-												<code class="gdc-cron-hook-name">wp_update_user_counts</code>
-																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
-														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
-													</button>
-																							</div>
-
-																							<ul class="gdc-cron-callbacks" hidden>
-																											<li><code class="gdc-cron-cb">wp_schedule_update_user_counts()</code></li>
-																									</ul>
-											
-											<div class="gdc-row gdc-g-2 gdc-mt-1h">
-												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="wp_update_user_counts">
-													<span class="gdc-source-badge gdc-source-core">WordPress</span>
-												</span>
-											</div>
-										</td>
-										<td class="gdc-col-schedule">
-																							<span class="gdc-chip gdc-chip--blue">twicedaily</span>
-																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">12h</div>
-																																	</td>
-										<td class="gdc-col-actions gdc-cron-actions">
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
-												title="Trigger now"
-												aria-label="Trigger now"
-												data-hook="wp_update_user_counts"
-												data-ts="1795645875">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
-												title="Delete event"
-												aria-label="Delete event"
-												data-hook="wp_update_user_counts"
-												data-ts="1795645875"
-												data-args="[]">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
-										</td>
-									</tr>
-																										<tr class=""
-										data-hook="wp_scheduled_delete"
-										data-ts="1795645875">
-										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 27 minutes											</span>
-											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-25 22:31:15</div>
-																					</td>
-										<td class="gdc-col-hook">
-											<div class="gdc-row gdc-g-1h gdc-row--wrap">
-												<code class="gdc-cron-hook-name">wp_scheduled_delete</code>
-																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
-														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
-													</button>
-																							</div>
-
-																							<ul class="gdc-cron-callbacks" hidden>
-																											<li><code class="gdc-cron-cb">wp_scheduled_delete()</code></li>
-																									</ul>
-											
-											<div class="gdc-row gdc-g-2 gdc-mt-1h">
-												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="wp_scheduled_delete">
-													<span class="gdc-source-badge gdc-source-core">WordPress</span>
-												</span>
-											</div>
-										</td>
-										<td class="gdc-col-schedule">
-																							<span class="gdc-chip gdc-chip--blue">daily</span>
-																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">1d</div>
-																																	</td>
-										<td class="gdc-col-actions gdc-cron-actions">
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
-												title="Trigger now"
-												aria-label="Trigger now"
-												data-hook="wp_scheduled_delete"
-												data-ts="1795645875">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
-												title="Delete event"
-												aria-label="Delete event"
-												data-hook="wp_scheduled_delete"
-												data-ts="1795645875"
-												data-args="[]">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
-										</td>
-									</tr>
-																										<tr class=""
-										data-hook="delete_expired_transients"
-										data-ts="1795645875">
-										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 27 minutes											</span>
-											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-25 22:31:15</div>
-																					</td>
-										<td class="gdc-col-hook">
-											<div class="gdc-row gdc-g-1h gdc-row--wrap">
-												<code class="gdc-cron-hook-name">delete_expired_transients</code>
-																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
-														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
-													</button>
-																							</div>
-
-																							<ul class="gdc-cron-callbacks" hidden>
-																											<li><code class="gdc-cron-cb">delete_expired_transients()</code></li>
-																									</ul>
-											
-											<div class="gdc-row gdc-g-2 gdc-mt-1h">
-												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="delete_expired_transients">
-													<span class="gdc-source-badge gdc-source-core">WordPress</span>
-												</span>
-											</div>
-										</td>
-										<td class="gdc-col-schedule">
-																							<span class="gdc-chip gdc-chip--blue">daily</span>
-																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">1d</div>
-																																	</td>
-										<td class="gdc-col-actions gdc-cron-actions">
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
-												title="Trigger now"
-												aria-label="Trigger now"
-												data-hook="delete_expired_transients"
-												data-ts="1795645875">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
-												title="Delete event"
-												aria-label="Delete event"
-												data-hook="delete_expired_transients"
-												data-ts="1795645875"
-												data-args="[]">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
-										</td>
-									</tr>
-																										<tr class=""
-										data-hook="wp_scheduled_auto_draft_delete"
-										data-ts="1795645877">
-										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 27 minutes											</span>
-											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-25 22:31:17</div>
-																					</td>
-										<td class="gdc-col-hook">
-											<div class="gdc-row gdc-g-1h gdc-row--wrap">
-												<code class="gdc-cron-hook-name">wp_scheduled_auto_draft_delete</code>
-																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
-														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
-													</button>
-																							</div>
-
-																							<ul class="gdc-cron-callbacks" hidden>
-																											<li><code class="gdc-cron-cb">wp_delete_auto_drafts()</code></li>
-																									</ul>
-											
-											<div class="gdc-row gdc-g-2 gdc-mt-1h">
-												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="wp_scheduled_auto_draft_delete">
-													<span class="gdc-source-badge gdc-source-core">WordPress</span>
-												</span>
-											</div>
-										</td>
-										<td class="gdc-col-schedule">
-																							<span class="gdc-chip gdc-chip--blue">daily</span>
-																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">1d</div>
-																																	</td>
-										<td class="gdc-col-actions gdc-cron-actions">
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
-												title="Trigger now"
-												aria-label="Trigger now"
-												data-hook="wp_scheduled_auto_draft_delete"
-												data-ts="1795645877">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
-												title="Delete event"
-												aria-label="Delete event"
-												data-hook="wp_scheduled_auto_draft_delete"
-												data-ts="1795645877"
-												data-args="[]">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
-										</td>
-									</tr>
-																										<tr class=""
-										data-hook="wp_delete_temp_updater_backups"
-										data-ts="1795649333">
-										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 1 hour											</span>
-											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-25 23:28:53</div>
-																					</td>
-										<td class="gdc-col-hook">
-											<div class="gdc-row gdc-g-1h gdc-row--wrap">
-												<code class="gdc-cron-hook-name">wp_delete_temp_updater_backups</code>
-																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
-														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
-													</button>
-																							</div>
-
-																							<ul class="gdc-cron-callbacks" hidden>
-																											<li><code class="gdc-cron-cb">wp_delete_all_temp_backups()</code></li>
-																									</ul>
-											
-											<div class="gdc-row gdc-g-2 gdc-mt-1h">
-												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="wp_delete_temp_updater_backups">
-													<span class="gdc-source-badge gdc-source-core">WordPress</span>
-												</span>
-											</div>
-										</td>
-										<td class="gdc-col-schedule">
-																							<span class="gdc-chip gdc-chip--blue">weekly</span>
-																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">7d</div>
-																																	</td>
-										<td class="gdc-col-actions gdc-cron-actions">
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
-												title="Trigger now"
-												aria-label="Trigger now"
-												data-hook="wp_delete_temp_updater_backups"
-												data-ts="1795649333">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
-											<button type="button"
-												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
-												title="Delete event"
-												aria-label="Delete event"
-												data-hook="wp_delete_temp_updater_backups"
-												data-ts="1795649333"
-												data-args="[]">
-												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
-										</td>
-									</tr>
-																										<tr class=""
+																										<tr class="gdc-cron-overdue"
 										data-hook="wp_privacy_personal_data_cleanup_requests"
-										data-ts="1795649509">
+										data-ts="1795995109">
 										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 1 hour											</span>
-											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-25 23:31:49</div>
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												12 hours ago											</span>
+											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-29 23:31:49</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -566,28 +240,80 @@
 										<td class="gdc-col-actions gdc-cron-actions">
 											<button type="button"
 												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
-												title="Trigger now"
-												aria-label="Trigger now"
+												title="Trigger now: wp_privacy_personal_data_cleanup_requests"
+												aria-label="Trigger now: wp_privacy_personal_data_cleanup_requests"
 												data-hook="wp_privacy_personal_data_cleanup_requests"
-												data-ts="1795649509">
+												data-ts="1795995109"
+												data-args="[]">
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
 											<button type="button"
 												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
-												title="Delete event"
-												aria-label="Delete event"
+												title="Delete event: wp_privacy_personal_data_cleanup_requests"
+												aria-label="Delete event: wp_privacy_personal_data_cleanup_requests"
 												data-hook="wp_privacy_personal_data_cleanup_requests"
-												data-ts="1795649509"
+												data-ts="1795995109"
 												data-args="[]">
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
 									</tr>
-																										<tr class=""
-										data-hook="wp_version_check"
-										data-ts="1795684464">
+																										<tr class="gdc-cron-overdue"
+										data-hook="wp_privacy_delete_old_export_files"
+										data-ts="1795997674">
 										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 11 hours											</span>
-											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-26 09:14:24</div>
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												11 hours ago											</span>
+											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-30 00:14:34</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
+																					</td>
+										<td class="gdc-col-hook">
+											<div class="gdc-row gdc-g-1h gdc-row--wrap">
+												<code class="gdc-cron-hook-name">wp_privacy_delete_old_export_files</code>
+																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
+														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
+													</button>
+																							</div>
+
+																							<ul class="gdc-cron-callbacks" hidden>
+																											<li><code class="gdc-cron-cb">wp_privacy_delete_old_export_files()</code></li>
+																									</ul>
+											
+											<div class="gdc-row gdc-g-2 gdc-mt-1h">
+												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="wp_privacy_delete_old_export_files">
+													<span class="gdc-source-badge gdc-source-core">WordPress</span>
+												</span>
+											</div>
+										</td>
+										<td class="gdc-col-schedule">
+																							<span class="gdc-chip gdc-chip--blue">hourly</span>
+																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">1h</div>
+																																	</td>
+										<td class="gdc-col-actions gdc-cron-actions">
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
+												title="Trigger now: wp_privacy_delete_old_export_files"
+												aria-label="Trigger now: wp_privacy_delete_old_export_files"
+												data-hook="wp_privacy_delete_old_export_files"
+												data-ts="1795997674"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
+												title="Delete event: wp_privacy_delete_old_export_files"
+												aria-label="Delete event: wp_privacy_delete_old_export_files"
+												data-hook="wp_privacy_delete_old_export_files"
+												data-ts="1795997674"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
+										</td>
+									</tr>
+																										<tr class="gdc-cron-overdue"
+										data-hook="wp_version_check"
+										data-ts="1796030064">
+										<td class="gdc-col-when">
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												2 hours ago											</span>
+											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-30 09:14:24</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -614,28 +340,30 @@
 										<td class="gdc-col-actions gdc-cron-actions">
 											<button type="button"
 												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
-												title="Trigger now"
-												aria-label="Trigger now"
+												title="Trigger now: wp_version_check"
+												aria-label="Trigger now: wp_version_check"
 												data-hook="wp_version_check"
-												data-ts="1795684464">
+												data-ts="1796030064"
+												data-args="[]">
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
 											<button type="button"
 												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
-												title="Delete event"
-												aria-label="Delete event"
+												title="Delete event: wp_version_check"
+												aria-label="Delete event: wp_version_check"
 												data-hook="wp_version_check"
-												data-ts="1795684464"
+												data-ts="1796030064"
 												data-args="[]">
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
 									</tr>
-																										<tr class=""
+																										<tr class="gdc-cron-overdue"
 										data-hook="wp_update_plugins"
-										data-ts="1795686264">
+										data-ts="1796031864">
 										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 12 hours											</span>
-											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-26 09:44:24</div>
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												2 hours ago											</span>
+											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-30 09:44:24</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -662,28 +390,129 @@
 										<td class="gdc-col-actions gdc-cron-actions">
 											<button type="button"
 												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
-												title="Trigger now"
-												aria-label="Trigger now"
+												title="Trigger now: wp_update_plugins"
+												aria-label="Trigger now: wp_update_plugins"
 												data-hook="wp_update_plugins"
-												data-ts="1795686264">
+												data-ts="1796031864"
+												data-args="[]">
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
 											<button type="button"
 												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
-												title="Delete event"
-												aria-label="Delete event"
+												title="Delete event: wp_update_plugins"
+												aria-label="Delete event: wp_update_plugins"
 												data-hook="wp_update_plugins"
-												data-ts="1795686264"
+												data-ts="1796031864"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
+										</td>
+									</tr>
+																										<tr class="gdc-cron-overdue"
+										data-hook="wp_update_themes"
+										data-ts="1796033664">
+										<td class="gdc-col-when">
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												1 hour ago											</span>
+											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-30 10:14:24</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
+																					</td>
+										<td class="gdc-col-hook">
+											<div class="gdc-row gdc-g-1h gdc-row--wrap">
+												<code class="gdc-cron-hook-name">wp_update_themes</code>
+																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
+														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
+													</button>
+																							</div>
+
+																							<ul class="gdc-cron-callbacks" hidden>
+																											<li><code class="gdc-cron-cb">wp_update_themes()</code></li>
+																									</ul>
+											
+											<div class="gdc-row gdc-g-2 gdc-mt-1h">
+												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="wp_update_themes">
+													<span class="gdc-source-badge gdc-source-core">WordPress</span>
+												</span>
+											</div>
+										</td>
+										<td class="gdc-col-schedule">
+																							<span class="gdc-chip gdc-chip--blue">twicedaily</span>
+																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">12h</div>
+																																	</td>
+										<td class="gdc-col-actions gdc-cron-actions">
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
+												title="Trigger now: wp_update_themes"
+												aria-label="Trigger now: wp_update_themes"
+												data-hook="wp_update_themes"
+												data-ts="1796033664"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
+												title="Delete event: wp_update_themes"
+												aria-label="Delete event: wp_update_themes"
+												data-hook="wp_update_themes"
+												data-ts="1796033664"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
+										</td>
+									</tr>
+																										<tr class="gdc-cron-overdue"
+										data-hook="wp_update_user_counts"
+										data-ts="1796034675">
+										<td class="gdc-col-when">
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												1 hour ago											</span>
+											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-30 10:31:15</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
+																					</td>
+										<td class="gdc-col-hook">
+											<div class="gdc-row gdc-g-1h gdc-row--wrap">
+												<code class="gdc-cron-hook-name">wp_update_user_counts</code>
+																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
+														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
+													</button>
+																							</div>
+
+																							<ul class="gdc-cron-callbacks" hidden>
+																											<li><code class="gdc-cron-cb">wp_schedule_update_user_counts()</code></li>
+																									</ul>
+											
+											<div class="gdc-row gdc-g-2 gdc-mt-1h">
+												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="wp_update_user_counts">
+													<span class="gdc-source-badge gdc-source-core">WordPress</span>
+												</span>
+											</div>
+										</td>
+										<td class="gdc-col-schedule">
+																							<span class="gdc-chip gdc-chip--blue">twicedaily</span>
+																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">12h</div>
+																																	</td>
+										<td class="gdc-col-actions gdc-cron-actions">
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
+												title="Trigger now: wp_update_user_counts"
+												aria-label="Trigger now: wp_update_user_counts"
+												data-hook="wp_update_user_counts"
+												data-ts="1796034675"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
+												title="Delete event: wp_update_user_counts"
+												aria-label="Delete event: wp_update_user_counts"
+												data-hook="wp_update_user_counts"
+												data-ts="1796034675"
 												data-args="[]">
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
 									</tr>
 																										<tr class=""
 										data-hook="recovery_mode_clean_expired_keys"
-										data-ts="1795724074">
+										data-ts="1796069674">
 										<td class="gdc-col-when">
 											<span class="gdc-fw-semibold ">
-												in 22 hours											</span>
-											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-26 20:14:34</div>
+												in 9 hours											</span>
+											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-30 20:14:34</div>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -710,28 +539,225 @@
 										<td class="gdc-col-actions gdc-cron-actions">
 											<button type="button"
 												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
-												title="Trigger now"
-												aria-label="Trigger now"
+												title="Trigger now: recovery_mode_clean_expired_keys"
+												aria-label="Trigger now: recovery_mode_clean_expired_keys"
 												data-hook="recovery_mode_clean_expired_keys"
-												data-ts="1795724074">
+												data-ts="1796069674"
+												data-args="[]">
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
 											<button type="button"
 												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
-												title="Delete event"
-												aria-label="Delete event"
+												title="Delete event: recovery_mode_clean_expired_keys"
+												aria-label="Delete event: recovery_mode_clean_expired_keys"
 												data-hook="recovery_mode_clean_expired_keys"
-												data-ts="1795724074"
+												data-ts="1796069674"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
+										</td>
+									</tr>
+																										<tr class=""
+										data-hook="wp_scheduled_delete"
+										data-ts="1796077875">
+										<td class="gdc-col-when">
+											<span class="gdc-fw-semibold ">
+												in 11 hours											</span>
+											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-30 22:31:15</div>
+																					</td>
+										<td class="gdc-col-hook">
+											<div class="gdc-row gdc-g-1h gdc-row--wrap">
+												<code class="gdc-cron-hook-name">wp_scheduled_delete</code>
+																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
+														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
+													</button>
+																							</div>
+
+																							<ul class="gdc-cron-callbacks" hidden>
+																											<li><code class="gdc-cron-cb">wp_scheduled_delete()</code></li>
+																									</ul>
+											
+											<div class="gdc-row gdc-g-2 gdc-mt-1h">
+												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="wp_scheduled_delete">
+													<span class="gdc-source-badge gdc-source-core">WordPress</span>
+												</span>
+											</div>
+										</td>
+										<td class="gdc-col-schedule">
+																							<span class="gdc-chip gdc-chip--blue">daily</span>
+																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">1d</div>
+																																	</td>
+										<td class="gdc-col-actions gdc-cron-actions">
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
+												title="Trigger now: wp_scheduled_delete"
+												aria-label="Trigger now: wp_scheduled_delete"
+												data-hook="wp_scheduled_delete"
+												data-ts="1796077875"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
+												title="Delete event: wp_scheduled_delete"
+												aria-label="Delete event: wp_scheduled_delete"
+												data-hook="wp_scheduled_delete"
+												data-ts="1796077875"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
+										</td>
+									</tr>
+																										<tr class=""
+										data-hook="delete_expired_transients"
+										data-ts="1796077875">
+										<td class="gdc-col-when">
+											<span class="gdc-fw-semibold ">
+												in 11 hours											</span>
+											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-30 22:31:15</div>
+																					</td>
+										<td class="gdc-col-hook">
+											<div class="gdc-row gdc-g-1h gdc-row--wrap">
+												<code class="gdc-cron-hook-name">delete_expired_transients</code>
+																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
+														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
+													</button>
+																							</div>
+
+																							<ul class="gdc-cron-callbacks" hidden>
+																											<li><code class="gdc-cron-cb">delete_expired_transients()</code></li>
+																									</ul>
+											
+											<div class="gdc-row gdc-g-2 gdc-mt-1h">
+												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="delete_expired_transients">
+													<span class="gdc-source-badge gdc-source-core">WordPress</span>
+												</span>
+											</div>
+										</td>
+										<td class="gdc-col-schedule">
+																							<span class="gdc-chip gdc-chip--blue">daily</span>
+																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">1d</div>
+																																	</td>
+										<td class="gdc-col-actions gdc-cron-actions">
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
+												title="Trigger now: delete_expired_transients"
+												aria-label="Trigger now: delete_expired_transients"
+												data-hook="delete_expired_transients"
+												data-ts="1796077875"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
+												title="Delete event: delete_expired_transients"
+												aria-label="Delete event: delete_expired_transients"
+												data-hook="delete_expired_transients"
+												data-ts="1796077875"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
+										</td>
+									</tr>
+																										<tr class=""
+										data-hook="wp_scheduled_auto_draft_delete"
+										data-ts="1796077877">
+										<td class="gdc-col-when">
+											<span class="gdc-fw-semibold ">
+												in 11 hours											</span>
+											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-30 22:31:17</div>
+																					</td>
+										<td class="gdc-col-hook">
+											<div class="gdc-row gdc-g-1h gdc-row--wrap">
+												<code class="gdc-cron-hook-name">wp_scheduled_auto_draft_delete</code>
+																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
+														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
+													</button>
+																							</div>
+
+																							<ul class="gdc-cron-callbacks" hidden>
+																											<li><code class="gdc-cron-cb">wp_delete_auto_drafts()</code></li>
+																									</ul>
+											
+											<div class="gdc-row gdc-g-2 gdc-mt-1h">
+												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="wp_scheduled_auto_draft_delete">
+													<span class="gdc-source-badge gdc-source-core">WordPress</span>
+												</span>
+											</div>
+										</td>
+										<td class="gdc-col-schedule">
+																							<span class="gdc-chip gdc-chip--blue">daily</span>
+																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">1d</div>
+																																	</td>
+										<td class="gdc-col-actions gdc-cron-actions">
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
+												title="Trigger now: wp_scheduled_auto_draft_delete"
+												aria-label="Trigger now: wp_scheduled_auto_draft_delete"
+												data-hook="wp_scheduled_auto_draft_delete"
+												data-ts="1796077877"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
+												title="Delete event: wp_scheduled_auto_draft_delete"
+												aria-label="Delete event: wp_scheduled_auto_draft_delete"
+												data-hook="wp_scheduled_auto_draft_delete"
+												data-ts="1796077877"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
+										</td>
+									</tr>
+																										<tr class=""
+										data-hook="wp_delete_temp_updater_backups"
+										data-ts="1796254133">
+										<td class="gdc-col-when">
+											<span class="gdc-fw-semibold ">
+												in 2 days											</span>
+											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-02 23:28:53</div>
+																					</td>
+										<td class="gdc-col-hook">
+											<div class="gdc-row gdc-g-1h gdc-row--wrap">
+												<code class="gdc-cron-hook-name">wp_delete_temp_updater_backups</code>
+																																																													<button type="button" class="gdc-link gdc-cron-cb-toggle" aria-expanded="false" title="Show callbacks">
+														<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-chevrons-down-up"></use></svg>														<span class="screen-reader-text">Show callbacks</span>
+													</button>
+																							</div>
+
+																							<ul class="gdc-cron-callbacks" hidden>
+																											<li><code class="gdc-cron-cb">wp_delete_all_temp_backups()</code></li>
+																									</ul>
+											
+											<div class="gdc-row gdc-g-2 gdc-mt-1h">
+												<span class="gdc-cron-source gdc-fs-2xs gdc-dim" data-hook="wp_delete_temp_updater_backups">
+													<span class="gdc-source-badge gdc-source-core">WordPress</span>
+												</span>
+											</div>
+										</td>
+										<td class="gdc-col-schedule">
+																							<span class="gdc-chip gdc-chip--blue">weekly</span>
+																									<div class="gdc-fs-2xs gdc-dim gdc-mt-1h">7d</div>
+																																	</td>
+										<td class="gdc-col-actions gdc-cron-actions">
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
+												title="Trigger now: wp_delete_temp_updater_backups"
+												aria-label="Trigger now: wp_delete_temp_updater_backups"
+												data-hook="wp_delete_temp_updater_backups"
+												data-ts="1796254133"
+												data-args="[]">
+												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
+											<button type="button"
+												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
+												title="Delete event: wp_delete_temp_updater_backups"
+												aria-label="Delete event: wp_delete_temp_updater_backups"
+												data-hook="wp_delete_temp_updater_backups"
+												data-ts="1796254133"
 												data-args="[]">
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
 									</tr>
 																										<tr class=""
 										data-hook="wp_site_health_scheduled_check"
-										data-ts="1795896874">
+										data-ts="1796501674">
 										<td class="gdc-col-when">
 											<span class="gdc-fw-semibold ">
-												in 3 days											</span>
-											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-11-28 20:14:34</div>
+												in 5 days											</span>
+											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-05 20:14:34</div>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -758,17 +784,18 @@
 										<td class="gdc-col-actions gdc-cron-actions">
 											<button type="button"
 												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-cron-run"
-												title="Trigger now"
-												aria-label="Trigger now"
+												title="Trigger now: wp_site_health_scheduled_check"
+												aria-label="Trigger now: wp_site_health_scheduled_check"
 												data-hook="wp_site_health_scheduled_check"
-												data-ts="1795896874">
+												data-ts="1796501674"
+												data-args="[]">
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>											</button>
 											<button type="button"
 												class="gdc-btn gdc-btn--sm gdc-btn--icon gdc-btn--danger gdc-cron-delete"
-												title="Delete event"
-												aria-label="Delete event"
+												title="Delete event: wp_site_health_scheduled_check"
+												aria-label="Delete event: wp_site_health_scheduled_check"
 												data-hook="wp_site_health_scheduled_check"
-												data-ts="1795896874"
+												data-ts="1796501674"
 												data-args="[]">
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
@@ -779,6 +806,7 @@
 				</div>
 					</div>
 					</div>
+		</div>
 		</div>
 						</div>
 			</div>

@@ -1975,8 +1975,9 @@ msgstr ""
 
 #: include/wp-config-debug.php:618
 msgid ""
-"A backup copy named wp-config.php.gdc-backup-YYYYmmdd-HHMMSS is written next"
-" to the file."
+"A backup copy named wp-config.php.gdc-backup-YYYYmmdd-HHMMSS-uuuuuu is "
+"written to wp-content/gdc-backups (protected by .htaccess). The five newest "
+"copies are kept."
 msgstr ""
 
 #: include/wp-config-debug.php:622

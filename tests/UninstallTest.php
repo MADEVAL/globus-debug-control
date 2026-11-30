@@ -75,4 +75,40 @@ final class UninstallTest extends WordPressTestCase {
 		$this->assertSame( [ 1, 2, 3 ], $this->state('switched_blogs') );
 		$this->assertSame( 1, $this->state('blog_id') );
 	}
+
+	public function testUninstallRemovesWpConfigBackupsAndKeepsForeignFiles(): void {
+		$config_dir = $this->runtimePath('wordpress');
+
+		if (! is_dir($config_dir)) {
+			mkdir($config_dir, 0777, true);
+		}
+
+		$config     = $config_dir . '/wp-config.php';
+		$backup_dir = WP_CONTENT_DIR . '/gdc-backups';
+
+		file_put_contents($config, "<?php\n// config\n");
+		file_put_contents($config . '.gdc-backup-20260101-000000', 'legacy backup');
+
+		if (! is_dir($backup_dir)) {
+			mkdir($backup_dir, 0777, true);
+		}
+
+		file_put_contents($backup_dir . '/wp-config.php.gdc-backup-20260101-000000', 'current backup');
+		file_put_contents($backup_dir . '/.htaccess', 'Require all denied');
+		file_put_contents($backup_dir . '/index.php', "<?php\n");
+		file_put_contents($backup_dir . '/unrelated.txt', 'keep me');
+
+		include dirname(__DIR__) . '/globus-debug-control/uninstall.php';
+
+		$this->assertSame([], glob($config . '.gdc-backup-*') ?: [], 'legacy backups must be deleted');
+		$this->assertSame([], glob($backup_dir . '/wp-config.php.gdc-backup-*') ?: [], 'stored backups must be deleted');
+		$this->assertFileDoesNotExist($backup_dir . '/.htaccess');
+		$this->assertFileDoesNotExist($backup_dir . '/index.php');
+		$this->assertFileExists($backup_dir . '/unrelated.txt', 'uninstall must not delete foreign files');
+
+		unlink($backup_dir . '/unrelated.txt');
+		\globus_debug_control_remove_wp_config_backups();
+
+		$this->assertDirectoryDoesNotExist($backup_dir, 'the empty plugin directory must be removed');
+	}
 }

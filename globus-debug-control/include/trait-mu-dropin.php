@@ -171,7 +171,16 @@ trait GDC_Mu_Dropin {
 	 * @return bool True when the dropin exists and contains the GLOBUS marker.
 	 */
 	public function is_mu_dropin_installed(): bool {
-		$path  = $this->get_mu_plugin_path();
+		$path = $this->get_mu_plugin_path();
+
+		if ( ! is_file( $path ) ) {
+			self::$mu_dropin_cache = array(
+				'installed' => false,
+				'mtime'     => false,
+			);
+			return false;
+		}
+
 		$mtime = @filemtime( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_filemtime -- Per-request cache key.
 
 		if ( null !== self::$mu_dropin_cache && self::$mu_dropin_cache['mtime'] === $mtime ) {

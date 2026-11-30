@@ -255,6 +255,8 @@ trait GDC_Error_Control {
 	/**
 	 * Restores every plugin option to its default value.
 	 *
+	 * The master switch is preserved: resetting settings must not silently
+	 * re-enable error filtering on a site where the plugin was turned off.
 	 * Also disables HTTP capture, which lives in its own option.
 	 *
 	 * @return array<string, mixed> Fresh, sanitised options.
@@ -264,7 +266,12 @@ trait GDC_Error_Control {
 			GDC_Http_Log::set_capturing( false );
 		}
 
-		return $this->update_options( $this->defaults() );
+		$current  = $this->get_options( true );
+		$defaults = $this->defaults();
+
+		$defaults['enabled'] = $current['enabled'];
+
+		return $this->update_options( $defaults );
 	}
 
 	/**
@@ -348,24 +355,28 @@ trait GDC_Error_Control {
 	/**
 	 * Installs a custom error handler that silently swallows suppressed error types.
 	 *
-	 * @param array<string, mixed> $opts Plugin options.
+	 * The mask is resolved on every call instead of being captured by value, so
+	 * options changed later in the same request (AJAX, REST, WP-CLI) take effect
+	 * without installing a second handler.
+	 *
+	 * @param array<string, mixed> $opts Plugin options (unused; the handler reads live options).
 	 */
 	private function install_error_handler( array $opts ) {
+		unset( $opts );
+
 		if ( ! defined( 'WP_DEBUG' ) || ! WP_DEBUG ) {
 			return;
 		}
 
-		$suppress_mask = $this->build_suppress_mask( $opts );
-
-		if ( 0 === $suppress_mask ) {
-			return;
-		}
+		$previous = null;
 
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Core debug control functionality.
 		$previous = set_error_handler(
-			function ( $errno, $errstr, $errfile, $errline ) use ( $suppress_mask, &$previous ) {
-				if ( $errno & $suppress_mask ) {
-						return true;
+			function ( $errno, $errstr, $errfile, $errline ) use ( &$previous ) {
+				$suppress_mask = $this->current_suppress_mask();
+
+				if ( 0 !== $suppress_mask && ( $errno & $suppress_mask ) ) {
+					return true;
 				}
 
 				if ( is_callable( $previous ) ) {
@@ -375,6 +386,21 @@ trait GDC_Error_Control {
 				return false;
 			}
 		);
+	}
+
+	/**
+	 * Returns the suppress mask for the options in effect right now.
+	 *
+	 * @return int Bitmask of suppressed PHP error constants.
+	 */
+	private function current_suppress_mask(): int {
+		$opts = $this->get_options();
+
+		if ( empty( $opts['enabled'] ) ) {
+			return 0;
+		}
+
+		return $this->build_suppress_mask( $opts );
 	}
 
 	// -------------------------------------------------------------------------

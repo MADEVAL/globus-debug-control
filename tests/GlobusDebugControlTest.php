@@ -846,6 +846,18 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->assertFalse(\GDC_Http_Log::is_capturing());
 	}
 
+	public function testResetOptionsKeepsPluginDisabled(): void {
+		$this->refreshOptions([
+			'enabled'         => 0,
+			'suppress_notices' => 0,
+		]);
+
+		$options = $this->plugin()->reset_options();
+
+		$this->assertSame(0, $options['enabled'], 'reset must not silently enable error filtering');
+		$this->assertSame(1, $options['suppress_notices']);
+	}
+
 	public function testSanitizeOptionsHasNoDropinSideEffects(): void {
 		$this->plugin()->sanitize_options(['enabled' => '1', 'install_mu_dropin' => '1']);
 
@@ -993,6 +1005,36 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 
 			trigger_error( 'delegated warning', E_USER_WARNING );
 			$this->assertContains( E_USER_WARNING, $seen );
+		} finally {
+			restore_error_handler();
+			restore_error_handler();
+		}
+	}
+
+	public function testInstallErrorHandlerFollowsOptionsChangedInSameRequest(): void {
+		$this->refreshOptions( [
+			'enabled'          => 1,
+			'suppress_notices' => 0,
+		] );
+
+		$seen = [];
+		set_error_handler(
+			static function ( $errno ) use ( &$seen ) {
+				$seen[] = $errno;
+				return true;
+			}
+		);
+
+		try {
+			$this->invokePrivate( 'install_error_handler', [ $this->plugin()->get_options( true ) ] );
+
+			trigger_error( 'not suppressed yet', E_USER_NOTICE );
+			$this->assertSame( [ E_USER_NOTICE ], $seen );
+
+			$this->plugin()->update_options( [ 'suppress_notices' => 1 ] );
+
+			trigger_error( 'suppressed after update', E_USER_NOTICE );
+			$this->assertSame( [ E_USER_NOTICE ], $seen, 'the installed handler must read live options, not a stale mask' );
 		} finally {
 			restore_error_handler();
 			restore_error_handler();

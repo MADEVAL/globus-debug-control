@@ -18,8 +18,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class GDC_WpConfig_Debug {
 
-	private const NONCE_ACTION = 'gdc_wp_config_debug';
-	private const QUICK_NONCE  = 'gdc_quick_debug_enable';
+	private const NONCE_ACTION   = 'gdc_wp_config_debug';
+	private const QUICK_NONCE    = 'gdc_quick_debug_enable';
+	private const BACKUP_DIRNAME = 'gdc-backups';
 
 	private const CONSTANTS = array(
 		'WP_DEBUG'         => array(
@@ -235,14 +236,47 @@ final class GDC_WpConfig_Debug {
 			return false;
 		}
 
-		$new_line_body  = "define( '" . $name . "', " . $new_raw_value . ' );';
-		$define_pattern = '/(?<![A-Za-z0-9_])define\s*\(\s*([\'"])' . preg_quote( $name, '/' ) . '\1\s*,\s*.+?\s*\)\s*;/';
-		$lines          = explode( "\n", $content );
-		$in_block       = false;
-		$replaced       = false;
-		$out            = array();
+		$new_line_body     = "define( '" . $name . "', " . $new_raw_value . ' );';
+		$define_pattern    = '/(?<![A-Za-z0-9_])define\s*\(\s*([\'"])' . preg_quote( $name, '/' ) . '\1\s*,\s*.+?\s*\)\s*;/';
+		$define_pattern_s  = $define_pattern . 's';
+		$define_start      = '/(?<![A-Za-z0-9_])define\s*\(\s*([\'"])' . preg_quote( $name, '/' ) . '\1\s*,/';
+		$define_start_bare = '/(?<![A-Za-z0-9_])define\s*\(\s*$/';
+		$lines             = explode( "\n", $content );
+		$in_block          = false;
+		$replaced          = false;
+		$out               = array();
+		$multi             = array();
 
 		foreach ( $lines as $line ) {
+			// A define() that spans several lines is collected until the closing
+			// ");" and then replaced as a whole. Matching line by line used to
+			// append a second define(), leaving the old value in effect.
+			if ( ! empty( $multi ) ) {
+				$multi[] = $line;
+				$block   = implode( "\n", $multi );
+
+				if ( preg_match( $define_pattern_s, $block ) ) {
+					$out[]    = (string) preg_replace_callback(
+						$define_pattern_s,
+						static function () use ( $new_line_body ) {
+							return $new_line_body;
+						},
+						$block,
+						1
+					);
+					$replaced = true;
+					$multi    = array();
+				} elseif ( preg_match( '/\)\s*;/', $block ) ) {
+					// A multiline define() for another constant: keep it as is.
+					foreach ( $multi as $multi_line ) {
+						$out[] = $multi_line;
+					}
+					$multi = array();
+				}
+
+				continue;
+			}
+
 			if ( $in_block ) {
 				$out[] = $line;
 				if ( strpos( $line, '*/' ) !== false ) {
@@ -280,7 +314,19 @@ final class GDC_WpConfig_Debug {
 				continue;
 			}
 
+			if ( ! $replaced && ( preg_match( $define_start, $line ) || preg_match( $define_start_bare, $line ) ) ) {
+				$multi = array( $line );
+				continue;
+			}
+
 			$out[] = $line;
+		}
+
+		// Unterminated define(): keep the original source untouched.
+		if ( ! empty( $multi ) ) {
+			foreach ( $multi as $line ) {
+				$out[] = $line;
+			}
 		}
 
 		$output = implode( "\n", $out );
@@ -351,7 +397,10 @@ final class GDC_WpConfig_Debug {
 	 * Creates a unique timestamped backup copy of wp-config.php before a write.
 	 *
 	 * The suffix includes microseconds so two saves inside the same second
-	 * never share (and silently overwrite) one backup.
+	 * never share (and silently overwrite) one backup. Copies live in
+	 * wp-content/gdc-backups, never in the web root: a wp-config.php.gdc-backup-*
+	 * file next to wp-config.php is often served as plain text and would leak
+	 * database credentials.
 	 *
 	 * @param string $config_path Absolute path to wp-config.php.
 	 * @return string Backup path, or empty string when no backup was created.
@@ -361,14 +410,20 @@ final class GDC_WpConfig_Debug {
 			return '';
 		}
 
+		$dir = self::backup_dir();
+
+		if ( '' === $dir ) {
+			return '';
+		}
+
 		$micro   = (int) round( fmod( microtime( true ), 1 ) * 1000000 );
 		$suffix  = gmdate( 'Ymd-His' ) . '-' . sprintf( '%06d', $micro );
-		$backup  = $config_path . '.gdc-backup-' . $suffix;
+		$backup  = $dir . '/' . basename( $config_path ) . '.gdc-backup-' . $suffix;
 		$counter = 0;
 
 		while ( file_exists( $backup ) && $counter < 100 ) {
 			++$counter;
-			$backup = $config_path . '.gdc-backup-' . $suffix . '-' . $counter;
+			$backup = $dir . '/' . basename( $config_path ) . '.gdc-backup-' . $suffix . '-' . $counter;
 		}
 
 		if ( file_exists( $backup ) ) {
@@ -377,6 +432,70 @@ final class GDC_WpConfig_Debug {
 
 		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_copy -- Backup copy of wp-config.php before modification.
 		return @copy( $config_path, $backup ) ? $backup : '';
+	}
+
+	/**
+	 * Returns the protected directory that stores wp-config.php backups.
+	 *
+	 * @return string Directory path, or an empty string when it cannot be created.
+	 */
+	public static function backup_dir(): string {
+		if ( ! defined( 'WP_CONTENT_DIR' ) || '' === (string) WP_CONTENT_DIR ) {
+			return '';
+		}
+
+		$dir = rtrim( (string) WP_CONTENT_DIR, '/\\' ) . '/' . self::BACKUP_DIRNAME;
+
+		if ( ! is_dir( $dir ) ) {
+			if ( function_exists( 'wp_mkdir_p' ) ) {
+				wp_mkdir_p( $dir );
+			} else {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir -- Fallback when WP filesystem helpers are unavailable.
+				@mkdir( $dir, 0755, true );
+			}
+		}
+
+		if ( ! is_dir( $dir ) ) {
+			return '';
+		}
+
+		self::protect_backup_dir( $dir );
+
+		return $dir;
+	}
+
+	/**
+	 * Adds deny rules and empty index files to the backup directory.
+	 *
+	 * The .htaccess guard is advisory: servers that ignore it still never
+	 * execute the copies, and the random-ish suffix keeps them out of indexes.
+	 *
+	 * @param string $dir Backup directory.
+	 */
+	private static function protect_backup_dir( string $dir ): void {
+		$htaccess = $dir . '/.htaccess';
+
+		if ( ! file_exists( $htaccess ) ) {
+			$rules = "<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n"
+				. "<IfModule !mod_authz_core.c>\n\tOrder allow,deny\n\tDeny from all\n</IfModule>\n";
+
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Guard file in a plugin-owned directory.
+			@file_put_contents( $htaccess, $rules );
+		}
+
+		$guards = array(
+			'index.php'  => "<?php\n// Silence is golden.\n",
+			'index.html' => '',
+		);
+
+		foreach ( $guards as $name => $contents ) {
+			$path = $dir . '/' . $name;
+
+			if ( ! file_exists( $path ) ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Guard file in a plugin-owned directory.
+				@file_put_contents( $path, $contents );
+			}
+		}
 	}
 
 	/**
@@ -430,13 +549,17 @@ final class GDC_WpConfig_Debug {
 	/**
 	 * Keeps only the newest N wp-config.php backups.
 	 *
+	 * Legacy copies written next to wp-config.php (older plugin versions) are
+	 * moved into the protected directory first, so they stop being web-readable.
+	 *
 	 * @param string $config_path Absolute path to wp-config.php.
 	 * @param int    $keep        Number of backups to keep.
 	 */
 	public static function prune_backups( string $config_path, int $keep = 5 ): void {
-		$backups = glob( $config_path . '.gdc-backup-*' );
+		$keep    = max( 0, $keep );
+		$backups = self::backup_paths( $config_path );
 
-		if ( ! is_array( $backups ) || count( $backups ) <= $keep ) {
+		if ( count( $backups ) <= $keep ) {
 			return;
 		}
 
@@ -449,6 +572,71 @@ final class GDC_WpConfig_Debug {
 
 		foreach ( array_slice( $backups, $keep ) as $stale ) {
 			wp_delete_file( $stale );
+		}
+	}
+
+	/**
+	 * Returns every known backup path, newest directory first.
+	 *
+	 * @param string $config_path Absolute path to wp-config.php.
+	 * @return string[]
+	 */
+	private static function backup_paths( string $config_path ): array {
+		self::migrate_legacy_backups( $config_path );
+
+		$paths = array();
+		$dir   = self::backup_dir();
+
+		if ( '' !== $dir ) {
+			$found = glob( $dir . '/' . basename( $config_path ) . '.gdc-backup-*' );
+			$paths = is_array( $found ) ? $found : array();
+		}
+
+		$legacy = glob( $config_path . '.gdc-backup-*' );
+		$legacy = is_array( $legacy ) ? $legacy : array();
+
+		return array_values( array_unique( array_merge( $paths, $legacy ) ) );
+	}
+
+	/**
+	 * Moves backups from the web root into the protected directory.
+	 *
+	 * @param string $config_path Absolute path to wp-config.php.
+	 */
+	private static function migrate_legacy_backups( string $config_path ): void {
+		$legacy = glob( $config_path . '.gdc-backup-*' );
+
+		if ( ! is_array( $legacy ) || empty( $legacy ) ) {
+			return;
+		}
+
+		$dir = self::backup_dir();
+
+		if ( '' === $dir ) {
+			return;
+		}
+
+		foreach ( $legacy as $file ) {
+			if ( ! is_file( $file ) ) {
+				continue;
+			}
+
+			$target = $dir . '/' . basename( $file );
+
+			if ( file_exists( $target ) ) {
+				wp_delete_file( $file );
+				continue;
+			}
+
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- Moving a plugin-owned backup out of the web root.
+			if ( @rename( $file, $target ) ) {
+				continue;
+			}
+
+			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_copy -- Cross-device fallback for the move above.
+			if ( @copy( $file, $target ) ) {
+				wp_delete_file( $file );
+			}
 		}
 	}
 
@@ -925,7 +1113,7 @@ final class GDC_WpConfig_Debug {
 				<div class="gdc-col gdc-g-2 gdc-fs-sm">
 					<div class="gdc-row gdc-g-2 gdc-row--top">
 						<?php echo GDC_UI::icon( 'shieldCheck', 'gdc-ico--sm gdc-tx-green' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-						<span><?php esc_html_e( 'A backup copy named wp-config.php.gdc-backup-YYYYmmdd-HHMMSS is written next to the file.', 'globus-debug-control' ); ?></span>
+						<span><?php esc_html_e( 'A backup copy named wp-config.php.gdc-backup-YYYYmmdd-HHMMSS-uuuuuu is written to wp-content/gdc-backups (protected by .htaccess). The five newest copies are kept.', 'globus-debug-control' ); ?></span>
 					</div>
 					<div class="gdc-row gdc-g-2 gdc-row--top">
 						<?php echo GDC_UI::icon( 'eye', 'gdc-ico--sm gdc-tx-blue' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>

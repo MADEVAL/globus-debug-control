@@ -196,7 +196,7 @@ The plugin is a debug control panel, so it intentionally sets `error_reporting`,
 
 = Is wp-config.php backed up before changes? =
 
-Yes. Before the plugin writes a debug constant it creates a timestamped `wp-config.php.gdc-backup-YYYYMMDD-HHMMSS` copy next to the file. The plugin does not restore it automatically: rename the backup over `wp-config.php` if you need to roll back. The same backup runs for the admin form, the one-click debug fix, and the `gdc/update-wp-config` ability.
+Yes. Before the plugin writes a debug constant it creates a timestamped `wp-config.php.gdc-backup-YYYYMMDD-HHMMSS-uuuuuu` copy in `wp-content/gdc-backups/` (the five newest copies are kept, and the directory is protected by an `.htaccess` deny rule). Backups are never written next to `wp-config.php`, where a web server could serve them as plain text. The plugin does not restore them automatically: copy the backup over `wp-config.php` if you need to roll back. The same backup runs for the admin form, the one-click debug fix, and the `gdc/update-wp-config` ability.
 
 = What does the "generate test error" button do? =
 

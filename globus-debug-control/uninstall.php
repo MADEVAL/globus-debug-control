@@ -47,6 +47,63 @@ if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'ge
 	}
 }
 
+if ( ! function_exists( 'globus_debug_control_remove_wp_config_backups' ) ) {
+	/**
+	 * Removes wp-config.php backups created before debug constant writes.
+	 *
+	 * Current versions store them in wp-content/gdc-backups; older versions
+	 * left them next to wp-config.php in the web root, where they can leak
+	 * database credentials. Both locations are cleaned up.
+	 */
+	function globus_debug_control_remove_wp_config_backups(): void {
+		$config_path = defined( 'ABSPATH' )
+			? rtrim( (string) ABSPATH, '/\\' ) . '/wp-config.php'
+			: '';
+
+		$legacy = '' === $config_path ? array() : glob( $config_path . '.gdc-backup-*' );
+
+		foreach ( (array) $legacy as $legacy_backup ) {
+			if ( is_file( $legacy_backup ) ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Uninstall cleanup of a plugin-owned backup file.
+				@unlink( $legacy_backup );
+			}
+		}
+
+		if ( ! defined( 'WP_CONTENT_DIR' ) || '' === (string) WP_CONTENT_DIR ) {
+			return;
+		}
+
+		$backup_dir = rtrim( (string) WP_CONTENT_DIR, '/\\' ) . '/gdc-backups';
+
+		if ( ! is_dir( $backup_dir ) ) {
+			return;
+		}
+
+		$files = glob( $backup_dir . '/wp-config.php.gdc-backup-*' );
+
+		foreach ( (array) $files as $backup ) {
+			if ( is_file( $backup ) ) {
+				// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Uninstall cleanup of a plugin-owned backup file.
+				@unlink( $backup );
+			}
+		}
+
+		foreach ( array( '.htaccess', 'index.php', 'index.html' ) as $guard ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink -- Uninstall cleanup of guard files.
+			@unlink( $backup_dir . '/' . $guard );
+		}
+
+		$remaining = scandir( $backup_dir );
+
+		if ( is_array( $remaining ) && 2 === count( $remaining ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- Remove the now-empty plugin directory.
+			@rmdir( $backup_dir );
+		}
+	}
+}
+
+globus_debug_control_remove_wp_config_backups();
+
 // Remove mu-plugin dropin if it exists.
 $globus_debug_control_mu_file = ( defined( 'WPMU_PLUGIN_DIR' ) ? WPMU_PLUGIN_DIR : ( WP_CONTENT_DIR . '/mu-plugins' ) ) . '/gdc-early-loader.php';
 if ( file_exists( $globus_debug_control_mu_file ) ) {

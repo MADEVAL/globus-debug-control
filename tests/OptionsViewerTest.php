@@ -143,6 +143,40 @@ final class OptionsViewerTest extends WordPressTestCase {
 		$html = ob_get_clean();
 
 		$this->assertStringContainsString('gdc-cron-summary', $html);
-		$this->assertStringContainsString('Rows shown', $html);
+		$this->assertStringContainsString('Autoloaded rows', $html);
+		$this->assertStringContainsString('Total size', $html);
+	}
+
+	public function testRenderUsesRealTotalsForWarningThresholds(): void {
+		// The table shows one small row, but the whole table has 500 rows / 5 MB.
+		$GLOBALS['gdc_test_state']['wpdb_results'] = [
+			['option_name' => 'siteurl', 'value_size' => '30'],
+		];
+		$GLOBALS['gdc_test_state']['wpdb_row'] = [
+			'total_count' => '500',
+			'total_size'  => '5242880',
+		];
+
+		ob_start();
+		\GDC_Options_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('gdc-card-warning', $html);
+		$this->assertStringContainsString('500', $html);
+		$this->assertStringContainsString('5242880', $html);
+	}
+
+	public function testRenderFallsBackToShownStatsWhenTotalsUnavailable(): void {
+		$GLOBALS['gdc_test_state']['wpdb_results'] = [
+			['option_name' => 'siteurl', 'value_size' => '30'],
+		];
+		$GLOBALS['gdc_test_state']['wpdb_row'] = null;
+
+		ob_start();
+		\GDC_Options_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('gdc-card-ok', $html);
+		$this->assertStringNotContainsString('gdc-card-warning', $html);
 	}
 }

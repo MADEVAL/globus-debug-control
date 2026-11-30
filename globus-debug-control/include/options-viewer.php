@@ -114,40 +114,48 @@ final class GDC_Options_Viewer {
 	 * Renders the autoloaded options viewer UI.
 	 */
 	public static function render(): void {
-		$options     = self::get_autoloaded();
-		$stats       = self::get_stats( $options );
-		$count_class = $stats['count'] > self::WARN_COUNT ? 'gdc-card-warning' : 'gdc-card-ok';
-		$size_class  = $stats['total_size'] > self::WARN_BYTES ? 'gdc-card-warning' : 'gdc-card-ok';
+		$options = self::get_autoloaded();
+		$shown   = self::get_stats( $options );
+		$totals  = self::get_autoload_totals();
+
+		// Warning thresholds must describe the whole autoloaded payload, not
+		// just the top N rows returned for the table.
+		$complete   = ! empty( $totals['complete'] );
+		$count      = $complete ? (int) $totals['count'] : (int) $shown['count'];
+		$total_size = $complete ? (int) $totals['total_size'] : (int) $shown['total_size'];
+
+		$count_class = $count > self::WARN_COUNT ? 'gdc-card-warning' : 'gdc-card-ok';
+		$size_class  = $total_size > self::WARN_BYTES ? 'gdc-card-warning' : 'gdc-card-ok';
 		?>
 		<div class="gdc-options-viewer">
 
 			<div class="gdc-cron-summary gdc-grid gdc-grid--auto gdc-mb-3h">
 				<div class="gdc-card gdc-kpi <?php echo esc_attr( $count_class ); ?>">
 					<div class="gdc-row gdc-row--between">
-						<span class="gdc-kpi-label"><?php esc_html_e( 'Rows shown', 'globus-debug-control' ); ?></span>
-						<span class="<?php echo $stats['count'] > self::WARN_COUNT ? 'gdc-tx-amber' : 'gdc-tx-green'; ?>"><?php echo GDC_UI::icon( 'list', 'gdc-ico--sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?></span>
+						<span class="gdc-kpi-label"><?php esc_html_e( 'Autoloaded rows', 'globus-debug-control' ); ?></span>
+						<span class="<?php echo $count > self::WARN_COUNT ? 'gdc-tx-amber' : 'gdc-tx-green'; ?>"><?php echo GDC_UI::icon( 'list', 'gdc-ico--sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?></span>
 					</div>
-					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm"><?php echo esc_html( number_format_i18n( (int) $stats['count'] ) ); ?></span></div>
-					<div class="gdc-kpi-sub"><?php echo esc_html( sprintf( /* translators: %d: row limit */ __( 'Top %d rows by size', 'globus-debug-control' ), self::LIMIT ) ); ?></div>
+					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm"><?php echo esc_html( number_format_i18n( $count ) ); ?></span></div>
+					<div class="gdc-kpi-sub"><?php esc_html_e( 'Counted across every autoloaded row', 'globus-debug-control' ); ?></div>
 				</div>
 
 				<div class="gdc-card gdc-kpi <?php echo esc_attr( $size_class ); ?>">
 					<div class="gdc-row gdc-row--between">
-						<span class="gdc-kpi-label"><?php esc_html_e( 'Shown total', 'globus-debug-control' ); ?></span>
-						<span class="<?php echo $stats['total_size'] > self::WARN_BYTES ? 'gdc-tx-amber' : 'gdc-tx-green'; ?>"><?php echo GDC_UI::icon( 'database', 'gdc-ico--sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?></span>
+						<span class="gdc-kpi-label"><?php esc_html_e( 'Total size', 'globus-debug-control' ); ?></span>
+						<span class="<?php echo $total_size > self::WARN_BYTES ? 'gdc-tx-amber' : 'gdc-tx-green'; ?>"><?php echo GDC_UI::icon( 'database', 'gdc-ico--sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?></span>
 					</div>
-					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm"><?php echo esc_html( size_format( (int) $stats['total_size'] ) ); ?></span></div>
-					<div class="gdc-kpi-sub"><?php echo esc_html( sprintf( /* translators: %d: row limit */ __( 'Top %d rows; recommended under 800 KB', 'globus-debug-control' ), self::LIMIT ) ); ?></div>
+					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm"><?php echo esc_html( size_format( $total_size ) ); ?></span></div>
+					<div class="gdc-kpi-sub"><?php esc_html_e( 'Every autoloaded row; recommended under 800 KB', 'globus-debug-control' ); ?></div>
 				</div>
 			</div>
 
-			<?php if ( $stats['count'] >= self::LIMIT ) : ?>
+			<?php if ( $count > self::LIMIT && count( $options ) >= self::LIMIT ) : ?>
 				<div class="gdc-alert gdc-alert--info gdc-mb-3h">
 					<?php
 					echo esc_html(
 						sprintf(
 							/* translators: %d: row limit */
-							__( 'Showing the top %d rows by size.', 'globus-debug-control' ),
+							__( 'Showing the top %d rows by size; the totals above cover every autoloaded row.', 'globus-debug-control' ),
 							self::LIMIT
 						)
 					);

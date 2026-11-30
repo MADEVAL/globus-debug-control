@@ -97,6 +97,7 @@ try {
 	for ( const [ slug, heading ] of PAGES ) {
 		const response = await gotoPage( page, slug );
 		const h1 = ( await page.locator( '.gdc-pagehead-title' ).first().textContent().catch( () => '' ) || '' ).trim();
+		const bodyText = await page.locator( 'body' ).innerText().catch( () => '' );
 
 		check( `${ slug } loads`, response && response.status() === 200 );
 		check( `${ slug } renders the shell`, ( await page.locator( '.gdc-app' ).count() ) === 1 );
@@ -104,7 +105,30 @@ try {
 		check( `${ slug } shell is not viewport-locked`, maxHeight === 'none' || maxHeight === '', maxHeight );
 		check( `${ slug } heading`, h1 === heading, h1 );
 		check( `${ slug } nav highlight`, ( await page.locator( '.gdc-snav-item.is-active' ).count() ) === 1 );
+		check(
+			`${ slug } has no PHP error output`,
+			! /(?:Fatal error|Parse error|Warning|Notice|Deprecated):[\s\S]{0,200}?\bon line \d+/.test( bodyText )
+		);
 	}
+
+	console.log( '\nAutoload totals' );
+
+	await gotoPage( page, 'autoloaded' );
+	const autoloadLabels = ( await page.locator( '.gdc-options-viewer .gdc-kpi-label' ).allTextContents() ).map( ( label ) => label.trim() );
+	const autoloadValues = ( await page.locator( '.gdc-options-viewer .gdc-kpi-n' ).allTextContents() ).map( ( value ) => value.trim() );
+
+	check( 'row count card explains the full table', autoloadLabels.includes( 'Autoloaded rows' ), autoloadLabels.join( ', ' ) );
+	check( 'size card explains the full table', autoloadLabels.includes( 'Total size' ), autoloadLabels.join( ', ' ) );
+	check(
+		'autoload row count is a positive number',
+		autoloadValues.length >= 1 && /^[\d,. ]+$/.test( autoloadValues[ 0 ] ) && parseInt( autoloadValues[ 0 ].replace( /[^\d]/g, '' ), 10 ) > 0,
+		autoloadValues[ 0 ]
+	);
+	check(
+		'autoload size is rendered',
+		autoloadValues.length >= 2 && autoloadValues[ 1 ].length > 0,
+		autoloadValues[ 1 ]
+	);
 
 	console.log( '\nCommand palette' );
 
