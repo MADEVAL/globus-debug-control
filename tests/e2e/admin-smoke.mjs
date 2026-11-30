@@ -268,6 +268,33 @@ try {
 	] );
 	check( 'reset clears grouping', ! page.url().includes( 'loggroup=' ) );
 
+	console.log( '\nHTTP filters' );
+
+	await gotoPage( page, 'http' );
+	check( 'HTTP search renders', ( await page.locator( '#gdc-http-search' ).count() ) === 1 );
+	check( 'HTTP status renders', ( await page.locator( '#gdc-http-status' ).count() ) === 1 );
+	check(
+		'HTTP date range renders',
+		( await page.locator( '#gdc-http-from' ).count() ) === 1 && ( await page.locator( '#gdc-http-to' ).count() ) === 1
+	);
+
+	await page.fill( '#gdc-http-search', 'example.test' );
+	await page.selectOption( '#gdc-http-status', '5xx' );
+	await Promise.all( [
+		page.waitForNavigation( { waitUntil: 'domcontentloaded' } ),
+		page.click( '.gdc-http-filters button[type="submit"]' ),
+	] );
+	check( 'HTTP filter persists in the URL', page.url().includes( 'httpq=example.test' ) && page.url().includes( 'httpstatus=5xx' ) );
+	check( 'HTTP filter input persists', ( await page.inputValue( '#gdc-http-search' ) ) === 'example.test' );
+
+	if ( await page.locator( '.gdc-http-filters a.gdc-btn--ghost' ).count() ) {
+		await Promise.all( [
+			page.waitForNavigation( { waitUntil: 'domcontentloaded' } ),
+			page.locator( '.gdc-http-filters a.gdc-btn--ghost' ).click(),
+		] );
+		check( 'HTTP reset clears filters', ! page.url().includes( 'httpq=' ) );
+	}
+
 	console.log( '\nMaster switch' );
 
 	await gotoPage( page, 'overview' );

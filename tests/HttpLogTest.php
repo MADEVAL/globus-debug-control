@@ -102,7 +102,7 @@ final class HttpLogTest extends WordPressTestCase {
 	}
 
 	public function testOnRequestLimitsToMaxEntries(): void {
-		$max      = \GDC_Http_Log::MAX_ENTRIES;
+		$max      = \GDC_Http_Log::max_entries();
 		$response = ['response' => ['code' => 200]];
 		$args     = ['method' => 'GET'];
 
@@ -410,5 +410,199 @@ final class HttpLogTest extends WordPressTestCase {
 
 		$this->assertArrayNotHasKey( 'gdc_http_log_lock', $GLOBALS['gdc_test_state']['options'] );
 		$this->assertCount( 1, \GDC_Http_Log::get_log() );
+	}
+
+	// -------------------------------------------------------------------------
+	// max_entries()
+	// -------------------------------------------------------------------------
+
+	public function testMaxEntriesDefaultsToHundred(): void {
+		$this->assertSame(100, \GDC_Http_Log::max_entries());
+	}
+
+	public function testMaxEntriesClampsConfiguredValue(): void {
+		$this->refreshOptions(['http_log_max_entries' => 10]);
+		$this->assertSame(50, \GDC_Http_Log::max_entries());
+
+		$this->refreshOptions(['http_log_max_entries' => 5000]);
+		$this->assertSame(2000, \GDC_Http_Log::max_entries());
+
+		$this->refreshOptions(['http_log_max_entries' => 250]);
+		$this->assertSame(250, \GDC_Http_Log::max_entries());
+	}
+
+	public function testOnRequestHonoursConfiguredLimit(): void {
+		$this->refreshOptions(['http_log_max_entries' => 50]);
+
+		$existing = [];
+		for ($i = 0; $i < 50; $i++) {
+			$existing[] = ['ts' => time(), 'method' => 'GET', 'url' => "https://example.com/$i", 'status' => 200, 'error' => ''];
+		}
+		$GLOBALS['gdc_test_state']['transients']['gdc_http_log'] = $existing;
+
+		\GDC_Http_Log::on_request(['response' => ['code' => 200]], 'response', 'WP_Http', [], 'https://new.example.com');
+
+		$log = \GDC_Http_Log::get_log();
+		$this->assertCount(50, $log);
+		$this->assertSame('https://new.example.com', $log[0]['url']);
+	}
+
+	// -------------------------------------------------------------------------
+	// filter_entries() / normalize_filters()
+	// -------------------------------------------------------------------------
+
+	/**
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function sample_entries(): array {
+		return [
+			['ts' => gmmktime(12, 0, 0, 4, 12, 2026), 'method' => 'GET', 'url' => 'https://api.example.com/a', 'status' => 200, 'error' => ''],
+			['ts' => gmmktime(11, 0, 0, 4, 12, 2026), 'method' => 'POST', 'url' => 'https://auth.example.org/login', 'status' => 401, 'error' => ''],
+			['ts' => gmmktime(10, 0, 0, 4, 13, 2026), 'method' => 'GET', 'url' => 'https://slow.example.net', 'status' => 0, 'error' => 'Timeout'],
+		];
+	}
+
+	public function testFilterEntriesByQueryMatchesUrlAndError(): void {
+		$this->assertCount(1, \GDC_Http_Log::filter_entries($this->sample_entries(), ['q' => 'auth', 'status' => 'all', 'from' => null, 'to' => null]));
+		$this->assertCount(1, \GDC_Http_Log::filter_entries($this->sample_entries(), ['q' => 'timeout', 'status' => 'all', 'from' => null, 'to' => null]));
+	}
+
+	public function testFilterEntriesByStatusBucket(): void {
+		$entries = $this->sample_entries();
+
+		$this->assertCount(1, \GDC_Http_Log::filter_entries($entries, ['q' => '', 'status' => '2xx', 'from' => null, 'to' => null]));
+		$this->assertCount(1, \GDC_Http_Log::filter_entries($entries, ['q' => '', 'status' => '4xx', 'from' => null, 'to' => null]));
+		$this->assertCount(1, \GDC_Http_Log::filter_entries($entries, ['q' => '', 'status' => 'error', 'from' => null, 'to' => null]));
+	}
+
+	public function testFilterEntriesByDateRange(): void {
+		$entries = $this->sample_entries();
+		$filters = \GDC_Http_Log::normalize_filters(['from' => '2026-04-12', 'to' => '2026-04-12']);
+
+		$this->assertCount(2, \GDC_Http_Log::filter_entries($entries, $filters));
+	}
+
+	public function testFilterEntriesCombinesQueryAndStatus(): void {
+		$filters = \GDC_Http_Log::normalize_filters(['q' => 'example', 'status' => '4xx']);
+
+		$this->assertCount(1, \GDC_Http_Log::filter_entries($this->sample_entries(), $filters));
+	}
+
+	public function testNormalizeFiltersRejectsInvalidValues(): void {
+		$filters = \GDC_Http_Log::normalize_filters(['status' => '9xx', 'from' => '2026-02-30', 'to' => 'nope']);
+
+		$this->assertSame('all', $filters['status']);
+		$this->assertNull($filters['from']);
+		$this->assertNull($filters['to']);
+	}
+
+	public function testNormalizeFiltersSwapsReversedRange(): void {
+		$filters = \GDC_Http_Log::normalize_filters(['from' => '2026-04-13', 'to' => '2026-04-12']);
+
+		$this->assertSame('2026-04-12', gmdate('Y-m-d', $filters['from']));
+		$this->assertSame('2026-04-13', gmdate('Y-m-d', $filters['to']));
+	}
+
+	public function testFiltersActiveDetectsEveryField(): void {
+		$this->assertFalse(\GDC_Http_Log::filters_active(\GDC_Http_Log::normalize_filters([])));
+		$this->assertTrue(\GDC_Http_Log::filters_active(\GDC_Http_Log::normalize_filters(['q' => 'x'])));
+		$this->assertTrue(\GDC_Http_Log::filters_active(\GDC_Http_Log::normalize_filters(['status' => '5xx'])));
+		$this->assertTrue(\GDC_Http_Log::filters_active(\GDC_Http_Log::normalize_filters(['from' => '2026-04-12'])));
+	}
+
+	// -------------------------------------------------------------------------
+	// CSV export
+	// -------------------------------------------------------------------------
+
+	public function testBuildCsvWritesHeaderAndEscapesValues(): void {
+		$csv = \GDC_Http_Log::build_csv([
+			[
+				'ts'        => gmmktime(12, 0, 0, 4, 12, 2026),
+				'method'    => 'GET',
+				'url'       => 'https://example.test/a,b"c',
+				'status'    => 200,
+				'duration'  => 0.25,
+				'transport' => 'WP_Http_Curl',
+				'error'     => '',
+			],
+		]);
+
+		$this->assertStringContainsString('"Time (UTC)",Method,URL,Status,"Duration (s)",Transport,Error', $csv);
+		$this->assertStringContainsString('"https://example.test/a,b""c"', $csv);
+		$this->assertStringContainsString('"2026-04-12 12:00:00",GET', $csv);
+	}
+
+	public function testCsvUrlCarriesFiltersAndNonce(): void {
+		$url = \GDC_Http_Log::csv_url(\GDC_Http_Log::normalize_filters(['q' => 'api', 'status' => '5xx']));
+
+		$this->assertStringContainsString('http_csv=1', $url);
+		$this->assertStringContainsString('httpq=api', $url);
+		$this->assertStringContainsString('httpstatus=5xx', $url);
+		$this->assertStringContainsString('_wpnonce=', $url);
+	}
+
+	// -------------------------------------------------------------------------
+	// Render: filters
+	// -------------------------------------------------------------------------
+
+	public function testRenderOutputsHttpFilterControls(): void {
+		ob_start();
+		\GDC_Http_Log::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('gdc-http-search', $html);
+		$this->assertStringContainsString('gdc-http-status', $html);
+		$this->assertStringContainsString('gdc-http-from', $html);
+		$this->assertStringContainsString('gdc-http-to', $html);
+		$this->assertStringContainsString('name="httpq"', $html);
+		$this->assertStringContainsString('name="httpstatus"', $html);
+	}
+
+	public function testRenderShowsOnlyMatchingEntries(): void {
+		$GLOBALS['gdc_test_state']['transients']['gdc_http_log'] = $this->sample_entries();
+		$_GET['httpq'] = 'auth';
+
+		ob_start();
+		\GDC_Http_Log::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('https://auth.example.org/login', $html);
+		$this->assertStringNotContainsString('https://api.example.com/a', $html);
+		$this->assertStringContainsString('1 of 3 match', $html);
+	}
+
+	public function testRenderShowsNoMatchStateAndReset(): void {
+		$GLOBALS['gdc_test_state']['transients']['gdc_http_log'] = $this->sample_entries();
+		$_GET['httpq'] = 'no-such-host';
+
+		ob_start();
+		\GDC_Http_Log::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('No captured requests match the current filters.', $html);
+		$this->assertStringContainsString('Reset filters', $html);
+	}
+
+	public function testRenderShowsCsvLinkWithActiveFilters(): void {
+		$GLOBALS['gdc_test_state']['transients']['gdc_http_log'] = $this->sample_entries();
+		$_GET['httpstatus'] = '4xx';
+
+		ob_start();
+		\GDC_Http_Log::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('http_csv=1', $html);
+		$this->assertStringContainsString('Export CSV', $html);
+		$this->assertStringContainsString('httpstatus=4xx', $html);
+	}
+
+	public function testRenderShowsConfiguredLimitInToolbar(): void {
+		$this->refreshOptions(['http_log_max_entries' => 250]);
+
+		ob_start();
+		\GDC_Http_Log::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('capped at 250 entries', $html);
 	}
 }

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T14:02:39+00:00\n"
+"POT-Creation-Date: 2026-11-30T14:07:26+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: globus-debug-control\n"
@@ -40,7 +40,7 @@ msgstr ""
 msgid "https://leonidov.dev"
 msgstr ""
 
-#: globus-debug-control.php:193
+#: globus-debug-control.php:194
 msgid "Dashboard"
 msgstr ""
 
@@ -310,7 +310,7 @@ msgid "Download log"
 msgstr ""
 
 #: include/admin-bar.php:93
-#: include/http-log.php:354
+#: include/http-log.php:733
 #: include/log-viewer.php:808
 msgid "Clear log"
 msgstr ""
@@ -355,15 +355,19 @@ msgstr ""
 msgid "Seconds between Live tail polls in the error log. Zero turns auto-refresh off."
 msgstr ""
 
-#: include/class-gdc-options-schema.php:87
+#: include/class-gdc-options-schema.php:89
+msgid "Maximum number of outgoing HTTP requests kept in the HTTP log."
+msgstr ""
+
+#: include/class-gdc-options-schema.php:94
 msgid "Remove the php-error CSS class from body."
 msgstr ""
 
-#: include/class-gdc-options-schema.php:92
+#: include/class-gdc-options-schema.php:99
 msgid "Keep error display enabled in AJAX, REST, cron and CLI contexts."
 msgstr ""
 
-#: include/class-gdc-options-schema.php:97
+#: include/class-gdc-options-schema.php:104
 msgid "Install the early-loader mu-plugin dropin so settings apply before regular plugins load."
 msgstr ""
 
@@ -460,7 +464,7 @@ msgid "Triggered"
 msgstr ""
 
 #: include/cron-viewer.php:80
-#: include/http-log.php:383
+#: include/http-log.php:774
 msgid "Error"
 msgstr ""
 
@@ -653,73 +657,151 @@ msgstr ""
 msgid "in"
 msgstr ""
 
-#: include/http-log.php:322
+#: include/http-log.php:464
+#: include/log-viewer.php:231
+msgid "Insufficient permissions."
+msgstr ""
+
+#: include/http-log.php:611
 msgid "HTTP capture"
 msgstr ""
 
-#: include/http-log.php:327
+#: include/http-log.php:616
 msgid "Capturing"
 msgstr ""
 
-#: include/http-log.php:327
+#: include/http-log.php:616
 #: include/ui/partials/settings-tab.php:58
 msgid "Paused"
 msgstr ""
 
-#: include/http-log.php:328
+#: include/http-log.php:617
 msgid "Outgoing API requests"
 msgstr ""
 
-#: include/http-log.php:333
+#: include/http-log.php:622
 msgid "Requests logged"
 msgstr ""
 
-#: include/http-log.php:337
+#. translators: 1: matching requests, 2: all captured requests
+#: include/http-log.php:632
+#, php-format
+msgid "%1$s of %2$s match"
+msgstr ""
+
+#: include/http-log.php:638
 msgid "Most recent first"
 msgstr ""
 
-#: include/http-log.php:343
-msgid "Captured requests are stored in a transient and capped at 100 entries."
+#: include/http-log.php:651
+#: include/log-viewer.php:823
+#: include/ui/partials/header.php:42
+#: include/ui/partials/palette.php:13
+msgid "Search"
 msgstr ""
 
-#: include/http-log.php:349
-msgid "Stop capturing"
+#: include/http-log.php:658
+msgid "URL, domain or error"
 msgstr ""
 
-#: include/http-log.php:349
-msgid "Start capturing"
-msgstr ""
-
-#: include/http-log.php:364
-msgid "No requests captured yet. Browse other pages to record HTTP API calls."
-msgstr ""
-
-#: include/http-log.php:366
-msgid "Capturing is disabled. Click \"Start capturing\" to begin recording outgoing HTTP requests."
-msgstr ""
-
-#: include/http-log.php:378
-msgid "Time"
-msgstr ""
-
-#: include/http-log.php:379
-msgid "Request"
-msgstr ""
-
-#: include/http-log.php:380
+#: include/http-log.php:663
+#: include/http-log.php:771
 msgid "Status"
 msgstr ""
 
-#: include/http-log.php:381
+#: include/http-log.php:667
+msgid "All statuses"
+msgstr ""
+
+#: include/http-log.php:668
+msgid "2xx success"
+msgstr ""
+
+#: include/http-log.php:669
+msgid "3xx redirect"
+msgstr ""
+
+#: include/http-log.php:670
+msgid "4xx client error"
+msgstr ""
+
+#: include/http-log.php:671
+msgid "5xx server error"
+msgstr ""
+
+#: include/http-log.php:672
+msgid "Transport error"
+msgstr ""
+
+#: include/http-log.php:683
+#: include/log-viewer.php:857
+msgid "From"
+msgstr ""
+
+#: include/http-log.php:688
+#: include/log-viewer.php:868
+msgid "To"
+msgstr ""
+
+#: include/http-log.php:694
+#: include/log-viewer.php:885
+msgid "Filter"
+msgstr ""
+
+#: include/http-log.php:699
+#: include/log-viewer.php:890
+msgid "Reset"
+msgstr ""
+
+#: include/http-log.php:706
+msgid "Export CSV"
+msgstr ""
+
+#. translators: %s: maximum number of HTTP entries kept
+#: include/http-log.php:718
+#, php-format
+msgid "Captured requests are stored in a transient and capped at %s entries."
+msgstr ""
+
+#: include/http-log.php:728
+msgid "Stop capturing"
+msgstr ""
+
+#: include/http-log.php:728
+msgid "Start capturing"
+msgstr ""
+
+#: include/http-log.php:743
+msgid "No captured requests match the current filters."
+msgstr ""
+
+#: include/http-log.php:745
+msgid "No requests captured yet. Browse other pages to record HTTP API calls."
+msgstr ""
+
+#: include/http-log.php:747
+msgid "Capturing is disabled. Click \"Start capturing\" to begin recording outgoing HTTP requests."
+msgstr ""
+
+#: include/http-log.php:756
+#: include/log-viewer.php:1051
+msgid "Reset filters"
+msgstr ""
+
+#: include/http-log.php:769
+msgid "Time"
+msgstr ""
+
+#: include/http-log.php:770
+msgid "Request"
+msgstr ""
+
+#: include/http-log.php:772
 msgid "Duration"
 msgstr ""
 
-#: include/http-log.php:382
+#: include/http-log.php:773
 msgid "Transport"
-msgstr ""
-
-#: include/log-viewer.php:231
-msgid "Insufficient permissions."
 msgstr ""
 
 #: include/log-viewer.php:237
@@ -839,12 +921,6 @@ msgstr ""
 msgid "Clear the log file?"
 msgstr ""
 
-#: include/log-viewer.php:823
-#: include/ui/partials/header.php:42
-#: include/ui/partials/palette.php:13
-msgid "Search"
-msgstr ""
-
 #: include/log-viewer.php:830
 msgid "Message, file or function"
 msgstr ""
@@ -885,24 +961,8 @@ msgstr ""
 msgid "Info"
 msgstr ""
 
-#: include/log-viewer.php:857
-msgid "From"
-msgstr ""
-
-#: include/log-viewer.php:868
-msgid "To"
-msgstr ""
-
 #: include/log-viewer.php:880
 msgid "Group identical lines"
-msgstr ""
-
-#: include/log-viewer.php:885
-msgid "Filter"
-msgstr ""
-
-#: include/log-viewer.php:890
-msgid "Reset"
 msgstr ""
 
 #: include/log-viewer.php:899
@@ -955,10 +1015,6 @@ msgstr ""
 
 #: include/log-viewer.php:1042
 msgid "Log file is empty."
-msgstr ""
-
-#: include/log-viewer.php:1051
-msgid "Reset filters"
 msgstr ""
 
 #: include/log-viewer.php:1063
@@ -1514,7 +1570,7 @@ msgid "Early error interception"
 msgstr ""
 
 #: include/ui/class-gdc-ui.php:267
-#: include/ui/partials/settings-tab.php:249
+#: include/ui/partials/settings-tab.php:257
 msgid "System information"
 msgstr ""
 
@@ -1689,7 +1745,7 @@ msgid "Attention"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:265
-#: include/ui/partials/settings-tab.php:256
+#: include/ui/partials/settings-tab.php:264
 msgid "Plugin version"
 msgstr ""
 
@@ -1702,29 +1758,29 @@ msgid "PHP"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:270
-#: include/ui/partials/settings-tab.php:270
+#: include/ui/partials/settings-tab.php:278
 msgid "MU dropin"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:270
-#: include/ui/partials/settings-tab.php:226
-#: include/ui/partials/settings-tab.php:270
+#: include/ui/partials/settings-tab.php:234
+#: include/ui/partials/settings-tab.php:278
 msgid "Installed"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:270
-#: include/ui/partials/settings-tab.php:226
-#: include/ui/partials/settings-tab.php:270
+#: include/ui/partials/settings-tab.php:234
+#: include/ui/partials/settings-tab.php:278
 msgid "Not installed"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:271
-#: include/ui/partials/settings-tab.php:271
+#: include/ui/partials/settings-tab.php:279
 msgid "Log file"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:271
-#: include/ui/partials/settings-tab.php:271
+#: include/ui/partials/settings-tab.php:279
 msgid "Not configured"
 msgstr ""
 
@@ -1916,47 +1972,59 @@ msgstr ""
 msgid "10 seconds"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:225
-msgid "Early interception"
+#: include/ui/partials/settings-tab.php:223
+msgid "HTTP log limit"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:223
+msgid "How many outgoing HTTP requests the HTTP Log keeps before dropping the oldest."
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:226
+msgid "entries"
 msgstr ""
 
 #: include/ui/partials/settings-tab.php:233
+msgid "Early interception"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:241
 msgid "Install the mu-plugin dropin"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:234
+#: include/ui/partials/settings-tab.php:242
 msgid "Loads the error filter before regular plugins, so errors from plugins loaded earlier are intercepted too."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:242
+#: include/ui/partials/settings-tab.php:250
 msgid "Dropin file"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:250
+#: include/ui/partials/settings-tab.php:258
 msgid "API context"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:250
+#: include/ui/partials/settings-tab.php:258
 msgid "Normal request"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:257
+#: include/ui/partials/settings-tab.php:265
 msgid "PHP version"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:267
+#: include/ui/partials/settings-tab.php:275
 msgid "error_reporting"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:278
+#: include/ui/partials/settings-tab.php:286
 msgid "Unsaved changes"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:279
+#: include/ui/partials/settings-tab.php:287
 msgid "Changes are stored in a single option and sanitized on save."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:282
+#: include/ui/partials/settings-tab.php:290
 msgid "Save changes"
 msgstr ""
 

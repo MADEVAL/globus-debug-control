@@ -129,6 +129,10 @@ trait GDC_Admin_Settings {
 			$output['log_max_size_mb'] = max( 1, min( 100, (int) $input['log_max_size_mb'] ) );
 		}
 
+		if ( isset( $input['http_log_max_entries'] ) ) {
+			$output['http_log_max_entries'] = max( 50, min( 2000, (int) $input['http_log_max_entries'] ) );
+		}
+
 		if ( isset( $input['log_refresh_interval'] ) ) {
 			$interval = (int) $input['log_refresh_interval'];
 

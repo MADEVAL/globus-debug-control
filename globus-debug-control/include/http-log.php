@@ -26,8 +26,16 @@ final class GDC_Http_Log {
 	/** Option key for the enabled/disabled flag. */
 	private const OPT_CAPTURING = 'gdc_http_log_capturing';
 
-	/** Maximum entries kept in the transient. */
-	public const MAX_ENTRIES = 100;
+	/** Default maximum entries kept in the transient. */
+	public const DEFAULT_MAX_ENTRIES = 100;
+
+	/** Query arguments used by the HTTP log filters. */
+	private const QUERY_VAR  = 'httpq';
+	private const STATUS_VAR = 'httpstatus';
+	private const FROM_VAR   = 'httpfrom';
+	private const TO_VAR     = 'httpto';
+	private const CSV_VAR    = 'http_csv';
+	private const CSV_NONCE  = 'gdc_http_log_csv';
 
 	/** Query parameter names whose values must be masked in logged URLs. */
 	private const SENSITIVE_PARAMS = array(
@@ -68,6 +76,18 @@ final class GDC_Http_Log {
 	 */
 	public static function is_capturing(): bool {
 		return (bool) get_option( self::OPT_CAPTURING, false );
+	}
+
+	/**
+	 * Returns the configured number of entries kept in the HTTP log.
+	 *
+	 * @return int
+	 */
+	public static function max_entries(): int {
+		$options = \Globus_Debug_Control::instance()->get_options();
+		$limit   = (int) ( $options['http_log_max_entries'] ?? self::DEFAULT_MAX_ENTRIES );
+
+		return max( 50, min( 2000, $limit ) );
 	}
 
 	/**
@@ -219,7 +239,7 @@ final class GDC_Http_Log {
 			$log = array();
 		}
 		array_unshift( $log, $entry );
-		$log = array_slice( $log, 0, self::MAX_ENTRIES );
+		$log = array_slice( $log, 0, self::max_entries() );
 		set_transient( self::TRANSIENT_LOG, $log, 6 * HOUR_IN_SECONDS );
 
 		if ( $locked ) {
@@ -296,11 +316,280 @@ final class GDC_Http_Log {
 	}
 
 	/**
+	 * Normalises HTTP log filter input.
+	 *
+	 * @param array<string, mixed> $raw Keys: q, status, from, to.
+	 * @return array{q: string, status: string, from: int|null, to: int|null}
+	 */
+	public static function normalize_filters( array $raw ): array {
+		$query  = isset( $raw['q'] ) ? trim( sanitize_text_field( (string) $raw['q'] ) ) : '';
+		$status = isset( $raw['status'] ) ? sanitize_key( (string) $raw['status'] ) : 'all';
+
+		if ( ! in_array( $status, array( 'all', '2xx', '3xx', '4xx', '5xx', 'error' ), true ) ) {
+			$status = 'all';
+		}
+
+		$from = isset( $raw['from'] ) ? self::parse_filter_date( (string) $raw['from'], false ) : null;
+		$to   = isset( $raw['to'] ) ? self::parse_filter_date( (string) $raw['to'], true ) : null;
+
+		if ( null !== $from && null !== $to && $from > $to ) {
+			$tmp  = $from;
+			$from = $to;
+			$to   = $tmp;
+		}
+
+		return array(
+			'q'      => $query,
+			'status' => $status,
+			'from'   => $from,
+			'to'     => $to,
+		);
+	}
+
+	/**
+	 * Returns true when any HTTP log filter is active.
+	 *
+	 * @param array{q: string, status: string, from: int|null, to: int|null} $filters Filters.
+	 * @return bool
+	 */
+	public static function filters_active( array $filters ): bool {
+		return '' !== $filters['q'] || 'all' !== $filters['status'] || null !== $filters['from'] || null !== $filters['to'];
+	}
+
+	/**
+	 * Filters captured HTTP entries.
+	 *
+	 * @param array<int, array<string, mixed>>                               $log     Captured entries.
+	 * @param array{q: string, status: string, from: int|null, to: int|null} $filters Filters.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public static function filter_entries( array $log, array $filters ): array {
+		$filtered = array();
+
+		foreach ( $log as $entry ) {
+			$status = (int) ( $entry['status'] ?? 0 );
+
+			if ( '' !== $filters['q'] ) {
+				$haystack = (string) ( $entry['url'] ?? '' ) . ' ' . (string) ( $entry['error'] ?? '' );
+
+				if ( false === stripos( $haystack, $filters['q'] ) ) {
+					continue;
+				}
+			}
+
+			if ( ! self::status_matches( $status, $filters['status'] ) ) {
+				continue;
+			}
+
+			$timestamp = (int) ( $entry['ts'] ?? 0 );
+
+			if ( null !== $filters['from'] && $timestamp < $filters['from'] ) {
+				continue;
+			}
+
+			if ( null !== $filters['to'] && $timestamp > $filters['to'] ) {
+				continue;
+			}
+
+			$filtered[] = $entry;
+		}
+
+		return $filtered;
+	}
+
+	/**
+	 * Builds a CSV document for the given entries.
+	 *
+	 * @param array<int, array<string, mixed>> $entries HTTP entries.
+	 * @return string CSV data with a header row.
+	 */
+	public static function build_csv( array $entries ): string {
+		$handle = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- In-memory CSV buffer.
+
+		if ( false === $handle ) {
+			return '';
+		}
+
+		fputcsv( $handle, array( 'Time (UTC)', 'Method', 'URL', 'Status', 'Duration (s)', 'Transport', 'Error' ), ',', '"', '\\' );
+
+		foreach ( $entries as $entry ) {
+			fputcsv(
+				$handle,
+				array(
+					gmdate( 'Y-m-d H:i:s', (int) ( $entry['ts'] ?? 0 ) ),
+					(string) ( $entry['method'] ?? '' ),
+					(string) ( $entry['url'] ?? '' ),
+					(string) (int) ( $entry['status'] ?? 0 ),
+					null === ( $entry['duration'] ?? null ) ? '' : number_format( (float) $entry['duration'], 3, '.', '' ),
+					(string) ( $entry['transport'] ?? '' ),
+					(string) ( $entry['error'] ?? '' ),
+				),
+				',',
+				'"',
+				'\\'
+			);
+		}
+
+		rewind( $handle );
+		$csv = (string) stream_get_contents( $handle );
+		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+
+		return $csv;
+	}
+
+	/**
+	 * Returns a nonced export URL for the active filters.
+	 *
+	 * @param array{q: string, status: string, from: int|null, to: int|null} $filters Filters.
+	 * @return string
+	 */
+	public static function csv_url( array $filters ): string {
+		return wp_nonce_url(
+			GDC_UI::module_url( 'http', array_merge( self::filter_query_args( $filters ), array( self::CSV_VAR => '1' ) ) ),
+			self::CSV_NONCE
+		);
+	}
+
+	/**
+	 * Streams the filtered HTTP log as a CSV download.
+	 */
+	public static function handle_csv_action(): void {
+		if ( ! isset( $_GET[ self::CSV_VAR ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified below.
+			return;
+		}
+
+		check_admin_referer( self::CSV_NONCE );
+
+		if ( ! current_user_can( \Globus_Debug_Control::manage_capability() ) ) {
+			wp_die( esc_html__( 'Insufficient permissions.', 'globus-debug-control' ) );
+		}
+
+		$filters = self::get_request_filters();
+		$csv     = self::build_csv( self::filter_entries( self::get_log(), $filters ) );
+
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="http-log-' . gmdate( 'Ymd-His' ) . '.csv"' );
+		header( 'Content-Length: ' . strlen( $csv ) );
+		header( 'Pragma: no-cache' );
+		echo $csv; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV export, escaped by fputcsv.
+		exit;
+	}
+
+	/**
+	 * Reads and normalises HTTP filters from the current request.
+	 *
+	 * @return array{q: string, status: string, from: int|null, to: int|null}
+	 */
+	private static function get_request_filters(): array {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only filters.
+		return self::normalize_filters(
+			array(
+				'q'      => isset( $_GET[ self::QUERY_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::QUERY_VAR ] ) ) : '',
+				'status' => isset( $_GET[ self::STATUS_VAR ] ) ? sanitize_key( wp_unslash( $_GET[ self::STATUS_VAR ] ) ) : 'all',
+				'from'   => isset( $_GET[ self::FROM_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::FROM_VAR ] ) ) : '',
+				'to'     => isset( $_GET[ self::TO_VAR ] ) ? sanitize_text_field( wp_unslash( $_GET[ self::TO_VAR ] ) ) : '',
+			)
+		);
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+	}
+
+	/**
+	 * Builds query arguments that preserve the active filters.
+	 *
+	 * @param array{q: string, status: string, from: int|null, to: int|null} $filters Filters.
+	 * @return array<string, string>
+	 */
+	private static function filter_query_args( array $filters ): array {
+		$args = array();
+
+		if ( '' !== $filters['q'] ) {
+			$args[ self::QUERY_VAR ] = $filters['q'];
+		}
+
+		if ( 'all' !== $filters['status'] ) {
+			$args[ self::STATUS_VAR ] = $filters['status'];
+		}
+
+		if ( null !== $filters['from'] ) {
+			$args[ self::FROM_VAR ] = gmdate( 'Y-m-d', $filters['from'] );
+		}
+
+		if ( null !== $filters['to'] ) {
+			$args[ self::TO_VAR ] = gmdate( 'Y-m-d', $filters['to'] );
+		}
+
+		return $args;
+	}
+
+	/**
+	 * Parses a YYYY-MM-DD filter date.
+	 *
+	 * @param string $value      Date string.
+	 * @param bool   $end_of_day Whether to return the end of the day.
+	 * @return int|null
+	 */
+	private static function parse_filter_date( string $value, bool $end_of_day ): ?int {
+		$value = trim( $value );
+
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) ) {
+			return null;
+		}
+
+		$date = \DateTimeImmutable::createFromFormat( '!Y-m-d', $value, new \DateTimeZone( 'UTC' ) );
+
+		if ( false === $date || $date->format( 'Y-m-d' ) !== $value ) {
+			return null;
+		}
+
+		if ( $end_of_day ) {
+			$date = $date->setTime( 23, 59, 59 );
+		}
+
+		return $date->getTimestamp();
+	}
+
+	/**
+	 * Returns true when an HTTP status matches a filter bucket.
+	 *
+	 * @param int    $status HTTP status, 0 for transport errors.
+	 * @param string $bucket Filter bucket.
+	 * @return bool
+	 */
+	private static function status_matches( int $status, string $bucket ): bool {
+		if ( 'all' === $bucket ) {
+			return true;
+		}
+
+		if ( 'error' === $bucket ) {
+			return 0 === $status;
+		}
+
+		$range = array(
+			'2xx' => array( 200, 299 ),
+			'3xx' => array( 300, 399 ),
+			'4xx' => array( 400, 499 ),
+			'5xx' => array( 500, 599 ),
+		);
+
+		if ( ! isset( $range[ $bucket ] ) ) {
+			return true;
+		}
+
+		return $status >= $range[ $bucket ][0] && $status <= $range[ $bucket ][1];
+	}
+
+	/**
 	 * Renders the HTTP log UI.
 	 */
 	public static function render(): void {
-		$log       = self::get_log();
-		$capturing = self::is_capturing();
+		$capturing      = self::is_capturing();
+		$all_entries    = self::get_log();
+		$total_requests = count( $all_entries );
+		$filters        = self::get_request_filters();
+		$has_filters    = self::filters_active( $filters );
+		$log            = self::filter_entries( $all_entries, $filters );
+		$from_value     = null !== $filters['from'] ? gmdate( 'Y-m-d', $filters['from'] ) : '';
+		$to_value       = null !== $filters['to'] ? gmdate( 'Y-m-d', $filters['to'] ) : '';
 		?>
 		<script>var gdcHttp=
 		<?php
@@ -334,13 +623,103 @@ final class GDC_Http_Log {
 						<span class="gdc-tx2"><?php echo GDC_UI::icon( 'globe', 'gdc-ico--sm' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?></span>
 					</div>
 					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm"><?php echo esc_html( number_format_i18n( count( $log ) ) ); ?></span></div>
-					<div class="gdc-kpi-sub"><?php esc_html_e( 'Most recent first', 'globus-debug-control' ); ?></div>
+					<div class="gdc-kpi-sub">
+						<?php
+						if ( $has_filters ) {
+							echo esc_html(
+								sprintf(
+									/* translators: 1: matching requests, 2: all captured requests */
+									__( '%1$s of %2$s match', 'globus-debug-control' ),
+									number_format_i18n( count( $log ) ),
+									number_format_i18n( $total_requests )
+								)
+							);
+						} else {
+							esc_html_e( 'Most recent first', 'globus-debug-control' );
+						}
+						?>
+					</div>
 				</div>
+			</div>
+
+			<div class="gdc-card gdc-card-pad gdc-mb-3h">
+				<form method="get" class="gdc-log-filters gdc-http-filters" role="search">
+					<input type="hidden" name="page" value="globus-debug-control">
+					<input type="hidden" name="tab" value="http">
+
+					<label class="gdc-log-filter gdc-log-filter-query" for="gdc-http-search">
+						<span class="gdc-toolbar-label"><?php esc_html_e( 'Search', 'globus-debug-control' ); ?></span>
+						<input
+							type="search"
+							id="gdc-http-search"
+							class="gdc-input"
+							name="<?php echo esc_attr( self::QUERY_VAR ); ?>"
+							value="<?php echo esc_attr( $filters['q'] ); ?>"
+							placeholder="<?php esc_attr_e( 'URL, domain or error', 'globus-debug-control' ); ?>"
+						>
+					</label>
+
+					<label class="gdc-log-filter" for="gdc-http-status">
+						<span class="gdc-toolbar-label"><?php esc_html_e( 'Status', 'globus-debug-control' ); ?></span>
+						<select id="gdc-http-status" class="gdc-input" name="<?php echo esc_attr( self::STATUS_VAR ); ?>">
+							<?php
+							$status_options = array(
+								'all'   => __( 'All statuses', 'globus-debug-control' ),
+								'2xx'   => __( '2xx success', 'globus-debug-control' ),
+								'3xx'   => __( '3xx redirect', 'globus-debug-control' ),
+								'4xx'   => __( '4xx client error', 'globus-debug-control' ),
+								'5xx'   => __( '5xx server error', 'globus-debug-control' ),
+								'error' => __( 'Transport error', 'globus-debug-control' ),
+							);
+
+							foreach ( $status_options as $key => $label ) :
+								?>
+								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['status'], $key ); ?>><?php echo esc_html( $label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</label>
+
+					<label class="gdc-log-filter" for="gdc-http-from">
+						<span class="gdc-toolbar-label"><?php esc_html_e( 'From', 'globus-debug-control' ); ?></span>
+						<input type="date" id="gdc-http-from" class="gdc-input" name="<?php echo esc_attr( self::FROM_VAR ); ?>" value="<?php echo esc_attr( $from_value ); ?>">
+					</label>
+
+					<label class="gdc-log-filter" for="gdc-http-to">
+						<span class="gdc-toolbar-label"><?php esc_html_e( 'To', 'globus-debug-control' ); ?></span>
+						<input type="date" id="gdc-http-to" class="gdc-input" name="<?php echo esc_attr( self::TO_VAR ); ?>" value="<?php echo esc_attr( $to_value ); ?>">
+					</label>
+
+					<button type="submit" class="gdc-btn gdc-btn--pri">
+						<?php echo GDC_UI::icon( 'search', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+						<?php esc_html_e( 'Filter', 'globus-debug-control' ); ?>
+					</button>
+
+					<?php if ( $has_filters ) : ?>
+						<a class="gdc-btn gdc-btn--ghost" href="<?php echo esc_url( GDC_UI::module_url( 'http' ) ); ?>">
+							<?php esc_html_e( 'Reset', 'globus-debug-control' ); ?>
+						</a>
+					<?php endif; ?>
+
+					<?php if ( ! empty( $log ) ) : ?>
+						<a class="gdc-btn gdc-btn--surface gdc-ml-auto" href="<?php echo esc_url( self::csv_url( $filters ) ); ?>">
+							<?php echo GDC_UI::icon( 'cloud-download', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+							<?php esc_html_e( 'Export CSV', 'globus-debug-control' ); ?>
+						</a>
+					<?php endif; ?>
+				</form>
 			</div>
 
 			<div class="gdc-toolbar">
 				<span class="gdc-fs-xs gdc-dim">
-					<?php esc_html_e( 'Captured requests are stored in a transient and capped at 100 entries.', 'globus-debug-control' ); ?>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: maximum number of HTTP entries kept */
+							__( 'Captured requests are stored in a transient and capped at %s entries.', 'globus-debug-control' ),
+							number_format_i18n( self::max_entries() )
+						)
+					);
+					?>
 				</span>
 				<div class="gdc-toolbar-group">
 					<button type="button" id="gdc-http-toggle" class="gdc-btn <?php echo $capturing ? 'gdc-btn--surface' : 'gdc-btn--pri'; ?><?php echo $capturing ? ' gdc-http-capturing' : ''; ?>"
@@ -360,13 +739,25 @@ final class GDC_Http_Log {
 			<?php if ( empty( $log ) ) : ?>
 				<div class="gdc-empty-state">
 					<?php
-					if ( $capturing ) {
+					if ( $has_filters && $total_requests > 0 ) {
+						$gdc_empty = __( 'No captured requests match the current filters.', 'globus-debug-control' );
+					} elseif ( $capturing ) {
 						$gdc_empty = __( 'No requests captured yet. Browse other pages to record HTTP API calls.', 'globus-debug-control' );
 					} else {
 						$gdc_empty = __( 'Capturing is disabled. Click "Start capturing" to begin recording outgoing HTTP requests.', 'globus-debug-control' );
 					}
 
 					echo GDC_UI::empty_state( $gdc_empty, 'globe' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+
+					if ( $has_filters && $total_requests > 0 ) :
+						?>
+						<p class="gdc-mt-2">
+							<a class="gdc-btn gdc-btn--surface gdc-btn--sm" href="<?php echo esc_url( GDC_UI::module_url( 'http' ) ); ?>">
+								<?php esc_html_e( 'Reset filters', 'globus-debug-control' ); ?>
+							</a>
+						</p>
+						<?php
+					endif;
 					?>
 				</div>
 			<?php else : ?>

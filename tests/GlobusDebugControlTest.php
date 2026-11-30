@@ -102,6 +102,12 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->assertSame(5, $options['log_refresh_interval']);
 	}
 
+	public function testSanitizeOptionsClampsHttpLogLimit(): void {
+		$this->assertSame(50, $this->plugin()->sanitize_options(['http_log_max_entries' => 10])['http_log_max_entries']);
+		$this->assertSame(2000, $this->plugin()->sanitize_options(['http_log_max_entries' => 5000])['http_log_max_entries']);
+		$this->assertSame(250, $this->plugin()->sanitize_options(['http_log_max_entries' => 250])['http_log_max_entries']);
+	}
+
 	public function testOptionSchemaDeclaresRefreshInterval(): void {
 		$definitions = \GDC_Options_Schema::definitions();
 

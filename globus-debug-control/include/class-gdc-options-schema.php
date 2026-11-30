@@ -81,6 +81,13 @@ final class GDC_Options_Schema {
 				'enum'        => array( 0, 3, 5, 10 ),
 				'description' => __( 'Seconds between Live tail polls in the error log. Zero turns auto-refresh off.', 'globus-debug-control' ),
 			),
+			'http_log_max_entries'       => array(
+				'type'        => 'integer',
+				'default'     => 100,
+				'minimum'     => 50,
+				'maximum'     => 2000,
+				'description' => __( 'Maximum number of outgoing HTTP requests kept in the HTTP log.', 'globus-debug-control' ),
+			),
 			'remove_php_error_bodyclass' => array(
 				'type'        => 'boolean',
 				'default'     => true,

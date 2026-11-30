@@ -63,7 +63,7 @@ production sites need.
 | **Cron Tasks** | All scheduled events with next run, recurrence and arguments. Overdue and orphaned hooks are highlighted; run an event now or delete an orphan. |
 | **Transients** | Every database transient with size and expiry. Delete single rows or purge all expired entries at once. Object-cache-only transients are labelled as such. |
 | **Autoloaded** | The 200 heaviest autoloaded options, sorted by size, with warnings above 800 KB or 100 rows. |
-| **HTTP Log** | Outgoing `wp_remote_*` requests via `http_api_debug`: method, status, transport class and duration. Sensitive query parameters are masked before an entry is stored. |
+| **HTTP Log** | Outgoing `wp_remote_*` requests via `http_api_debug`: method, status, transport class and duration. Search, status and date filters, filtered CSV export, and a configurable retention limit (50–2000). Sensitive query parameters are masked before an entry is stored. |
 | **Constants** | All WordPress-related runtime constants grouped by category. Database passwords, auth keys and salts are masked automatically. |
 
 The admin bar mirrors the current `WP_DEBUG` state and shows a badge with log lines added since you last opened the log, with links to open, download or clear it.

@@ -218,6 +218,14 @@ $gdc_field   = $gdc_opt . '[';
 								<option value="10" <?php selected( (int) $gdc_opts['log_refresh_interval'], 10 ); ?>><?php esc_html_e( '10 seconds', 'globus-debug-control' ); ?></option>
 							</select>
 						</label>
+
+						<label class="gdc-field" for="gdc-opt-http-limit" id="gdc-setting-httplimit">
+							<?php echo GDC_UI::field_label( __( 'HTTP log limit', 'globus-debug-control' ), __( 'How many outgoing HTTP requests the HTTP Log keeps before dropping the oldest.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+							<span class="gdc-field-box">
+								<input class="gdc-input" type="number" id="gdc-opt-http-limit" name="<?php echo esc_attr( $gdc_field . 'http_log_max_entries]' ); ?>" value="<?php echo esc_attr( (string) $gdc_opts['http_log_max_entries'] ); ?>" min="50" max="2000" step="1" />
+								<span class="gdc-field-suffix"><?php esc_html_e( 'entries', 'globus-debug-control' ); ?></span>
+							</span>
+						</label>
 					</div>
 
 					<div class="gdc-card gdc-card-pad" id="gdc-setting-mu">
