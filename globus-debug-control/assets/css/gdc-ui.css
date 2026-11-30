@@ -339,6 +339,17 @@ a.gdc-btn:hover { text-decoration: none; }
 a.gdc-link { text-decoration: none; }
 a.gdc-logo { text-decoration: none; color: inherit; }
 
+/*
+ * WordPress admin underlines every link. The plugin uses colour, weight and
+ * hover for affordance instead, so reset it inside the app shell. Buttons,
+ * cards and navigation keep their own hover states.
+ */
+.gdc-app a,
+.gdc-app a:hover { text-decoration: none; }
+.gdc-app a:not(.gdc-btn):not(.gdc-card):not(.gdc-logo):not(.gdc-snav-item):not(.gdc-pal-row):not(.gdc-drop-item):not(.gdc-status):hover {
+	text-decoration: underline;
+}
+
 /* ------------------------------------------------------------
    Toggle (button, JS-driven)
    ------------------------------------------------------------ */
