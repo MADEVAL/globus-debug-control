@@ -218,6 +218,14 @@ try {
 	check( 'reset clears the query', ! page.url().includes( 'logq=' ) );
 	check( 'reset clears the input', ( await page.inputValue( '#gdc-log-search' ) ) === '' );
 
+	const logTotal = await page.locator( '[data-gdc-log-total]' ).first().getAttribute( 'data-gdc-log-total' ).catch( () => null );
+
+	if ( logTotal && logTotal !== '0' ) {
+		check( 'log CSV export link renders', ( await page.locator( '.gdc-log-filters a[href*="log_csv=1"]' ).count() ) === 1 );
+	} else {
+		console.log( '  skip log CSV export - log is empty' );
+	}
+
 	console.log( '\nLog context panel' );
 
 	const locationMarks = page.locator( '.gdc-log-loc' );
@@ -293,6 +301,17 @@ try {
 			page.locator( '.gdc-http-filters a.gdc-btn--ghost' ).click(),
 		] );
 		check( 'HTTP reset clears filters', ! page.url().includes( 'httpq=' ) );
+	}
+
+	console.log( '\nCron CSV export' );
+
+	await gotoPage( page, 'cron' );
+	const cronCsv = page.locator( 'a[href*="cron_csv=1"]' );
+
+	if ( ( await cronCsv.count() ) > 0 ) {
+		check( 'cron CSV export renders', ( await cronCsv.count() ) === 1 );
+	} else {
+		console.log( '  skip cron CSV export - no scheduled events' );
 	}
 
 	console.log( '\nMaster switch' );

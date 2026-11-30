@@ -1538,6 +1538,49 @@ final class LogViewerTest extends WordPressTestCase {
 		$this->assertStringContainsString('1 / 2', $html);
 	}
 
+	// -------------------------------------------------------------------------
+	// CSV export
+	// -------------------------------------------------------------------------
+
+	public function testBuildCsvParsesTimestampSeverityAndLocation(): void {
+		$csv = \GDC_Log_Viewer::build_csv([
+			'[12-Apr-2026 10:00:00 UTC] PHP Warning: boom in /var/www/html/wp-content/a.php on line 12',
+		]);
+
+		$this->assertStringContainsString('"Time (UTC)",Severity,Message,File,Line', $csv);
+		$this->assertStringContainsString('"2026-04-12 10:00:00",warning', $csv);
+		$this->assertStringContainsString('/var/www/html/wp-content/a.php', $csv);
+	}
+
+	public function testCsvUrlCarriesActiveFilters(): void {
+		$filters = \GDC_Log_Viewer::normalize_filters([
+			'q'        => 'boom',
+			'severity' => 'warning',
+			'from'     => '2026-04-12',
+		]);
+
+		$url = \GDC_Log_Viewer::csv_url($filters);
+
+		$this->assertStringContainsString('log_csv=1', $url);
+		$this->assertStringContainsString('logq=boom', $url);
+		$this->assertStringContainsString('logsev=warning', $url);
+		$this->assertStringContainsString('logfrom=2026-04-12', $url);
+		$this->assertStringContainsString('_wpnonce=', $url);
+	}
+
+	public function testRenderShowsCsvExportButtonWhenLogHasLines(): void {
+		$html = $this->write_log_and_render("[12-Apr-2026] PHP Warning: boom\n");
+
+		$this->assertStringContainsString('log_csv=1', $html);
+		$this->assertStringContainsString('Export CSV', $html);
+	}
+
+	public function testRenderHidesCsvExportButtonWhenLogIsEmpty(): void {
+		$html = $this->write_log_and_render('');
+
+		$this->assertStringNotContainsString('log_csv=1', $html);
+	}
+
 	private function attribute_value(string $html, string $attribute): string {
 		if (preg_match('/' . preg_quote($attribute, '/') . '="([^"]*)"/', $html, $matches)) {
 			return $matches[1];

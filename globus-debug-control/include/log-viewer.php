@@ -30,6 +30,12 @@ final class GDC_Log_Viewer {
 	private const AB_CLEAR_NONCE = 'gdc_log_clear_ab';
 
 	/**
+	 * CSV export.
+	 */
+	private const CSV_VAR   = 'log_csv';
+	private const CSV_NONCE = 'gdc_log_csv';
+
+	/**
 	 * Query argument names used by the log filter form.
 	 */
 	private const QUERY_VAR    = 'logq';
@@ -215,6 +221,137 @@ final class GDC_Log_Viewer {
 		$size = is_file( $path ) ? (int) @filesize( $path ) : 0;
 
 		update_user_meta( get_current_user_id(), 'gdc_log_seen_size', $size );
+	}
+
+	/**
+	 * Returns a nonced CSV export URL for the active filters.
+	 *
+	 * @param array{q: string, severity: string, from: int|null, to: int|null} $filters Filters.
+	 * @return string
+	 */
+	public static function csv_url( array $filters ): string {
+		return wp_nonce_url(
+			GDC_UI::module_url( 'log', array_merge( self::filter_query_args( $filters ), array( self::CSV_VAR => '1' ) ) ),
+			self::CSV_NONCE
+		);
+	}
+
+	/**
+	 * Builds a CSV document from log lines.
+	 *
+	 * @param string[] $lines Log lines.
+	 * @return string CSV data with a header row.
+	 */
+	public static function build_csv( array $lines ): string {
+		$handle = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- In-memory CSV buffer.
+
+		if ( false === $handle ) {
+			return '';
+		}
+
+		fputcsv( $handle, array( 'Time (UTC)', 'Severity', 'Message', 'File', 'Line' ), ',', '"', '\\' );
+
+		foreach ( $lines as $line ) {
+			$timestamp = self::parse_log_timestamp( $line );
+			$location  = self::extract_location( $line );
+
+			fputcsv(
+				$handle,
+				array(
+					null !== $timestamp ? gmdate( 'Y-m-d H:i:s', $timestamp ) : '',
+					self::severity_key( $line ),
+					$line,
+					null !== $location ? $location['file'] : '',
+					null !== $location ? (string) $location['line'] : '',
+				),
+				',',
+				'"',
+				'\\'
+			);
+		}
+
+		rewind( $handle );
+		$csv = (string) stream_get_contents( $handle );
+		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+
+		return $csv;
+	}
+
+	/**
+	 * Streams the filtered log as a CSV download.
+	 */
+	public static function handle_csv_action(): void {
+		if ( ! isset( $_GET[ self::CSV_VAR ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified below.
+			return;
+		}
+
+		check_admin_referer( self::CSV_NONCE );
+
+		if ( ! current_user_can( \Globus_Debug_Control::manage_capability() ) ) {
+			wp_die( esc_html__( 'Insufficient permissions.', 'globus-debug-control' ) );
+		}
+
+		$filters = self::get_request_filters();
+		$lines   = self::read_filtered_tail( $filters );
+		$csv     = self::build_csv( $lines );
+
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="debug-log-' . gmdate( 'Ymd-His' ) . '.csv"' );
+		header( 'Content-Length: ' . strlen( $csv ) );
+		header( 'Pragma: no-cache' );
+		echo $csv; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV export, escaped by fputcsv.
+		exit;
+	}
+
+	/**
+	 * Reads the tail window and applies the active filters.
+	 *
+	 * @param array{q: string, severity: string, from: int|null, to: int|null} $filters Filters.
+	 * @return string[]
+	 */
+	private static function read_filtered_tail( array $filters ): array {
+		$path = self::get_log_path();
+
+		if ( ! is_file( $path ) || ! is_readable( $path ) ) {
+			return array();
+		}
+
+		$size = (int) @filesize( $path );
+
+		if ( $size <= 0 ) {
+			return array();
+		}
+
+		if ( $size <= self::TAIL_BYTES ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+			$content = @file_get_contents( $path );
+		} else {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Tail read for CSV export.
+			$handle = @fopen( $path, 'r' );
+
+			if ( false === $handle ) {
+				return array();
+			}
+
+			fseek( $handle, -self::TAIL_BYTES, SEEK_END );
+			fgets( $handle );
+			$content = fread( $handle, self::TAIL_BYTES ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread
+			fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+		}
+
+		if ( false === $content ) {
+			return array();
+		}
+
+		$lines = array_reverse( explode( "\n", rtrim( $content ) ) );
+
+		return self::filter_lines(
+			$lines,
+			$filters['q'],
+			$filters['severity'],
+			$filters['from'],
+			$filters['to']
+		);
 	}
 
 	/**
@@ -888,6 +1025,13 @@ final class GDC_Log_Viewer {
 						<?php if ( $has_filters || $grouped ) : ?>
 							<a class="gdc-btn gdc-btn--ghost" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
 								<?php esc_html_e( 'Reset', 'globus-debug-control' ); ?>
+							</a>
+						<?php endif; ?>
+
+						<?php if ( $total > 0 ) : ?>
+							<a class="gdc-btn gdc-btn--surface gdc-ml-auto" href="<?php echo esc_url( self::csv_url( $filters ) ); ?>">
+								<?php echo GDC_UI::icon( 'cloud-download', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+								<?php esc_html_e( 'Export CSV', 'globus-debug-control' ); ?>
 							</a>
 						<?php endif; ?>
 					</form>

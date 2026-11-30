@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T14:07:26+00:00\n"
+"POT-Creation-Date: 2026-11-30T14:10:53+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: globus-debug-control\n"
@@ -40,7 +40,7 @@ msgstr ""
 msgid "https://leonidov.dev"
 msgstr ""
 
-#: globus-debug-control.php:194
+#: globus-debug-control.php:196
 msgid "Dashboard"
 msgstr ""
 
@@ -311,7 +311,7 @@ msgstr ""
 
 #: include/admin-bar.php:93
 #: include/http-log.php:733
-#: include/log-viewer.php:808
+#: include/log-viewer.php:945
 msgid "Clear log"
 msgstr ""
 
@@ -443,192 +443,213 @@ msgstr ""
 msgid "*** (masked)"
 msgstr ""
 
-#: include/cron-viewer.php:64
+#: include/cron-viewer.php:97
+#: include/http-log.php:464
+#: include/log-viewer.php:291
+#: include/log-viewer.php:368
+msgid "Insufficient permissions."
+msgstr ""
+
+#: include/cron-viewer.php:143
 msgid "No scheduled cron events found."
 msgstr ""
 
-#: include/cron-viewer.php:76
+#: include/cron-viewer.php:155
 msgid "Running…"
 msgstr ""
 
-#: include/cron-viewer.php:77
+#: include/cron-viewer.php:156
 msgid "Deleting…"
 msgstr ""
 
-#: include/cron-viewer.php:78
+#: include/cron-viewer.php:157
 msgid "Deleted"
 msgstr ""
 
-#: include/cron-viewer.php:79
+#: include/cron-viewer.php:158
 msgid "Triggered"
 msgstr ""
 
-#: include/cron-viewer.php:80
+#: include/cron-viewer.php:159
 #: include/http-log.php:774
 msgid "Error"
 msgstr ""
 
-#: include/cron-viewer.php:81
+#: include/cron-viewer.php:160
 msgid "Delete this scheduled event?"
 msgstr ""
 
-#: include/cron-viewer.php:82
+#: include/cron-viewer.php:161
 msgid "Delete all orphaned scheduled events?"
 msgstr ""
 
-#: include/cron-viewer.php:93
+#: include/cron-viewer.php:172
 msgid "orphaned hooks have no callback."
 msgstr ""
 
-#: include/cron-viewer.php:96
+#: include/cron-viewer.php:175
 msgid "Delete orphaned"
 msgstr ""
 
-#: include/cron-viewer.php:106
+#. translators: %s: number of scheduled cron events
+#: include/cron-viewer.php:186
+#, php-format
+msgid "%s scheduled event"
+msgid_plural "%s scheduled events"
+msgstr[0] ""
+msgstr[1] ""
+
+#: include/cron-viewer.php:194
+#: include/http-log.php:706
+#: include/log-viewer.php:1034
+msgid "Export CSV"
+msgstr ""
+
+#: include/cron-viewer.php:203
 msgid "Due"
 msgstr ""
 
-#: include/cron-viewer.php:107
+#: include/cron-viewer.php:204
 msgid "Hook / Source"
 msgstr ""
 
-#: include/cron-viewer.php:108
+#: include/cron-viewer.php:205
 msgid "Schedule"
 msgstr ""
 
-#: include/cron-viewer.php:109
+#: include/cron-viewer.php:206
 msgid "Actions"
 msgstr ""
 
-#: include/cron-viewer.php:128
+#: include/cron-viewer.php:225
 msgid "overdue"
 msgstr ""
 
-#: include/cron-viewer.php:135
+#: include/cron-viewer.php:232
 msgid "No callback registered and hook not found in plugin files"
 msgstr ""
 
-#: include/cron-viewer.php:136
+#: include/cron-viewer.php:233
 msgid "orphan"
 msgstr ""
 
-#: include/cron-viewer.php:140
+#: include/cron-viewer.php:237
 msgid "Multiple scheduled instances of this hook"
 msgstr ""
 
-#: include/cron-viewer.php:146
+#: include/cron-viewer.php:243
 msgid "args"
 msgstr ""
 
-#: include/cron-viewer.php:150
-#: include/cron-viewer.php:152
+#: include/cron-viewer.php:247
+#: include/cron-viewer.php:249
 msgid "Show callbacks"
 msgstr ""
 
-#: include/cron-viewer.php:178
+#: include/cron-viewer.php:275
 msgid "one-time"
 msgstr ""
 
 #. translators: %s: cron hook name
-#: include/cron-viewer.php:184
-#: include/cron-viewer.php:185
+#: include/cron-viewer.php:281
+#: include/cron-viewer.php:282
 #, php-format
 msgid "Trigger now: %s"
 msgstr ""
 
 #. translators: %s: cron hook name
-#: include/cron-viewer.php:193
-#: include/cron-viewer.php:194
+#: include/cron-viewer.php:290
+#: include/cron-viewer.php:291
 #, php-format
 msgid "Delete event: %s"
 msgstr ""
 
-#: include/cron-viewer.php:224
+#: include/cron-viewer.php:321
 #: include/ui/class-gdc-ui.php:472
 #: include/ui/partials/overview-tab.php:237
 msgid "Disabled"
 msgstr ""
 
-#: include/cron-viewer.php:225
+#: include/cron-viewer.php:322
 msgid "Alternate"
 msgstr ""
 
-#: include/cron-viewer.php:225
+#: include/cron-viewer.php:322
 #: include/ui/class-gdc-ui.php:472
 msgid "Enabled"
 msgstr ""
 
-#: include/cron-viewer.php:226
+#: include/cron-viewer.php:323
 msgid "Scheduler"
 msgstr ""
 
-#: include/cron-viewer.php:232
+#: include/cron-viewer.php:329
 #: include/ui/partials/overview-tab.php:189
 msgid "Events"
 msgstr ""
 
-#: include/cron-viewer.php:234
+#: include/cron-viewer.php:331
 msgid "Scheduled"
 msgstr ""
 
-#: include/cron-viewer.php:240
+#: include/cron-viewer.php:337
 msgid "Unique hooks"
 msgstr ""
 
-#: include/cron-viewer.php:242
+#: include/cron-viewer.php:339
 msgid "Distinct hooks"
 msgstr ""
 
-#: include/cron-viewer.php:249
+#: include/cron-viewer.php:346
 msgid "Overdue"
 msgstr ""
 
-#: include/cron-viewer.php:251
+#: include/cron-viewer.php:348
 msgid "Late events"
 msgstr ""
 
-#: include/cron-viewer.php:259
+#: include/cron-viewer.php:356
 msgid "Orphaned"
 msgstr ""
 
-#: include/cron-viewer.php:261
+#: include/cron-viewer.php:358
 msgid "No callback"
 msgstr ""
 
-#: include/cron-viewer.php:269
+#: include/cron-viewer.php:366
 msgid "Cron lock"
 msgstr ""
 
-#: include/cron-viewer.php:270
+#: include/cron-viewer.php:367
 msgid "Stuck"
 msgstr ""
 
-#: include/cron-viewer.php:271
+#: include/cron-viewer.php:368
 msgid "A cron run is in progress"
 msgstr ""
 
-#: include/cron-viewer.php:282
+#: include/cron-viewer.php:379
 msgid "Oldest overdue"
 msgstr ""
 
-#: include/cron-viewer.php:282
+#: include/cron-viewer.php:379
 msgid "Next run"
 msgstr ""
 
-#: include/cron-viewer.php:472
+#: include/cron-viewer.php:569
 msgid "DISABLE_WP_CRON is true - WP-Cron will not fire automatically on page load. Make sure a real system cron job is configured."
 msgstr ""
 
-#: include/cron-viewer.php:480
+#: include/cron-viewer.php:577
 msgid "ALTERNATE_WP_CRON is true - cron runs via a redirect instead of a non-blocking HTTP call."
 msgstr ""
 
-#: include/cron-viewer.php:488
+#: include/cron-viewer.php:585
 msgid "The doing_cron transient is older than 10 minutes - WP-Cron appears to be stuck. Consider clearing it."
 msgstr ""
 
 #. translators: %d: number of orphaned hooks
-#: include/cron-viewer.php:498
+#: include/cron-viewer.php:595
 #, php-format
 msgid "%d orphaned cron hook found - its plugin may have been deactivated without cleaning up."
 msgid_plural "%d orphaned cron hooks found - their plugins may have been deactivated without cleaning up."
@@ -636,7 +657,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of duplicated hooks
-#: include/cron-viewer.php:515
+#: include/cron-viewer.php:612
 #, php-format
 msgid "%d hook has multiple scheduled instances."
 msgid_plural "%d hooks have multiple scheduled instances."
@@ -644,22 +665,17 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: hook name
-#: include/cron-viewer.php:534
+#: include/cron-viewer.php:631
 #, php-format
 msgid "\"%s\" is scheduled with an interval shorter than 1 minute."
 msgstr ""
 
-#: include/cron-viewer.php:1367
+#: include/cron-viewer.php:1464
 msgid "ago"
 msgstr ""
 
-#: include/cron-viewer.php:1370
+#: include/cron-viewer.php:1467
 msgid "in"
-msgstr ""
-
-#: include/http-log.php:464
-#: include/log-viewer.php:231
-msgid "Insufficient permissions."
 msgstr ""
 
 #: include/http-log.php:611
@@ -694,7 +710,7 @@ msgid "Most recent first"
 msgstr ""
 
 #: include/http-log.php:651
-#: include/log-viewer.php:823
+#: include/log-viewer.php:960
 #: include/ui/partials/header.php:42
 #: include/ui/partials/palette.php:13
 msgid "Search"
@@ -734,27 +750,23 @@ msgid "Transport error"
 msgstr ""
 
 #: include/http-log.php:683
-#: include/log-viewer.php:857
+#: include/log-viewer.php:994
 msgid "From"
 msgstr ""
 
 #: include/http-log.php:688
-#: include/log-viewer.php:868
+#: include/log-viewer.php:1005
 msgid "To"
 msgstr ""
 
 #: include/http-log.php:694
-#: include/log-viewer.php:885
+#: include/log-viewer.php:1022
 msgid "Filter"
 msgstr ""
 
 #: include/http-log.php:699
-#: include/log-viewer.php:890
+#: include/log-viewer.php:1027
 msgid "Reset"
-msgstr ""
-
-#: include/http-log.php:706
-msgid "Export CSV"
 msgstr ""
 
 #. translators: %s: maximum number of HTTP entries kept
@@ -784,7 +796,7 @@ msgid "Capturing is disabled. Click \"Start capturing\" to begin recording outgo
 msgstr ""
 
 #: include/http-log.php:756
-#: include/log-viewer.php:1051
+#: include/log-viewer.php:1195
 msgid "Reset filters"
 msgstr ""
 
@@ -804,61 +816,61 @@ msgstr ""
 msgid "Transport"
 msgstr ""
 
-#: include/log-viewer.php:237
+#: include/log-viewer.php:374
 msgid "Log file not found."
 msgstr ""
 
-#: include/log-viewer.php:500
+#: include/log-viewer.php:637
 msgid "Invalid line number."
 msgstr ""
 
-#: include/log-viewer.php:504
+#: include/log-viewer.php:641
 msgid "This file is outside the allowed WordPress directories."
 msgstr ""
 
-#: include/log-viewer.php:510
+#: include/log-viewer.php:647
 msgid "The file is too large to show a context window."
 msgstr ""
 
-#: include/log-viewer.php:517
+#: include/log-viewer.php:654
 msgid "The file could not be read."
 msgstr ""
 
-#: include/log-viewer.php:523
+#: include/log-viewer.php:660
 msgid "The requested line is outside the file."
 msgstr ""
 
-#: include/log-viewer.php:554
+#: include/log-viewer.php:691
 #: include/trait-admin-settings.php:57
 msgid "Forbidden"
 msgstr ""
 
-#: include/log-viewer.php:561
+#: include/log-viewer.php:698
 msgid "No file was provided."
 msgstr ""
 
-#: include/log-viewer.php:693
+#: include/log-viewer.php:830
 msgid "Loading code context..."
 msgstr ""
 
-#: include/log-viewer.php:694
+#: include/log-viewer.php:831
 msgid "Could not load the file context."
 msgstr ""
 
-#: include/log-viewer.php:697
+#: include/log-viewer.php:834
 msgid "First seen"
 msgstr ""
 
-#: include/log-viewer.php:698
+#: include/log-viewer.php:835
 msgid "Last seen"
 msgstr ""
 
-#: include/log-viewer.php:710
+#: include/log-viewer.php:847
 msgid "Copy log path"
 msgstr ""
 
 #. translators: 1: number of groups, 2: number of matching log lines
-#: include/log-viewer.php:720
+#: include/log-viewer.php:857
 #, php-format
 msgid "%1$s group from %2$s lines"
 msgid_plural "%1$s groups from %2$s lines"
@@ -866,14 +878,14 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: matching log lines, 2: all log lines in the tail window
-#: include/log-viewer.php:729
+#: include/log-viewer.php:866
 #, php-format
 msgid "%1$s of %2$s lines"
 msgstr ""
 
 #. translators: %s: number of log lines
-#: include/log-viewer.php:738
-#: include/log-viewer.php:1009
+#: include/log-viewer.php:875
+#: include/log-viewer.php:1153
 #: include/ui/partials/overview-tab.php:112
 #, php-format
 msgid "%s line"
@@ -881,104 +893,104 @@ msgid_plural "%s lines"
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/log-viewer.php:746
+#: include/log-viewer.php:883
 msgid "Log file does not exist."
 msgstr ""
 
-#: include/log-viewer.php:754
+#: include/log-viewer.php:891
 msgid "Word wrap"
 msgstr ""
 
-#: include/log-viewer.php:767
+#: include/log-viewer.php:904
 msgid "Download"
 msgstr ""
 
-#: include/log-viewer.php:777
+#: include/log-viewer.php:914
 msgid "Test error"
 msgstr ""
 
-#: include/log-viewer.php:784
+#: include/log-viewer.php:921
 msgid "Enable WP_DEBUG and error logging first."
 msgstr ""
 
-#: include/log-viewer.php:786
+#: include/log-viewer.php:923
 msgid "Generate"
 msgstr ""
 
-#: include/log-viewer.php:795
+#: include/log-viewer.php:932
 msgid "Auto-refresh is off. Set an interval on the Settings screen."
 msgstr ""
 
-#: include/log-viewer.php:795
+#: include/log-viewer.php:932
 msgid "Auto-refresh when the log file changes"
 msgstr ""
 
-#: include/log-viewer.php:798
+#: include/log-viewer.php:935
 msgid "Live tail"
 msgstr ""
 
-#: include/log-viewer.php:806
+#: include/log-viewer.php:943
 msgid "Clear the log file?"
 msgstr ""
 
-#: include/log-viewer.php:830
+#: include/log-viewer.php:967
 msgid "Message, file or function"
 msgstr ""
 
-#: include/log-viewer.php:835
+#: include/log-viewer.php:972
 msgid "Severity"
 msgstr ""
 
-#: include/log-viewer.php:839
+#: include/log-viewer.php:976
 msgid "All severities"
 msgstr ""
 
-#: include/log-viewer.php:840
+#: include/log-viewer.php:977
 msgid "Fatal / parse"
 msgstr ""
 
-#: include/log-viewer.php:841
+#: include/log-viewer.php:978
 msgid "Errors"
 msgstr ""
 
-#: include/log-viewer.php:842
+#: include/log-viewer.php:979
 msgid "Warnings"
 msgstr ""
 
-#: include/log-viewer.php:843
+#: include/log-viewer.php:980
 msgid "Notices"
 msgstr ""
 
-#: include/log-viewer.php:844
+#: include/log-viewer.php:981
 msgid "Deprecated"
 msgstr ""
 
-#: include/log-viewer.php:845
+#: include/log-viewer.php:982
 msgid "Cron"
 msgstr ""
 
-#: include/log-viewer.php:846
+#: include/log-viewer.php:983
 msgid "Info"
 msgstr ""
 
-#: include/log-viewer.php:880
+#: include/log-viewer.php:1017
 msgid "Group identical lines"
 msgstr ""
 
-#: include/log-viewer.php:899
+#: include/log-viewer.php:1043
 msgid "Test errors are disabled because WP_DEBUG or error logging is off. Enable both to confirm that log writing works."
 msgstr ""
 
-#: include/log-viewer.php:916
+#: include/log-viewer.php:1060
 msgid "Last fatal error:"
 msgstr ""
 
-#: include/log-viewer.php:933
+#: include/log-viewer.php:1077
 msgid "The log file is larger than the render limit - only the last 2 MB are shown. Download the full file to inspect everything."
 msgstr ""
 
 #. translators: 1: number of groups, 2: number of matching log lines
-#: include/log-viewer.php:991
+#: include/log-viewer.php:1135
 #, php-format
 msgid "%1$s group from %2$s matching lines"
 msgid_plural "%1$s groups from %2$s matching lines"
@@ -986,42 +998,42 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: matching log lines, 2: all log lines in the tail window
-#: include/log-viewer.php:1000
+#: include/log-viewer.php:1144
 #, php-format
 msgid "%1$s of %2$s lines match"
 msgstr ""
 
-#: include/log-viewer.php:1018
+#: include/log-viewer.php:1162
 #: include/transient-viewer.php:547
 msgid "Previous page"
 msgstr ""
 
-#: include/log-viewer.php:1024
+#: include/log-viewer.php:1168
 #: include/transient-viewer.php:552
 msgid "Next page"
 msgstr ""
 
-#: include/log-viewer.php:1036
+#: include/log-viewer.php:1180
 msgid "No log lines match the current filters."
 msgstr ""
 
-#: include/log-viewer.php:1038
+#: include/log-viewer.php:1182
 msgid "Log file is empty. WP_DEBUG is off, so PHP does not report new errors."
 msgstr ""
 
-#: include/log-viewer.php:1040
+#: include/log-viewer.php:1184
 msgid "Log file is empty. Error logging is disabled in the plugin settings."
 msgstr ""
 
-#: include/log-viewer.php:1042
+#: include/log-viewer.php:1186
 msgid "Log file is empty."
 msgstr ""
 
-#: include/log-viewer.php:1063
+#: include/log-viewer.php:1207
 msgid "Code context"
 msgstr ""
 
-#: include/log-viewer.php:1064
+#: include/log-viewer.php:1208
 #: include/trait-admin-page.php:462
 #: include/ui/partials/palette.php:17
 msgid "Close"

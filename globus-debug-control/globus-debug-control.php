@@ -178,7 +178,9 @@ final class Globus_Debug_Control {
 		GDC_Log_Viewer::handle_clear_action();
 		GDC_Log_Viewer::handle_admin_bar_clear_action();
 		GDC_Log_Viewer::handle_download_action();
+		GDC_Log_Viewer::handle_csv_action();
 		GDC_Http_Log::handle_csv_action();
+		GDC_Cron_Viewer::handle_csv_action();
 		GDC_WpConfig_Debug::handle_action();
 		GDC_WpConfig_Debug::handle_quick_enable_action();
 		GDC_WpConfig_Debug::handle_restore_action();

@@ -24,9 +24,88 @@ final class GDC_Cron_Viewer {
 	private const NONCE_DELETE  = 'gdc_cron_delete';
 	private const NONCE_BULK    = 'gdc_cron_bulk_delete';
 
+	/** CSV export. */
+	private const CSV_VAR   = 'cron_csv';
+	private const CSV_NONCE = 'gdc_cron_csv';
+
 	// -------------------------------------------------------------------------
 	// Render
 	// -------------------------------------------------------------------------
+
+	/**
+	 * Returns the nonced CSV export URL.
+	 *
+	 * @return string
+	 */
+	public static function csv_url(): string {
+		return wp_nonce_url(
+			GDC_UI::module_url( 'cron', array( self::CSV_VAR => '1' ) ),
+			self::CSV_NONCE
+		);
+	}
+
+	/**
+	 * Builds a CSV document from cron events.
+	 *
+	 * @param array<int, array<string, mixed>> $events Output of get_cron_events().
+	 * @return string CSV data with a header row.
+	 */
+	public static function build_csv( array $events ): string {
+		$handle = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- In-memory CSV buffer.
+
+		if ( false === $handle ) {
+			return '';
+		}
+
+		fputcsv( $handle, array( 'Hook', 'Next run (UTC)', 'Schedule', 'Interval (s)', 'Args', 'Orphan' ), ',', '"', '\\' );
+
+		foreach ( $events as $event ) {
+			fputcsv(
+				$handle,
+				array(
+					(string) ( $event['hook'] ?? '' ),
+					gmdate( 'Y-m-d H:i:s', (int) ( $event['timestamp'] ?? 0 ) ),
+					(string) ( $event['schedule'] ?? '' ),
+					(string) (int) ( $event['interval'] ?? 0 ),
+					(string) wp_json_encode( $event['args'] ?? array() ),
+					! empty( $event['orphan'] ) ? 'yes' : 'no',
+				),
+				',',
+				'"',
+				'\\'
+			);
+		}
+
+		rewind( $handle );
+		$csv = (string) stream_get_contents( $handle );
+		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+
+		return $csv;
+	}
+
+	/**
+	 * Streams the cron event list as a CSV download.
+	 */
+	public static function handle_csv_action(): void {
+		if ( ! isset( $_GET[ self::CSV_VAR ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified below.
+			return;
+		}
+
+		check_admin_referer( self::CSV_NONCE );
+
+		if ( ! current_user_can( \Globus_Debug_Control::manage_capability() ) ) {
+			wp_die( esc_html__( 'Insufficient permissions.', 'globus-debug-control' ) );
+		}
+
+		$csv = self::build_csv( self::get_cron_events() );
+
+		header( 'Content-Type: text/csv; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="cron-events-' . gmdate( 'Ymd-His' ) . '.csv"' );
+		header( 'Content-Length: ' . strlen( $csv ) );
+		header( 'Pragma: no-cache' );
+		echo $csv; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV export, escaped by fputcsv.
+		exit;
+	}
 
 	/**
 	 * Outputs the complete cron-viewer HTML: summary, notices, and events table.
@@ -97,6 +176,24 @@ final class GDC_Cron_Viewer {
 						</button>
 					</div>
 				<?php endif; ?>
+
+				<div class="gdc-toolbar gdc-mb-2">
+					<span class="gdc-fs-xs gdc-dim">
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: %s: number of scheduled cron events */
+								_n( '%s scheduled event', '%s scheduled events', count( $crons ), 'globus-debug-control' ),
+								number_format_i18n( count( $crons ) )
+							)
+						);
+						?>
+					</span>
+					<a class="gdc-btn gdc-btn--surface gdc-btn--sm" href="<?php echo esc_url( self::csv_url() ); ?>">
+						<?php echo GDC_UI::icon( 'cloud-download', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+						<?php esc_html_e( 'Export CSV', 'globus-debug-control' ); ?>
+					</a>
+				</div>
 
 				<div class="gdc-card">
 					<div class="gdc-table-wrap">

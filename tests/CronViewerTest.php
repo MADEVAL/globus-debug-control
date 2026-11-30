@@ -1588,4 +1588,52 @@ final class CronViewerTest extends WordPressTestCase {
 
 		$this->assertSame( [], $GLOBALS['gdc_test_state']['unscheduled'] );
 	}
+
+	// -------------------------------------------------------------------------
+	// CSV export
+	// -------------------------------------------------------------------------
+
+	public function testBuildCsvWritesCronEventColumns(): void {
+		$csv = \GDC_Cron_Viewer::build_csv([
+			[
+				'timestamp' => gmmktime(10, 0, 0, 4, 12, 2026),
+				'hook'      => 'gdc_demo_hook',
+				'schedule'  => 'hourly',
+				'interval'  => 3600,
+				'args'      => ['key' => 'value'],
+				'orphan'    => true,
+			],
+		]);
+
+		$this->assertStringContainsString('Hook,"Next run (UTC)",Schedule,"Interval (s)",Args,Orphan', $csv);
+		$this->assertStringContainsString('gdc_demo_hook', $csv);
+		$this->assertStringContainsString('"2026-04-12 10:00:00",hourly,3600', $csv);
+		$this->assertStringContainsString('"{""key"":""value""}"', $csv);
+		$this->assertStringContainsString(',yes', $csv);
+	}
+
+	public function testCsvUrlCarriesNonce(): void {
+		$url = \GDC_Cron_Viewer::csv_url();
+
+		$this->assertStringContainsString('cron_csv=1', $url);
+		$this->assertStringContainsString('_wpnonce=', $url);
+	}
+
+	public function testRenderShowsCsvExportButton(): void {
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			time() + 3600 => [
+				'gdc_csv_hook' => [
+					'hash' => [ 'schedule' => 'hourly', 'interval' => 3600, 'args' => [] ],
+				],
+			],
+		];
+
+		ob_start();
+		\GDC_Cron_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('cron_csv=1', $html);
+		$this->assertStringContainsString('Export CSV', $html);
+		$this->assertStringContainsString('scheduled event', $html);
+	}
 }
