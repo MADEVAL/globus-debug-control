@@ -86,16 +86,76 @@ trait GDC_Error_Control {
 			return;
 		}
 
-		update_option(
-			'gdc_last_fatal',
-			array(
-				'ts'      => time(),
-				'message' => (string) $last_error['message'],
-				'file'    => isset( $last_error['file'] ) ? (string) $last_error['file'] : '',
-				'line'    => isset( $last_error['line'] ) ? (int) $last_error['line'] : 0,
-			),
-			false
+		$record = array(
+			'ts'      => time(),
+			'message' => (string) $last_error['message'],
+			'file'    => isset( $last_error['file'] ) ? (string) $last_error['file'] : '',
+			'line'    => isset( $last_error['line'] ) ? (int) $last_error['line'] : 0,
 		);
+
+		update_option( 'gdc_last_fatal', $record, false );
+		$this->record_fatal_history( $record );
+	}
+
+	/**
+	 * Prepends a fatal error to the history ring buffer and applies retention.
+	 *
+	 * @param array<string, mixed> $record Fatal record.
+	 */
+	private function record_fatal_history( array $record ): void {
+		$history = get_option( 'gdc_fatal_history', array() );
+
+		if ( ! is_array( $history ) ) {
+			$history = array();
+		}
+
+		array_unshift( $history, $record );
+
+		$days = (int) ( $this->get_options()['fatal_history_days'] ?? 30 );
+
+		if ( $days > 0 ) {
+			$cutoff  = time() - $days * DAY_IN_SECONDS;
+			$history = array_values(
+				array_filter(
+					$history,
+					static function ( $row ) use ( $cutoff ): bool {
+						return is_array( $row ) && (int) ( $row['ts'] ?? 0 ) >= $cutoff;
+					}
+				)
+			);
+		}
+
+		update_option( 'gdc_fatal_history', array_slice( $history, 0, 50 ), false );
+	}
+
+	/**
+	 * Copies a fatal recorded by the mu-plugin dropin into the history.
+	 *
+	 * The dropin runs before regular plugins, so it cannot use this class. Its
+	 * record is merged on the next admin request; the timestamp and message
+	 * comparison prevents duplicate rows.
+	 */
+	public function maybe_sync_fatal_history(): void {
+		$last = get_option( 'gdc_last_fatal', null );
+
+		if ( ! is_array( $last ) || empty( $last['message'] ) ) {
+			return;
+		}
+
+		$history = get_option( 'gdc_fatal_history', array() );
+		$first   = is_array( $history ) && ! empty( $history ) ? $history[0] : array();
+
+		$same = is_array( $first )
+			&& (int) ( $first['ts'] ?? 0 ) === (int) ( $last['ts'] ?? 0 )
+			&& (string) ( $first['message'] ?? '' ) === (string) $last['message']
+			&& (string) ( $first['file'] ?? '' ) === (string) ( $last['file'] ?? '' )
+			&& (int) ( $first['line'] ?? 0 ) === (int) ( $last['line'] ?? 0 );
+
+		if ( $same ) {
+			return;
+		}
+
+		$this->record_fatal_history( $last );
 	}
 
 	/**

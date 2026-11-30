@@ -226,6 +226,14 @@ $gdc_field   = $gdc_opt . '[';
 								<span class="gdc-field-suffix"><?php esc_html_e( 'entries', 'globus-debug-control' ); ?></span>
 							</span>
 						</label>
+
+						<label class="gdc-field" for="gdc-opt-fatal-days" id="gdc-setting-fataldays">
+							<?php echo GDC_UI::field_label( __( 'Fatal history retention', 'globus-debug-control' ), __( 'Days of fatal errors kept on the Error Log screen. Zero keeps entries until the 50-row cap.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+							<span class="gdc-field-box">
+								<input class="gdc-input" type="number" id="gdc-opt-fatal-days" name="<?php echo esc_attr( $gdc_field . 'fatal_history_days]' ); ?>" value="<?php echo esc_attr( (string) $gdc_opts['fatal_history_days'] ); ?>" min="0" max="3650" step="1" />
+								<span class="gdc-field-suffix"><?php esc_html_e( 'days', 'globus-debug-control' ); ?></span>
+							</span>
+						</label>
 					</div>
 
 					<div class="gdc-card gdc-card-pad" id="gdc-setting-mu">

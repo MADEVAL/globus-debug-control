@@ -88,6 +88,13 @@ final class GDC_Options_Schema {
 				'maximum'     => 2000,
 				'description' => __( 'Maximum number of outgoing HTTP requests kept in the HTTP log.', 'globus-debug-control' ),
 			),
+			'fatal_history_days'         => array(
+				'type'        => 'integer',
+				'default'     => 30,
+				'minimum'     => 0,
+				'maximum'     => 3650,
+				'description' => __( 'How many days of fatal errors to keep in the fatal history. Zero keeps entries until the 50-row cap.', 'globus-debug-control' ),
+			),
 			'remove_php_error_bodyclass' => array(
 				'type'        => 'boolean',
 				'default'     => true,

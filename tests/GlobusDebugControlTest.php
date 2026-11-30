@@ -108,6 +108,12 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->assertSame(250, $this->plugin()->sanitize_options(['http_log_max_entries' => 250])['http_log_max_entries']);
 	}
 
+	public function testSanitizeOptionsClampsFatalHistoryDays(): void {
+		$this->assertSame(0, $this->plugin()->sanitize_options(['fatal_history_days' => -5])['fatal_history_days']);
+		$this->assertSame(3650, $this->plugin()->sanitize_options(['fatal_history_days' => 5000])['fatal_history_days']);
+		$this->assertSame(7, $this->plugin()->sanitize_options(['fatal_history_days' => 7])['fatal_history_days']);
+	}
+
 	public function testOptionSchemaDeclaresRefreshInterval(): void {
 		$definitions = \GDC_Options_Schema::definitions();
 

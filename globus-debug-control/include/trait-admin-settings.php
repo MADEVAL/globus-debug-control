@@ -247,6 +247,10 @@ trait GDC_Admin_Settings {
 			$output['http_log_max_entries'] = max( 50, min( 2000, (int) $input['http_log_max_entries'] ) );
 		}
 
+		if ( isset( $input['fatal_history_days'] ) ) {
+			$output['fatal_history_days'] = max( 0, min( 3650, (int) $input['fatal_history_days'] ) );
+		}
+
 		if ( isset( $input['log_refresh_interval'] ) ) {
 			$interval = (int) $input['log_refresh_interval'];
 

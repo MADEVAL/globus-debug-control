@@ -116,6 +116,7 @@ final class Globus_Debug_Control {
 		add_action( 'wp_loaded', array( $this, 'on_wp_loaded' ), PHP_INT_MAX );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_init', array( $this, 'handle_module_actions' ) );
+		add_action( 'admin_init', array( $this, 'maybe_sync_fatal_history' ), 5 );
 		add_action( 'wp_abilities_api_categories_init', array( 'GDC_Abilities', 'register_categories' ) );
 		add_action( 'wp_abilities_api_init', array( 'GDC_Abilities', 'register' ) );
 		add_action( 'admin_init', array( $this, 'maybe_upgrade_mu_dropin' ), 1, 0 );

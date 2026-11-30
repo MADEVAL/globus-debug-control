@@ -1073,6 +1073,44 @@ final class GDC_Log_Viewer {
 				</div>
 			<?php endif; ?>
 
+			<?php
+			$fatal_history = get_option( 'gdc_fatal_history', array() );
+			$fatal_history = is_array( $fatal_history ) ? array_values( array_filter( $fatal_history, 'is_array' ) ) : array();
+
+			if ( ! empty( $fatal_history ) ) :
+				?>
+				<details class="gdc-card gdc-fatal-history gdc-mb-3h">
+					<summary class="gdc-card-pad gdc-row gdc-row--between gdc-g-3 gdc-row--wrap">
+						<span class="gdc-fw-semibold"><?php esc_html_e( 'Fatal history', 'globus-debug-control' ); ?></span>
+						<?php echo GDC_UI::chip( sprintf( '%d', count( $fatal_history ) ), 'red' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+					</summary>
+					<div class="gdc-table-wrap">
+						<table class="gdc-table gdc-fatal-history-table">
+							<thead>
+								<tr>
+									<th class="gdc-col-time"><?php esc_html_e( 'Time', 'globus-debug-control' ); ?></th>
+									<th><?php esc_html_e( 'Fatal error', 'globus-debug-control' ); ?></th>
+									<th class="gdc-col-when"><?php esc_html_e( 'Location', 'globus-debug-control' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( array_slice( $fatal_history, 0, 20 ) as $fatal_row ) : ?>
+									<?php
+									$row_file = isset( $fatal_row['file'] ) ? (string) $fatal_row['file'] : '';
+									$row_line = isset( $fatal_row['line'] ) ? (int) $fatal_row['line'] : 0;
+									?>
+									<tr>
+										<td class="gdc-mono gdc-fs-2xs gdc-nowrap"><?php echo esc_html( gmdate( 'Y-m-d H:i:s', (int) ( $fatal_row['ts'] ?? 0 ) ) ); ?></td>
+										<td class="gdc-mono gdc-fs-2xs"><?php echo esc_html( (string) ( $fatal_row['message'] ?? '' ) ); ?></td>
+										<td class="gdc-mono gdc-fs-2xs"><?php echo '' !== $row_file ? esc_html( $row_file . ':' . $row_line ) : '&mdash;'; ?></td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+				</details>
+			<?php endif; ?>
+
 			<?php if ( $exists && $size > $max_render_bytes ) : ?>
 				<div class="gdc-alert gdc-alert--warning gdc-mb-3h gdc-log-tail-notice">
 					<?php esc_html_e( 'The log file is larger than the render limit - only the last 2 MB are shown. Download the full file to inspect everything.', 'globus-debug-control' ); ?>

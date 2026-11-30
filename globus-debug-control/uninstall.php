@@ -22,6 +22,7 @@ if ( ! function_exists( 'globus_debug_control_uninstall_site' ) ) {
 		delete_option( 'gdc_http_log_capturing' );
 		delete_option( 'gdc_http_log_lock' );
 		delete_option( 'gdc_last_fatal' );
+		delete_option( 'gdc_fatal_history' );
 		delete_option( 'gdc_mu_dropin_version' );
 		delete_transient( 'gdc_http_log' );
 		delete_metadata( 'user', 0, 'gdc_log_seen_size', '', true );
