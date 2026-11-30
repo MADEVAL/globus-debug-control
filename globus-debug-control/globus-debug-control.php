@@ -47,6 +47,7 @@ spl_autoload_register(
 			'GDC_Http_Log'         => 'http-log.php',
 			'GDC_Constants_Viewer' => 'constants-viewer.php',
 			'GDC_Abilities'        => 'abilities.php',
+			'GDC_Site_Health'      => 'site-health.php',
 			'GDC_UI'               => 'ui/class-gdc-ui.php',
 		);
 
@@ -128,6 +129,7 @@ final class Globus_Debug_Control {
 		add_action( 'wp_ajax_gdc_toggle_setting', array( $this, 'ajax_toggle_setting' ) );
 		add_action( 'wp_dashboard_setup', array( $this, 'add_dashboard_widgets' ) );
 		add_action( 'admin_bar_menu', array( 'GDC_Admin_Bar', 'add_nodes' ), 80 );
+		add_filter( 'site_status_tests', array( 'GDC_Site_Health', 'register_tests' ) );
 		add_action( 'admin_enqueue_scripts', array( 'GDC_Admin_Bar', 'enqueue' ) );
 		add_action( 'after_setup_theme', array( $this, 'early_body_class_filter' ), 1 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue_php_error_assets' ) );
@@ -175,6 +177,8 @@ final class Globus_Debug_Control {
 	 * Delegates admin action handling to submodule classes.
 	 */
 	public function handle_module_actions(): void {
+		$this->handle_settings_export();
+		$this->handle_settings_import();
 		GDC_Log_Viewer::handle_clear_action();
 		GDC_Log_Viewer::handle_admin_bar_clear_action();
 		GDC_Log_Viewer::handle_download_action();

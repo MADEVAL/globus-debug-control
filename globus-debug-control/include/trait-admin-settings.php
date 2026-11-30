@@ -75,6 +75,120 @@ trait GDC_Admin_Settings {
 	}
 
 	/**
+	 * Returns the settings export payload.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function export_payload(): array {
+		return array(
+			'plugin'      => 'globus-debug-control',
+			'version'     => \Globus_Debug_Control::version(),
+			'exported_at' => gmdate( 'c' ),
+			'options'     => $this->get_options(),
+		);
+	}
+
+	/**
+	 * Returns the nonced settings export URL.
+	 *
+	 * @return string
+	 */
+	public function settings_export_url(): string {
+		return wp_nonce_url(
+			GDC_UI::module_url( 'settings', array( 'gdc_export_settings' => '1' ) ),
+			'gdc_settings_export'
+		);
+	}
+
+	/**
+	 * Streams the current settings as a JSON download.
+	 */
+	public function handle_settings_export(): void {
+		if ( ! isset( $_GET['gdc_export_settings'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Verified below.
+			return;
+		}
+
+		check_admin_referer( 'gdc_settings_export' );
+
+		if ( ! current_user_can( self::manage_capability() ) ) {
+			wp_die( esc_html__( 'Insufficient permissions.', 'globus-debug-control' ) );
+		}
+
+		$json = (string) wp_json_encode( $this->export_payload(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES );
+
+		header( 'Content-Type: application/json; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="globus-debug-control-settings-' . gmdate( 'Ymd-His' ) . '.json"' );
+		header( 'Content-Length: ' . strlen( $json ) );
+		header( 'Pragma: no-cache' );
+		echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON export.
+		exit;
+	}
+
+	/**
+	 * Handles the settings import form.
+	 */
+	public function handle_settings_import(): void {
+		if ( ! isset( $_POST['gdc_import_settings'] ) ) {
+			return;
+		}
+
+		check_admin_referer( 'gdc_settings_import' );
+
+		if ( ! current_user_can( self::manage_capability() ) ) {
+			return;
+		}
+
+		$file = isset( $_FILES['gdc_settings_file'] ) && is_array( $_FILES['gdc_settings_file'] )
+			? $_FILES['gdc_settings_file'] // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Uploaded file array.
+			: array();
+
+		$tmp  = isset( $file['tmp_name'] ) ? (string) $file['tmp_name'] : '';
+		$size = isset( $file['size'] ) ? (int) $file['size'] : 0;
+
+		if ( '' === $tmp || ! is_readable( $tmp ) || $size > 1048576 ) {
+			wp_safe_redirect( GDC_UI::module_url( 'settings', array( 'gdc_settings_import_error' => 'file' ) ) );
+			exit;
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading the uploaded settings file.
+		$json   = @file_get_contents( $tmp );
+		$result = is_string( $json ) ? $this->import_settings_json( $json ) : new \WP_Error( 'gdc_import_read', __( 'The file could not be read.', 'globus-debug-control' ) );
+
+		if ( is_wp_error( $result ) ) {
+			wp_safe_redirect( GDC_UI::module_url( 'settings', array( 'gdc_settings_import_error' => 'invalid' ) ) );
+			exit;
+		}
+
+		wp_safe_redirect( GDC_UI::module_url( 'settings', array( 'gdc_settings_imported' => '1' ) ) );
+		exit;
+	}
+
+	/**
+	 * Imports a JSON settings document.
+	 *
+	 * Only keys declared in the option schema are applied; unknown keys are
+	 * ignored, and every value passes the normal settings sanitizer.
+	 *
+	 * @param string $json Raw JSON document.
+	 * @return array<string, mixed>|\WP_Error Clean options or an error.
+	 */
+	public function import_settings_json( string $json ) {
+		$data = json_decode( $json, true );
+
+		if ( ! is_array( $data ) || ! isset( $data['options'] ) || ! is_array( $data['options'] ) ) {
+			return new \WP_Error( 'gdc_import_invalid', __( 'This is not a valid GLOBUS Debug Control settings file.', 'globus-debug-control' ) );
+		}
+
+		$known = array_intersect_key( $data['options'], GDC_Options_Schema::defaults() );
+
+		if ( empty( $known ) ) {
+			return new \WP_Error( 'gdc_import_empty', __( 'The settings file does not contain any known options.', 'globus-debug-control' ) );
+		}
+
+		return $this->update_options( $known );
+	}
+
+	/**
 	 * Sanitises and validates raw settings form input.
 	 *
 	 * Input arrives slashed from options.php, so values are unslashed first.

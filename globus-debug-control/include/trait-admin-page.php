@@ -491,6 +491,14 @@ trait GDC_Admin_Page {
 			$gdc_toasts[] = array( 'success', __( 'wp-config.php restored from a backup.', 'globus-debug-control' ) );
 		}
 
+		if ( isset( $_GET['gdc_settings_imported'] ) ) {
+			$gdc_toasts[] = array( 'success', __( 'Settings imported.', 'globus-debug-control' ) );
+		}
+
+		if ( isset( $_GET['gdc_settings_import_error'] ) ) {
+			$gdc_toasts[] = array( 'error', __( 'Settings could not be imported. Use a JSON file exported by this plugin.', 'globus-debug-control' ) );
+		}
+
 		if ( isset( $_GET['gdc_cfg_error'] ) ) {
 			$gdc_error = sanitize_key( wp_unslash( (string) $_GET['gdc_cfg_error'] ) );
 
@@ -524,7 +532,7 @@ trait GDC_Admin_Page {
 			}
 
 			$gdc_toast_js .= 'if(window.history&&window.history.replaceState){var u=new URL(window.location.href);'
-				. '["settings-updated","gdc_cfg_saved","gdc_cfg_restored","gdc_cfg_error","gdc_debug_enabled","cleared","gdc_clear_error"].forEach(function(k){u.searchParams.delete(k);});'
+				. '["settings-updated","gdc_cfg_saved","gdc_cfg_restored","gdc_cfg_error","gdc_settings_imported","gdc_settings_import_error","gdc_debug_enabled","cleared","gdc_clear_error"].forEach(function(k){u.searchParams.delete(k);});'
 				. 'window.history.replaceState({},document.title,u.toString());}';
 
 			wp_add_inline_script( 'gdc-ui', $gdc_toast_js, 'after' );

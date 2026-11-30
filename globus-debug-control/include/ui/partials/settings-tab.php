@@ -291,6 +291,28 @@ $gdc_field   = $gdc_opt . '[';
 					</button>
 				</div>
 			</form>
+
+			<div class="gdc-card gdc-card-pad gdc-mt-3h" id="gdc-setting-portability">
+				<h2 class="gdc-section-title gdc-card-title"><?php esc_html_e( 'Export and import', 'globus-debug-control' ); ?></h2>
+				<p class="gdc-field-desc gdc-mt-2"><?php esc_html_e( 'Move these settings to another site as a JSON file. Import only applies options that exist in the current plugin version.', 'globus-debug-control' ); ?></p>
+
+				<div class="gdc-row gdc-g-3 gdc-row--wrap gdc-mt-2">
+					<a class="gdc-btn gdc-btn--surface" href="<?php echo esc_url( wp_nonce_url( GDC_UI::module_url( 'settings', array( 'gdc_export_settings' => '1' ) ), 'gdc_settings_export' ) ); ?>">
+						<?php echo GDC_UI::icon( 'cloud-download', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+						<?php esc_html_e( 'Download JSON', 'globus-debug-control' ); ?>
+					</a>
+
+					<form method="post" enctype="multipart/form-data" class="gdc-row gdc-g-2 gdc-row--wrap">
+						<?php wp_nonce_field( 'gdc_settings_import' ); ?>
+						<input type="hidden" name="gdc_import_settings" value="1">
+						<input type="file" name="gdc_settings_file" accept="application/json,.json" required>
+						<button type="submit" class="gdc-btn gdc-btn--surface">
+							<?php echo GDC_UI::icon( 'upload', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+							<?php esc_html_e( 'Import JSON', 'globus-debug-control' ); ?>
+						</button>
+					</form>
+				</div>
+			</div>
 		</div>
 	</div>
 </div>

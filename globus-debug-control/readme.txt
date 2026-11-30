@@ -99,6 +99,14 @@ Normally, toggling `WP_DEBUG` means SSH access, finding wp-config.php, and editi
 
 The plugin locates your `wp-config.php` automatically and patches it in place, adding the constant if it is missing or updating the existing value. A timestamped backup copy of `wp-config.php` is created before the first write, and the newest copies are listed on the same screen with a one-click restore. Commented-out defines and block-comment sections are never touched. The current status of `WP_DEBUG` is always visible as a badge in the plugin header.
 
+= Export and import =
+
+The Settings screen downloads the current options as a JSON file and imports them on another site. Import only applies keys that exist in the current plugin version; unknown keys are ignored and every value passes the same sanitizer as the form.
+
+= Site Health =
+
+The plugin adds four checks to Tools - Site Health: whether the debug log is writable, whether it is larger than 10 MB, whether PHP errors can be displayed on a production site, and whether `WP_DEBUG` is still enabled in production. Each result links back to the plugin screen where it can be fixed.
+
 = MCP and REST abilities =
 
 On WordPress 6.9+ the plugin registers abilities for MCP and REST clients:

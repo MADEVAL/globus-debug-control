@@ -341,6 +341,15 @@ try {
 		( await refreshSelect.locator( 'option' ).evaluateAll( ( options ) => options.map( ( option ) => option.value ).join( ',' ) ) ) === '0,3,5,10'
 	);
 
+	console.log( '\nSettings portability' );
+
+	check( 'portability card renders', ( await page.locator( '#gdc-setting-portability' ).count() ) === 1 );
+	check(
+		'JSON export link renders',
+		( await page.locator( '#gdc-setting-portability a[href*="gdc_export_settings=1"]' ).count() ) === 1
+	);
+	check( 'JSON import input renders', ( await page.locator( '#gdc-setting-portability input[type="file"]' ).count() ) === 1 );
+
 	console.log( '\nSettings save' );
 
 	await gotoPage( page, 'settings' );
@@ -369,6 +378,15 @@ try {
 	await page.waitForTimeout( 500 );
 	check( 'dashboard loads', dashboard && dashboard.status() === 200 );
 	check( 'widget rendered', ( await page.locator( '.gdc-widget' ).count() ) >= 1 );
+
+	console.log( '\nSite Health' );
+
+	await page.goto( `${ BASE }/wp-admin/site-health.php`, { waitUntil: 'domcontentloaded' } );
+	const siteHealthRendered = await page
+		.waitForFunction( () => document.body.textContent.includes( 'The debug log is writable' ), null, { timeout: 12000 } )
+		.then( () => true )
+		.catch( () => false );
+	check( 'Site Health shows the plugin tests', siteHealthRendered );
 
 	console.log( '\nRuntime errors' );
 	check( 'no page errors', pageErrors.length === 0, pageErrors.join( '; ' ) );

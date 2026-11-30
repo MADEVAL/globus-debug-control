@@ -66,7 +66,7 @@ production sites need.
 | **HTTP Log** | Outgoing `wp_remote_*` requests via `http_api_debug`: method, status, transport class and duration. Search, status and date filters, filtered CSV export, and a configurable retention limit (50–2000). Sensitive query parameters are masked before an entry is stored. |
 | **Constants** | All WordPress-related runtime constants grouped by category. Database passwords, auth keys and salts are masked automatically. |
 
-The admin bar mirrors the current `WP_DEBUG` state and shows a badge with log lines added since you last opened the log, with links to open, download or clear it.
+The admin bar mirrors the current `WP_DEBUG` state and shows a badge with log lines added since you last opened the log, with links to open, download or clear it. Tools → Site Health gets four extra checks: log writability, log size, error display and debug mode. Settings export to JSON and import back on another site.
 
 ## Production-safe by default
 
