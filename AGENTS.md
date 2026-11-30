@@ -34,6 +34,9 @@ cd tools/screenshots && npm run brand                       # regenerate banners
 
 Run `composer cs` and `composer test` before committing.
 
+`node tools/plugin-check.mjs` updates the local Plugin Check plugin and runs both
+Plugin Check modes against the sandbox.
+
 ## GitHub CLI
 
 `gh` may report no login even when the repo is accessible. Token always lives in Windows Credential Manager. Set it before any `gh` call:

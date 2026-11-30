@@ -16,14 +16,22 @@ composer pot
 `composer pot` rewrites the POT creation timestamp. Revert that timestamp if the only
 diff is `POT-Creation-Date`.
 
-Plugin Check against the local WordPress install:
+Plugin Check against the local WordPress install (the wrapper updates the
+Plugin Check plugin itself first, then runs both modes):
 
 ```sh
+node tools/plugin-check.mjs
+```
+
+Equivalent manual commands:
+
+```sh
+php wp-cli.phar --path=wordpress plugin update plugin-check
 php wp-cli.phar --path=wordpress plugin check globus-debug-control --format=table
 php wp-cli.phar --path=wordpress plugin check globus-debug-control --mode=update --format=table
 ```
 
-Both commands must report `No errors found`.
+Both checks must report `No errors found`.
 
 ## 2. Local WordPress sandbox
 

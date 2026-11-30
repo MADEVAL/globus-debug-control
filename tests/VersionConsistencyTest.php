@@ -38,11 +38,13 @@ final class VersionConsistencyTest extends WordPressTestCase {
 		);
 	}
 
-	public function testReadmeTestedUpToMatchesPluginHeader(): void {
+	public function testTestedUpToIsDeclaredOnlyInReadme(): void {
 		$this->assertSame(
+			'',
 			$this->extractHeaderValue('Tested up to', $this->pluginHeader()),
-			$this->extractHeaderValue('Tested up to', $this->readme())
+			'Plugin Check 2.2+ forbids "Tested up to" in the main plugin header'
 		);
+		$this->assertNotSame('', $this->extractHeaderValue('Tested up to', $this->readme()));
 	}
 
 	public function testMuDropinContentUsesCurrentVersion(): void {

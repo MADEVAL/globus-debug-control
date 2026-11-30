@@ -7,7 +7,6 @@
  * Author: Yevhen Leonidov
  * Author URI: https://leonidov.dev
  * Requires at least: 5.2
- * Tested up to: 7.1
  * Requires PHP: 7.4
  * License: MIT
  * License URI: https://opensource.org/license/mit
