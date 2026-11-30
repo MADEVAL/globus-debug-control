@@ -42,7 +42,7 @@ trait GDC_Admin_Page {
 			self::manage_capability(),
 			'globus-debug-control',
 			array( $this, 'render_settings_page' ),
-			'dashicons-shield-alt',
+			'dashicons-editor-code',
 			81
 		);
 	}

@@ -337,7 +337,7 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 
 		$pages = $this->state('menu_pages');
 		$this->assertCount(1, $pages);
-		$this->assertSame('dashicons-shield-alt', $pages[0]['icon_url']);
+		$this->assertSame('dashicons-editor-code', $pages[0]['icon_url']);
 	}
 
 	public function testModuleUrlUsesSharedPage(): void {
@@ -375,6 +375,14 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->assertStringContainsString('gdc-settings-layout', $html);
 		$this->assertStringContainsString('[enabled]', $html);
 		$this->assertStringContainsString('gdc-switch-track', $html);
+	}
+
+	public function testRenderHeaderShowsPluginNameNextToLogo(): void {
+		ob_start();
+		$this->plugin()->render_settings_page();
+		$html = ob_get_clean();
+
+		$this->assertMatchesRegularExpression( '/gdc-logo-text">GLOBUS Debug Control</', $html );
 	}
 
 	public function testRenderSettingsPageDefaultsToOverview(): void {

@@ -30,15 +30,29 @@ $plugin = Globus_Debug_Control::instance();
 
 $fixture_log = __DIR__ . '/fixtures/debug.log';
 
+// The plugin only accepts log paths inside wp-content, so stage the fixture
+// there instead of pointing at the dev tools directory.
+$demo_log_dir = WP_CONTENT_DIR . '/gdc-screenshot-fixtures';
+$demo_log     = $demo_log_dir . '/debug.log';
+
+if ( ! is_dir( $demo_log_dir ) ) {
+	mkdir( $demo_log_dir, 0755, true );
+}
+copy( $fixture_log, $demo_log );
+
 $original_options = get_option( 'globus_debug_control_options' );
 $demo_options     = is_array( $original_options ) ? $original_options : array();
 
 $demo_options['enabled']      = 1;
 $demo_options['log_enabled']  = 1;
-$demo_options['log_path']     = $fixture_log;
+$demo_options['log_path']     = 'gdc-screenshot-fixtures/debug.log';
 $demo_options['log_max_size_mb'] = 10;
 
 update_option( 'globus_debug_control_options', $demo_options );
+
+// The plugin caches options on the instance; without this the first render
+// would still use the sandbox log path and leak live debug.log contents.
+$plugin->get_options( true );
 
 $original_http    = get_transient( 'gdc_http_log' );
 $original_capture = get_option( 'gdc_http_log_capturing' );
@@ -141,6 +155,8 @@ update_option(
 $fixture_public = '/var/www/example.com/public/wp-content/debug.log';
 
 $replacements = array(
+	$demo_log                                             => $fixture_public,
+	str_replace( '\\', '/', $demo_log )                   => $fixture_public,
 	$fixture_log                                          => $fixture_public,
 	str_replace( '\\', '/', $fixture_log )                => $fixture_public,
 	'D:\\\\_DEV\\\\Globus-debug-control\\\\wordpress'     => '/var/www/example.com/public',
@@ -249,3 +265,6 @@ if ( false === $original_http ) {
 }
 
 $plugin->get_options( true );
+
+@unlink( $demo_log );
+@rmdir( $demo_log_dir );

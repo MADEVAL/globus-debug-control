@@ -7,6 +7,13 @@
 /* ------------------------------------------------------------
    Full-bleed screen: the shell owns the viewport.
    ------------------------------------------------------------ */
+/* Lock the classic scrollbar track on every plugin screen. Page heights
+   differ, so without a permanent vertical scrollbar the centred shell
+   shifts sideways when the scrollbar appears or disappears between
+   screens. Overlay scrollbars are unaffected. */
+html:has(body.toplevel_page_globus-debug-control) {
+	overflow-y: scroll;
+}
 body.wp-admin.toplevel_page_globus-debug-control #wpcontent,
 body.wp-admin[class*="_page_gdc-"] #wpcontent {
 	padding-left: 0;
@@ -1924,6 +1931,7 @@ body.wp-admin #wpbody-content .gdc-snav.has-search .gdc-snav-search-clear { disp
 	.gdc-plughead { gap: var(--gdc-sp-2); }
 	.gdc-plughead-left { gap: var(--gdc-sp-1h); }
 	.gdc-plughead-right { gap: 0; }
+	.gdc-logo-text { display: none; }
 	.gdc-logo-img { height: 24px; }
 	.gdc-wrap { padding: var(--gdc-content-pad-y) var(--gdc-content-pad-x) var(--gdc-sp-6); }
 	.gdc-pagehead { flex-direction: column; align-items: flex-start; }
