@@ -176,6 +176,7 @@ final class Globus_Debug_Control {
 		GDC_Log_Viewer::handle_download_action();
 		GDC_WpConfig_Debug::handle_action();
 		GDC_WpConfig_Debug::handle_quick_enable_action();
+		GDC_WpConfig_Debug::handle_restore_action();
 	}
 
 	/**

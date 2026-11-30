@@ -688,4 +688,136 @@ final class WpConfigDebugTest extends WordPressTestCase {
 
 		$this->assertFalse($constants['WP_DEBUG']['defined']);
 	}
+
+	// -------------------------------------------------------------------------
+	// Backups list and restore
+	// -------------------------------------------------------------------------
+
+	private function createBackup(string $suffix, string $content, ?int $mtime = null): string {
+		$dir = \GDC_WpConfig_Debug::backup_dir();
+
+		if (! is_dir($dir)) {
+			mkdir($dir, 0777, true);
+		}
+
+		$path = $dir . '/wp-config.php.gdc-backup-' . $suffix;
+		file_put_contents($path, $content);
+
+		if (null !== $mtime) {
+			touch($path, $mtime);
+		}
+
+		return $path;
+	}
+
+	public function testGetBackupsReturnsNewestFirst(): void {
+		$this->writeConfig("<?php\n// current\n");
+
+		$old = $this->createBackup('20260101-000000-000000', 'old', 1767225600);
+		$new = $this->createBackup('20260102-000000-000000', 'new', 1767312000);
+
+		$backups = \GDC_WpConfig_Debug::get_backups($this->config_path);
+
+		$this->assertCount(2, $backups);
+		$this->assertSame(basename($new), $backups[0]['name']);
+		$this->assertSame(basename($old), $backups[1]['name']);
+		$this->assertSame(3, $backups[0]['size']);
+	}
+
+	public function testHandleRestoreActionRestoresSelectedBackup(): void {
+		$this->writeConfig("<?php\n// current\n");
+		$backup = $this->createBackup('20260102-000000-000000', "<?php\n// restored\n");
+
+		$_POST['gdc_restore_backup'] = '1';
+		$_POST['gdc_backup_path']    = addslashes($backup);
+		$_POST['_wpnonce']           = 'test_nonce';
+
+		try {
+			\GDC_WpConfig_Debug::handle_restore_action();
+		} catch (\GDC_Test_RedirectException $e) {
+			$this->assertStringContainsString('gdc_cfg_restored=1', $e->location);
+		}
+
+		$this->assertSame("<?php\n// restored\n", (string) file_get_contents($this->config_path));
+	}
+
+	public function testHandleRestoreActionRejectsArbitraryFile(): void {
+		$this->writeConfig("<?php\n// current\n");
+
+		$evil = $this->runtimePath('wp-content/evil.php');
+		file_put_contents($evil, "<?php\n// evil\n");
+
+		$_POST['gdc_restore_backup'] = '1';
+		$_POST['gdc_backup_path']    = addslashes($evil);
+		$_POST['_wpnonce']           = 'test_nonce';
+
+		try {
+			\GDC_WpConfig_Debug::handle_restore_action();
+		} catch (\GDC_Test_RedirectException $e) {
+			$this->assertStringContainsString('gdc_cfg_error=restore', $e->location);
+		}
+
+		$this->assertSame("<?php\n// current\n", (string) file_get_contents($this->config_path));
+	}
+
+	public function testHandleRestoreActionRequiresCapability(): void {
+		$this->writeConfig("<?php\n// current\n");
+		$backup = $this->createBackup('20260102-000000-000000', "<?php\n// restored\n");
+
+		$GLOBALS['gdc_test_state']['current_user_can'] = false;
+
+		$_POST['gdc_restore_backup'] = '1';
+		$_POST['gdc_backup_path']    = addslashes($backup);
+		$_POST['_wpnonce']           = 'test_nonce';
+
+		\GDC_WpConfig_Debug::handle_restore_action();
+
+		$this->assertSame("<?php\n// current\n", (string) file_get_contents($this->config_path));
+	}
+
+	public function testHandleRestoreActionRejectsInvalidNonce(): void {
+		$this->writeConfig("<?php\n// current\n");
+		$backup = $this->createBackup('20260102-000000-000000', "<?php\n// restored\n");
+
+		$GLOBALS['gdc_test_state']['referer_fails'] = true;
+
+		$_POST['gdc_restore_backup'] = '1';
+		$_POST['gdc_backup_path']    = addslashes($backup);
+		$_POST['_wpnonce']           = 'test_nonce';
+
+		try {
+			\GDC_WpConfig_Debug::handle_restore_action();
+			$this->fail('Expected a nonce failure.');
+		} catch (\GDC_Test_WpDieException $e) {
+			$this->assertSame("<?php\n// current\n", (string) file_get_contents($this->config_path));
+		}
+	}
+
+	public function testRenderShowsBackupListWithRestoreButtons(): void {
+		$this->writeConfig("<?php\n// current\n");
+		$backup = $this->createBackup('20260102-000000-000000', "<?php\n// restored\n");
+
+		ob_start();
+		\GDC_WpConfig_Debug::render();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString('id="gdc-wpconfig-backups"', $html);
+		$this->assertStringContainsString(basename($backup), $html);
+		$this->assertStringContainsString('name="gdc_backup_path"', $html);
+		$this->assertStringContainsString('>Restore<', str_replace(["\n", "\t", ' '], '', $html));
+	}
+
+	public function testRenderShowsEmptyBackupState(): void {
+		$this->writeConfig("<?php\n// current\n");
+
+		foreach (glob(\GDC_WpConfig_Debug::backup_dir() . '/wp-config.php.gdc-backup-*') ?: [] as $file) {
+			unlink($file);
+		}
+
+		ob_start();
+		\GDC_WpConfig_Debug::render();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString('No wp-config.php backups yet.', $html);
+	}
 }

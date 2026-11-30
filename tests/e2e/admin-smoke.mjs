@@ -149,6 +149,18 @@ try {
 	await page.waitForTimeout( 150 );
 	check( 'Escape closes', ( await page.locator( '#gdc-palette[hidden]' ).count() ) === 1 );
 
+	console.log( '\nWP config backups' );
+
+	await gotoPage( page, 'wpcfg' );
+	const backupCard = page.locator( '#gdc-wpconfig-backups' );
+	const backupRows = backupCard.locator( '.gdc-togglerow' );
+	check( 'backup card renders', ( await backupCard.count() ) === 1 );
+	check(
+		'every backup has a restore button',
+		( await backupRows.count() ) === ( await backupCard.locator( 'button[type="submit"]' ).count() ),
+		`${ await backupRows.count() } rows`
+	);
+
 	console.log( '\nConstants filter' );
 
 	await gotoPage( page, 'constants' );

@@ -20,6 +20,7 @@ final class GDC_WpConfig_Debug {
 
 	private const NONCE_ACTION   = 'gdc_wp_config_debug';
 	private const QUICK_NONCE    = 'gdc_quick_debug_enable';
+	private const RESTORE_NONCE  = 'gdc_wp_config_restore';
 	private const BACKUP_DIRNAME = 'gdc-backups';
 
 	private const CONSTANTS = array(
@@ -547,6 +548,42 @@ final class GDC_WpConfig_Debug {
 	}
 
 	/**
+	 * Returns readable wp-config.php backups, newest first.
+	 *
+	 * @param string $config_path Absolute path to wp-config.php.
+	 * @return array<int, array{path: string, name: string, time: int, size: int}>
+	 */
+	public static function get_backups( string $config_path ): array {
+		$items = array();
+
+		foreach ( self::backup_paths( $config_path ) as $path ) {
+			if ( ! is_file( $path ) || ! is_readable( $path ) ) {
+				continue;
+			}
+
+			$items[] = array(
+				'path' => $path,
+				'name' => basename( $path ),
+				'time' => (int) @filemtime( $path ), // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing files are filtered above.
+				'size' => (int) @filesize( $path ), // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- Missing files are filtered above.
+			);
+		}
+
+		usort(
+			$items,
+			static function ( array $a, array $b ): int {
+				if ( $a['time'] === $b['time'] ) {
+					return strcmp( $b['name'], $a['name'] );
+				}
+
+				return $b['time'] <=> $a['time'];
+			}
+		);
+
+		return $items;
+	}
+
+	/**
 	 * Keeps only the newest N wp-config.php backups.
 	 *
 	 * Legacy copies written next to wp-config.php (older plugin versions) are
@@ -928,6 +965,59 @@ final class GDC_WpConfig_Debug {
 	}
 
 	/**
+	 * Handles the "restore backup" form submission.
+	 *
+	 * Only files that are already on the backup list can be restored, so the
+	 * posted path cannot be used to copy an arbitrary file over wp-config.php.
+	 */
+	public static function handle_restore_action(): void {
+		if ( ! isset( $_POST['gdc_restore_backup'] ) ) {
+			return;
+		}
+
+		check_admin_referer( self::RESTORE_NONCE );
+
+		if ( ! current_user_can( \Globus_Debug_Control::manage_capability() ) ) {
+			return;
+		}
+
+		$config_path = self::find_wp_config();
+
+		if ( '' === $config_path || ! wp_is_writable( $config_path ) ) {
+			wp_safe_redirect( GDC_UI::module_url( 'wpcfg', array( 'gdc_cfg_error' => 'nowrite' ) ) );
+			exit;
+		}
+
+		$requested = isset( $_POST['gdc_backup_path'] ) ? sanitize_text_field( wp_unslash( $_POST['gdc_backup_path'] ) ) : '';
+		$target    = '' !== $requested ? realpath( $requested ) : false;
+		$match     = '';
+
+		if ( false !== $target ) {
+			foreach ( self::get_backups( $config_path ) as $backup ) {
+				$backup_path = realpath( $backup['path'] );
+
+				if ( false !== $backup_path && $backup_path === $target ) {
+					$match = $backup['path'];
+					break;
+				}
+			}
+		}
+
+		if ( '' === $match ) {
+			wp_safe_redirect( GDC_UI::module_url( 'wpcfg', array( 'gdc_cfg_error' => 'restore' ) ) );
+			exit;
+		}
+
+		if ( self::restore_backup( $config_path, $match ) ) {
+			wp_safe_redirect( GDC_UI::module_url( 'wpcfg', array( 'gdc_cfg_restored' => '1' ) ) );
+			exit;
+		}
+
+		wp_safe_redirect( GDC_UI::module_url( 'wpcfg', array( 'gdc_cfg_error' => 'restore' ) ) );
+		exit;
+	}
+
+	/**
 	 * Renders a warning plus a one-click fix when debug constants are missing.
 	 *
 	 * Safe to call outside the settings <form>: the action is its own form.
@@ -1013,6 +1103,7 @@ final class GDC_WpConfig_Debug {
 		$config_path = self::find_wp_config();
 		$writable    = ! empty( $config_path ) && wp_is_writable( $config_path );
 		$constants   = ! empty( $config_path ) ? self::read_constants( $config_path ) : array();
+		$backups     = ! empty( $config_path ) ? self::get_backups( $config_path ) : array();
 
 		if ( ! self::is_wp_debug_on() || ! self::is_wp_debug_log_on() ) {
 			echo '<div class="gdc-dependency gdc-mb-3h">';
@@ -1107,6 +1198,48 @@ final class GDC_WpConfig_Debug {
 					</div>
 				<?php endif; ?>
 			</form>
+		</div>
+
+		<div class="gdc-card gdc-mb-3h" id="gdc-wpconfig-backups">
+			<div class="gdc-card-pad gdc-row gdc-row--between gdc-g-3 gdc-row--wrap">
+				<div class="gdc-fill">
+					<h2 class="gdc-section-title gdc-card-title"><?php esc_html_e( 'wp-config.php backups', 'globus-debug-control' ); ?></h2>
+					<div class="gdc-fs-2xs gdc-dim gdc-mt-1"><?php esc_html_e( 'A copy is created before every write. Restoring replaces the current wp-config.php and keeps the other backups.', 'globus-debug-control' ); ?></div>
+				</div>
+				<?php echo GDC_UI::chip( sprintf( '%d', count( $backups ) ), 'blue' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+			</div>
+
+			<div class="gdc-divider gdc-mb-0"></div>
+
+			<?php if ( empty( $backups ) ) : ?>
+				<div class="gdc-card-pad">
+					<?php echo GDC_UI::empty_state( __( 'No wp-config.php backups yet.', 'globus-debug-control' ), 'doc' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+				</div>
+			<?php else : ?>
+				<div class="gdc-col">
+					<?php foreach ( $backups as $backup ) : ?>
+						<div class="gdc-togglerow">
+							<div class="gdc-togglerow-main">
+								<div class="gdc-togglerow-label gdc-mono gdc-fs-2xs"><?php echo esc_html( $backup['name'] ); ?></div>
+								<div class="gdc-togglerow-desc">
+									<?php echo esc_html( gmdate( 'Y-m-d H:i:s', (int) $backup['time'] ) ); ?>
+									<span class="gdc-dim">· <?php echo esc_html( size_format( (int) $backup['size'] ) ); ?></span>
+								</div>
+							</div>
+
+							<form method="post" class="gdc-inline">
+								<?php wp_nonce_field( self::RESTORE_NONCE ); ?>
+								<input type="hidden" name="gdc_restore_backup" value="1">
+								<input type="hidden" name="gdc_backup_path" value="<?php echo esc_attr( $backup['path'] ); ?>">
+								<button type="submit" class="gdc-btn gdc-btn--surface gdc-btn--sm" <?php disabled( ! $writable ); ?> data-gdc-confirm="<?php esc_attr_e( 'Restore this backup? The current wp-config.php will be overwritten.', 'globus-debug-control' ); ?>">
+									<?php echo GDC_UI::icon( 'refresh', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+									<?php esc_html_e( 'Restore', 'globus-debug-control' ); ?>
+								</button>
+							</form>
+						</div>
+					<?php endforeach; ?>
+				</div>
+			<?php endif; ?>
 		</div>
 
 		<div class="gdc-grid gdc-grid--2">

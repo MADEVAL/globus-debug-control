@@ -93,7 +93,7 @@ Normally, toggling `WP_DEBUG` means SSH access, finding wp-config.php, and editi
 * `SCRIPT_DEBUG` - use unminified core JS/CSS
 * `SAVEQUERIES` - log all database queries
 
-The plugin locates your `wp-config.php` automatically and patches it in place, adding the constant if it is missing or updating the existing value. A timestamped backup copy of `wp-config.php` is created before the first write so the file can always be restored. Commented-out defines and block-comment sections are never touched. The current status of `WP_DEBUG` is always visible as a badge in the plugin header.
+The plugin locates your `wp-config.php` automatically and patches it in place, adding the constant if it is missing or updating the existing value. A timestamped backup copy of `wp-config.php` is created before the first write, and the newest copies are listed on the same screen with a one-click restore. Commented-out defines and block-comment sections are never touched. The current status of `WP_DEBUG` is always visible as a badge in the plugin header.
 
 = MCP and REST abilities =
 

@@ -487,11 +487,17 @@ trait GDC_Admin_Page {
 			$gdc_toasts[] = array( 'success', __( 'wp-config.php updated.', 'globus-debug-control' ) );
 		}
 
+		if ( isset( $_GET['gdc_cfg_restored'] ) ) {
+			$gdc_toasts[] = array( 'success', __( 'wp-config.php restored from a backup.', 'globus-debug-control' ) );
+		}
+
 		if ( isset( $_GET['gdc_cfg_error'] ) ) {
 			$gdc_error = sanitize_key( wp_unslash( (string) $_GET['gdc_cfg_error'] ) );
 
 			if ( 'backup' === $gdc_error ) {
 				$gdc_toasts[] = array( 'error', __( 'Could not create a wp-config.php backup, so no changes were written.', 'globus-debug-control' ) );
+			} elseif ( 'restore' === $gdc_error ) {
+				$gdc_toasts[] = array( 'error', __( 'Could not restore the wp-config.php backup.', 'globus-debug-control' ) );
 			} else {
 				$gdc_toasts[] = array( 'error', __( 'wp-config.php is not writable.', 'globus-debug-control' ) );
 			}
@@ -518,7 +524,7 @@ trait GDC_Admin_Page {
 			}
 
 			$gdc_toast_js .= 'if(window.history&&window.history.replaceState){var u=new URL(window.location.href);'
-				. '["settings-updated","gdc_cfg_saved","gdc_cfg_error","gdc_debug_enabled","cleared","gdc_clear_error"].forEach(function(k){u.searchParams.delete(k);});'
+				. '["settings-updated","gdc_cfg_saved","gdc_cfg_restored","gdc_cfg_error","gdc_debug_enabled","cleared","gdc_clear_error"].forEach(function(k){u.searchParams.delete(k);});'
 				. 'window.history.replaceState({},document.title,u.toString());}';
 
 			wp_add_inline_script( 'gdc-ui', $gdc_toast_js, 'after' );
