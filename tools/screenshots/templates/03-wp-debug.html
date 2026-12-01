@@ -5,7 +5,7 @@
 			<img class="gdc-logo-img" src="https://example.com/wp-content/plugins/globus-debug-control/assets/img/logo.png" alt="" />
 			<span class="gdc-logo-text">GLOBUS Debug Control</span>
 		</a>
-		<span class="gdc-chip gdc-chip--kbd">v2.4.0</span>
+		<span class="gdc-chip gdc-chip--kbd">v2.5.0</span>
 		<span class="gdc-chip gdc-chip--red" title="Current WP_DEBUG state">
 			<span class="gdc-dot gdc-dot--red"></span>
 			WP_DEBUG ON		</span>
@@ -39,7 +39,8 @@
 			</div>
 
 			<div class="gdc-settings-layout">
-				<nav id="gdc-snav" class="gdc-snav" aria-label="Plugin sections">
+				<div class="gdc-settings-side">
+<nav id="gdc-snav" class="gdc-snav" aria-label="Plugin sections">
 	<button type="button" class="gdc-snav-toggle" aria-expanded="false">
 		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-grid"></use></svg>		<span class="gdc-snav-toggle-label">WP_DEBUG</span>
 		<svg class="gdc-ico gdc-ico--sm gdc-snav-toggle-chevron" aria-hidden="true" focusable="false"><use href="#gdc-i-chevron"></use></svg>	</button>
@@ -138,9 +139,23 @@
 		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
 	</div>
 </nav>
+	<div class="gdc-settings-promo">
+		<div class="gdc-promo">
+	<div class="gdc-promo-eyebrow">Also from BotBlocker</div>
+	<a class="gdc-promo-logo" href="https://wordpress.org/plugins/botblocker-security/" target="_blank" rel="noopener noreferrer">
+		<img src="https://example.com/wp-content/plugins/globus-debug-control/assets/img/botblocker-security.webp" width="360" height="100" alt="BotBlocker Security" loading="lazy" decoding="async" />
+	</a>
+	<p class="gdc-promo-text">Complete security platform for WordPress.</p>
+	<a class="gdc-btn gdc-btn--pri gdc-btn--block gdc-promo-cta" href="https://wordpress.org/plugins/botblocker-security/" target="_blank" rel="noopener noreferrer">
+		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-shieldCheck"></use></svg>		<span>Get BotBlocker Security</span>
+	</a>
+	<div class="gdc-promo-meta">Free on WordPress.org</div>
+</div>
+	</div>
+</div>
 
 				<div class="gdc-settings-content">
-							
+
 		<div class="gdc-card gdc-mb-3h">
 			<div class="gdc-card-pad gdc-row gdc-row--between gdc-g-3 gdc-row--wrap">
 				<div class="gdc-fill">
@@ -163,6 +178,7 @@
 										<code>true</code>
 																	</div>
 
+
 															</div>
 
 							<label class="gdc-switch"><input type="checkbox" id="gdc-wpcfg-wp_debug" name="gdc_wpcfg[WP_DEBUG]" value="1" checked='checked' aria-label="WP_DEBUG" /><span class="gdc-switch-track"></span></label>						</div>
@@ -174,8 +190,9 @@
 										<code>true</code>
 																	</div>
 
+
 																	<label class="gdc-field gdc-mt-2h" for="gdc-wpcfg-log-path">
-										<span class="gdc-field-label"><span>Custom log file path</span><span class="gdc-help"><button type="button" class="gdc-help-q" aria-label="Help" aria-describedby="gdc-help-tip-4">?</button><span class="gdc-help-tip" id="gdc-help-tip-4" role="tooltip">Relative to wp-content or an absolute path. Leave empty to write to the default debug.log.</span></span></span>										<input
+										<span class="gdc-field-label"><span>Custom log file path</span><span class="gdc-help"><button type="button" class="gdc-help-q" aria-label="Help" aria-describedby="gdc-help-tip-9">?</button><span class="gdc-help-tip" id="gdc-help-tip-9" role="tooltip">Relative to wp-content or an absolute path. Leave empty to write to the default debug.log.</span></span></span>										<input
 											type="text"
 											id="gdc-wpcfg-log-path"
 											class="gdc-input gdc-input--mono"
@@ -195,6 +212,7 @@
 										<code>false</code>
 																	</div>
 
+
 															</div>
 
 							<label class="gdc-switch"><input type="checkbox" id="gdc-wpcfg-wp_debug_display" name="gdc_wpcfg[WP_DEBUG_DISPLAY]" value="1" aria-label="WP_DEBUG_DISPLAY" /><span class="gdc-switch-track"></span></label>						</div>
@@ -203,6 +221,7 @@
 								<div class="gdc-togglerow-label"><code>SCRIPT_DEBUG</code></div>
 								<div class="gdc-togglerow-desc">
 																			Not defined yet. It will be added on save.																	</div>
+
 
 															</div>
 
@@ -213,9 +232,43 @@
 								<div class="gdc-togglerow-desc">
 																			Not defined yet. It will be added on save.																	</div>
 
+
 															</div>
 
 							<label class="gdc-switch"><input type="checkbox" id="gdc-wpcfg-savequeries" name="gdc_wpcfg[SAVEQUERIES]" value="1" aria-label="SAVEQUERIES" /><span class="gdc-switch-track"></span></label>						</div>
+											<div class="gdc-togglerow">
+							<div class="gdc-togglerow-main">
+								<div class="gdc-togglerow-label"><code>WP_DISABLE_FATAL_ERROR_HANDLER</code></div>
+								<div class="gdc-togglerow-desc">
+																			Not defined yet. It will be added on save.																	</div>
+
+																	<div class="gdc-fs-2xs gdc-dim gdc-mt-1">Stops core from showing the recovery-mode screen after a fatal error.</div>
+
+															</div>
+
+							<label class="gdc-switch"><input type="checkbox" id="gdc-wpcfg-wp_disable_fatal_error_handler" name="gdc_wpcfg[WP_DISABLE_FATAL_ERROR_HANDLER]" value="1" aria-label="WP_DISABLE_FATAL_ERROR_HANDLER" /><span class="gdc-switch-track"></span></label>						</div>
+											<div class="gdc-togglerow">
+							<div class="gdc-togglerow-main">
+								<div class="gdc-togglerow-label"><code>DISALLOW_FILE_EDIT</code></div>
+								<div class="gdc-togglerow-desc">
+																			Not defined yet. It will be added on save.																	</div>
+
+																	<div class="gdc-fs-2xs gdc-dim gdc-mt-1">Removes the plugin and theme file editor from the admin menu.</div>
+
+															</div>
+
+							<label class="gdc-switch"><input type="checkbox" id="gdc-wpcfg-disallow_file_edit" name="gdc_wpcfg[DISALLOW_FILE_EDIT]" value="1" aria-label="DISALLOW_FILE_EDIT" /><span class="gdc-switch-track"></span></label>						</div>
+											<div class="gdc-togglerow">
+							<div class="gdc-togglerow-main">
+								<div class="gdc-togglerow-label"><code>DISALLOW_FILE_MODS</code></div>
+								<div class="gdc-togglerow-desc">
+																			Not defined yet. It will be added on save.																	</div>
+
+																	<div class="gdc-fs-2xs gdc-dim gdc-mt-1">Blocks plugin and theme installs, updates and deletions. Keep it off if you update from the admin.</div>
+
+															</div>
+
+							<label class="gdc-switch"><input type="checkbox" id="gdc-wpcfg-disallow_file_mods" name="gdc_wpcfg[DISALLOW_FILE_MODS]" value="1" aria-label="DISALLOW_FILE_MODS" /><span class="gdc-switch-track"></span></label>						</div>
 									</div>
 
 									<div class="gdc-divider"></div>
@@ -226,6 +279,95 @@
 					</div>
 							</form>
 		</div>
+
+		<div class="gdc-card gdc-mb-3h" id="gdc-wpconfig-backups">
+			<div class="gdc-card-pad gdc-row gdc-row--between gdc-g-3 gdc-row--wrap">
+				<div class="gdc-fill">
+					<h2 class="gdc-section-title gdc-card-title">wp-config.php backups</h2>
+					<div class="gdc-fs-2xs gdc-dim gdc-mt-1">A copy is created before every write. Restoring replaces the current wp-config.php and keeps the other backups.</div>
+				</div>
+				<span class="gdc-chip gdc-chip--blue">5</span>			</div>
+
+			<div class="gdc-divider gdc-mb-0"></div>
+
+							<div class="gdc-col">
+											<div class="gdc-togglerow">
+							<div class="gdc-togglerow-main">
+								<div class="gdc-togglerow-label gdc-mono gdc-fs-2xs">wp-config.php.gdc-backup-20261129-232855-193071</div>
+								<div class="gdc-togglerow-desc">
+									2026-11-29 23:28:55									<span class="gdc-dim">· 3 KB</span>
+								</div>
+							</div>
+
+							<form method="post" class="gdc-inline">
+								<input type="hidden" id="_wpnonce" name="_wpnonce" value="demo" /><input type="hidden" name="_wp_http_referer" value="demo" />								<input type="hidden" name="gdc_restore_backup" value="1">
+								<input type="hidden" name="gdc_backup_path" value="/var/www/example.com/public/wp-content/gdc-backups/wp-config.php.gdc-backup-20261129-232855-193071">
+								<button type="submit" class="gdc-btn gdc-btn--surface gdc-btn--sm"  data-gdc-confirm="Restore this backup? The current wp-config.php will be overwritten.">
+									<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-refresh"></use></svg>									Restore								</button>
+							</form>
+						</div>
+											<div class="gdc-togglerow">
+							<div class="gdc-togglerow-main">
+								<div class="gdc-togglerow-label gdc-mono gdc-fs-2xs">wp-config.php.gdc-backup-20261129-231838</div>
+								<div class="gdc-togglerow-desc">
+									2026-11-29 23:18:38									<span class="gdc-dim">· 3 KB</span>
+								</div>
+							</div>
+
+							<form method="post" class="gdc-inline">
+								<input type="hidden" id="_wpnonce" name="_wpnonce" value="demo" /><input type="hidden" name="_wp_http_referer" value="demo" />								<input type="hidden" name="gdc_restore_backup" value="1">
+								<input type="hidden" name="gdc_backup_path" value="/var/www/example.com/public/wp-content/gdc-backups/wp-config.php.gdc-backup-20261129-231838">
+								<button type="submit" class="gdc-btn gdc-btn--surface gdc-btn--sm"  data-gdc-confirm="Restore this backup? The current wp-config.php will be overwritten.">
+									<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-refresh"></use></svg>									Restore								</button>
+							</form>
+						</div>
+											<div class="gdc-togglerow">
+							<div class="gdc-togglerow-main">
+								<div class="gdc-togglerow-label gdc-mono gdc-fs-2xs">wp-config.php.gdc-backup-20261129-161204</div>
+								<div class="gdc-togglerow-desc">
+									2026-11-29 16:12:04									<span class="gdc-dim">· 3 KB</span>
+								</div>
+							</div>
+
+							<form method="post" class="gdc-inline">
+								<input type="hidden" id="_wpnonce" name="_wpnonce" value="demo" /><input type="hidden" name="_wp_http_referer" value="demo" />								<input type="hidden" name="gdc_restore_backup" value="1">
+								<input type="hidden" name="gdc_backup_path" value="/var/www/example.com/public/wp-content/gdc-backups/wp-config.php.gdc-backup-20261129-161204">
+								<button type="submit" class="gdc-btn gdc-btn--surface gdc-btn--sm"  data-gdc-confirm="Restore this backup? The current wp-config.php will be overwritten.">
+									<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-refresh"></use></svg>									Restore								</button>
+							</form>
+						</div>
+											<div class="gdc-togglerow">
+							<div class="gdc-togglerow-main">
+								<div class="gdc-togglerow-label gdc-mono gdc-fs-2xs">wp-config.php.gdc-backup-20261129-161156</div>
+								<div class="gdc-togglerow-desc">
+									2026-11-29 16:11:56									<span class="gdc-dim">· 3 KB</span>
+								</div>
+							</div>
+
+							<form method="post" class="gdc-inline">
+								<input type="hidden" id="_wpnonce" name="_wpnonce" value="demo" /><input type="hidden" name="_wp_http_referer" value="demo" />								<input type="hidden" name="gdc_restore_backup" value="1">
+								<input type="hidden" name="gdc_backup_path" value="/var/www/example.com/public/wp-content/gdc-backups/wp-config.php.gdc-backup-20261129-161156">
+								<button type="submit" class="gdc-btn gdc-btn--surface gdc-btn--sm"  data-gdc-confirm="Restore this backup? The current wp-config.php will be overwritten.">
+									<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-refresh"></use></svg>									Restore								</button>
+							</form>
+						</div>
+											<div class="gdc-togglerow">
+							<div class="gdc-togglerow-main">
+								<div class="gdc-togglerow-label gdc-mono gdc-fs-2xs">wp-config.php.gdc-backup-20261129-160335</div>
+								<div class="gdc-togglerow-desc">
+									2026-11-29 16:03:35									<span class="gdc-dim">· 3 KB</span>
+								</div>
+							</div>
+
+							<form method="post" class="gdc-inline">
+								<input type="hidden" id="_wpnonce" name="_wpnonce" value="demo" /><input type="hidden" name="_wp_http_referer" value="demo" />								<input type="hidden" name="gdc_restore_backup" value="1">
+								<input type="hidden" name="gdc_backup_path" value="/var/www/example.com/public/wp-content/gdc-backups/wp-config.php.gdc-backup-20261129-160335">
+								<button type="submit" class="gdc-btn gdc-btn--surface gdc-btn--sm"  data-gdc-confirm="Restore this backup? The current wp-config.php will be overwritten.">
+									<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-refresh"></use></svg>									Restore								</button>
+							</form>
+						</div>
+									</div>
+					</div>
 
 		<div class="gdc-grid gdc-grid--2">
 			<div class="gdc-card gdc-card-pad">

@@ -4,7 +4,7 @@ Tags: debug, error-log, cron, wp-config, transients
 Requires at least: 5.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 License: MIT
 License URI: https://opensource.org/license/mit
 
@@ -123,6 +123,9 @@ On WordPress 6.9+ the plugin registers abilities for MCP and REST clients:
 * `gdc/enable-debug-logging` - one-click enable `WP_DEBUG` + `WP_DEBUG_LOG`, requires `confirm=true`
 * `gdc/get-transients` - database transients with summary and storage diagnostics
 * `gdc/purge-expired-transients` - delete expired transients, requires `confirm=true`
+* `gdc/get-cron-events` - scheduled cron events with schedule, next run, arguments and orphan flag
+* `gdc/get-http-log` - captured outgoing HTTP requests and the current capturing state
+* `gdc/get-autoloaded-options` - the largest autoloaded options with size totals
 * `gdc/get-constants` - every runtime constant grouped by category, with secrets masked
 
 All abilities require the `manage_options` capability. The early-loader dropin is regenerated automatically after a plugin update - no manual re-save is needed. `gdc/update-wp-config` keeps a timestamped backup of `wp-config.php` before writing.
@@ -154,13 +157,13 @@ When you need to check what debug, performance, or security constants are active
 == Screenshots ==
 
 1. Overview - health score, KPIs, cron load and autoload weight on one screen.
-2. Settings - stop drowning in debug noise: pick the PHP error types to suppress, the display mode and the log file.
-3. WP_DEBUG - toggle WP_DEBUG, WP_DEBUG_LOG, WP_DEBUG_DISPLAY, SCRIPT_DEBUG and SAVEQUERIES without editing files.
-4. Error Log - color-coded debug.log with pagination, live polling, download and one-click clear.
-5. Cron Tasks - overdue events, orphaned hooks, source detection and immediate runs.
+2. Settings - stop drowning in debug noise: PHP error types, display mode, log file, live tail and fatal email alerts.
+3. WP_DEBUG - toggle eight debug, recovery and hardening constants without editing files.
+4. Error Log - color-coded debug.log with search, severity and date filters, grouped repeats, fatal history, source context and CSV export.
+5. Cron Tasks - overdue events, orphaned hooks, source detection, immediate runs and CSV export.
 6. Transients - database and network transients with size and expiry, plus a bulk purge of expired rows.
 7. Autoloaded Options - the heaviest autoloaded options, sorted by size, with warning thresholds.
-8. HTTP Log - outgoing WordPress HTTP API calls with status, transport and duration.
+8. HTTP Log - outgoing WordPress HTTP API calls with filters, status, transport, duration and CSV export.
 9. Constants - every runtime constant, including plugin and theme constants, with secrets masked.
 
 == Installation ==
@@ -209,13 +212,32 @@ The plugin is a debug control panel, so it intentionally sets `error_reporting`,
 
 = Is wp-config.php backed up before changes? =
 
-Yes. Before the plugin writes a debug constant it creates a timestamped `wp-config.php.gdc-backup-YYYYMMDD-HHMMSS-uuuuuu` copy in `wp-content/gdc-backups/` (the five newest copies are kept, and the directory is protected by an `.htaccess` deny rule). Backups are never written next to `wp-config.php`, where a web server could serve them as plain text. The plugin does not restore them automatically: copy the backup over `wp-config.php` if you need to roll back. The same backup runs for the admin form, the one-click debug fix, and the `gdc/update-wp-config` ability.
+Yes. Before the plugin writes a debug constant it creates a timestamped `wp-config.php.gdc-backup-YYYYMMDD-HHMMSS-uuuuuu` copy in `wp-content/gdc-backups/` (the five newest copies are kept, and the directory is protected by an `.htaccess` deny rule). Backups are never written next to `wp-config.php`, where a web server could serve them as plain text. The plugin never restores a backup automatically, but every listed copy can be restored with one click on the **WP_DEBUG** screen. The same backup runs for the admin form, the one-click debug fix, and the `gdc/update-wp-config` ability.
 
 = What does the "generate test error" button do? =
 
 It is an admin-only tool on the **Error Log** screen. It requires `manage_options` and a valid nonce, and writes one sample line so you can confirm that logging works. It is not available on the front end and never runs automatically.
 
 == Changelog ==
+
+= 2.5.0 =
+* Added: Error Log search, severity and date-range filters, grouped repeated lines with first/last seen, and clickable `file:line` source context
+* Added: CSV export of the filtered Error Log, Cron Tasks and HTTP Log tables
+* Added: secret masking in the Error Log viewer and CSV export
+* Added: fatal error history with configurable retention
+* Added: optional fatal-error email alerts with deduplication, hourly rate limit, circuit breaker and Send test button
+* Added: HTTP Log search, status and date filters, plus configurable retention (50-2000 entries)
+* Added: four Site Health checks for log writability, log size, error display and WP_DEBUG in production
+* Added: settings export and import as a JSON file
+* Added: admin bar indicator with the current debug state and unread log count
+* Added: configurable Live tail refresh interval (off, 3, 5 or 10 seconds)
+* Added: list and restore `wp-config.php` backups with one click
+* Added: `WP_DISABLE_FATAL_ERROR_HANDLER`, `DISALLOW_FILE_EDIT` and `DISALLOW_FILE_MODS` toggles
+* Changed: refreshed admin interface with cards, toasts, clearer destructive-action guards, and better keyboard and screen-reader support
+* Fixed: `wp-config.php` backups now use unique names in a protected directory
+* Fixed: `wp-config.php` is restored from the backup when a write fails
+* Fixed: admin diagnostics refresh immediately after the one-click debug fix
+* Fixed: `admin_init` fatal error during the mu-plugin dropin upgrade
 
 = 2.4.0 =
 * Changed: the Settings tab now shows live WP_DEBUG and WP_DEBUG_LOG badges next to "Enable debug control", with a warning when error filtering cannot take effect
@@ -305,6 +327,9 @@ It is an admin-only tool on the **Error Log** screen. It requires `manage_option
 * Added automatic log file rotation
 
 == Upgrade Notice ==
+
+= 2.5.0 =
+Major update: error-log search, filters, grouping and CSV export, fatal history and email alerts, Site Health checks, JSON settings portability, wp-config backup restore, and a refreshed admin interface.
 
 = 2.4.0 =
 Clearer debug-state handling: live WP_DEBUG badges, a one-click wp-config fix, transient-cache diagnostics, and a complete constants viewer with plugin and theme constants.

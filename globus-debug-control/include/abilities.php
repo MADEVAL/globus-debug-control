@@ -533,7 +533,7 @@ final class GDC_Abilities {
 			'gdc/get-http-log',
 			array(
 				'label'            => __( 'Read HTTP API log', 'globus-debug-control' ),
-				'description'      => __( 'Returns captured outgoing WP_HTTP requests (max 100, newest first) and whether capturing is enabled.', 'globus-debug-control' ),
+				'description'      => __( 'Returns captured outgoing WP_HTTP requests (newest first, capped by the configured retention limit) and whether capturing is enabled.', 'globus-debug-control' ),
 				'input_schema'     => self::empty_schema(),
 				'execute_callback' => static function (): array {
 					return array(

@@ -27,10 +27,10 @@
 			"theme": "dark",
 			"eyebrow": "Error filtering",
 			"headline": "Stop drowning in debug noise",
-			"lead": "Choose the PHP error types you care about and silence everything else.",
+			"lead": "Choose the PHP error types you care about, set the live tail and get fatal alerts.",
 			"bullets": [
 				"Notices, deprecations, warnings and strict errors - each on its own switch",
-				"Display mode: inherit, always on, or always off",
+				"Display mode plus 3, 5 or 10 second live tail and fatal email alerts",
 				"Optional MU-plugin dropin filters errors before other plugins load"
 			],
 			"address": "example.com/wp-admin - GLOBUS Debug - Settings"
@@ -43,10 +43,10 @@
 			"theme": "dark",
 			"eyebrow": "WP_DEBUG",
 			"headline": "Toggle debug constants without FTP",
-			"lead": "Flip WP_DEBUG, WP_DEBUG_LOG, WP_DEBUG_DISPLAY, SCRIPT_DEBUG and SAVEQUERIES from the admin.",
+			"lead": "Flip eight debug, recovery and hardening constants from the admin.",
 			"bullets": [
 				"wp-config.php is patched in place",
-				"Timestamped backup before every write",
+				"Timestamped backups restore with one click",
 				"Commented-out defines are never touched"
 			],
 			"address": "example.com/wp-admin - GLOBUS Debug - WP_DEBUG"
@@ -59,11 +59,11 @@
 			"theme": "dark",
 			"eyebrow": "Error log",
 			"headline": "Read debug.log inside wp-admin",
-			"lead": "A dark console with pagination, live polling, download and one-click clear.",
+			"lead": "Search, filter, group repeats, export and read source - all inside wp-admin.",
 			"bullets": [
-				"Severity colors for fatal, warning, notice and cron lines",
-				"Tail-read keeps multi-megabyte files light",
-				"Generate test errors to confirm logging works"
+				"Search, severity and date filters, plus grouped repeats with first/last seen",
+				"Fatal history and CSV export for tickets",
+				"Tail-read keeps multi-megabyte files light"
 			],
 			"address": "example.com/wp-admin - GLOBUS Debug - Error Log"
 		},
@@ -75,7 +75,7 @@
 			"theme": "dark",
 			"eyebrow": "Cron tasks",
 			"headline": "See every cron event at a glance",
-			"lead": "Find overdue events, orphaned hooks and duplicate schedules in one table.",
+			"lead": "Find overdue events, orphaned hooks and duplicate schedules, then export the table.",
 			"bullets": [
 				"Run any event immediately",
 				"Delete orphaned hooks safely, one by one or in bulk",
@@ -126,8 +126,8 @@
 			"lead": "Capture WordPress HTTP API requests with status, transport, duration and errors.",
 			"bullets": [
 				"Captures wp_remote_get and wp_remote_post via http_api_debug",
-				"Sensitive query parameters are masked automatically",
-				"Up to 100 entries with a 6-hour TTL"
+				"Search, status and date filters, plus filtered CSV export",
+				"Configurable 50-2000 entry cap with sensitive parameters masked"
 			],
 			"address": "example.com/wp-admin - GLOBUS Debug - HTTP Log"
 		},

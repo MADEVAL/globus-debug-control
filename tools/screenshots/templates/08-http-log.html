@@ -5,7 +5,7 @@
 			<img class="gdc-logo-img" src="https://example.com/wp-content/plugins/globus-debug-control/assets/img/logo.png" alt="" />
 			<span class="gdc-logo-text">GLOBUS Debug Control</span>
 		</a>
-		<span class="gdc-chip gdc-chip--kbd">v2.4.0</span>
+		<span class="gdc-chip gdc-chip--kbd">v2.5.0</span>
 		<span class="gdc-chip gdc-chip--red" title="Current WP_DEBUG state">
 			<span class="gdc-dot gdc-dot--red"></span>
 			WP_DEBUG ON		</span>
@@ -39,7 +39,8 @@
 		</div>
 
 		<div class="gdc-settings-layout">
-			<nav id="gdc-snav" class="gdc-snav" aria-label="Plugin sections">
+			<div class="gdc-settings-side">
+<nav id="gdc-snav" class="gdc-snav" aria-label="Plugin sections">
 	<button type="button" class="gdc-snav-toggle" aria-expanded="false">
 		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-grid"></use></svg>		<span class="gdc-snav-toggle-label">HTTP Log</span>
 		<svg class="gdc-ico gdc-ico--sm gdc-snav-toggle-chevron" aria-hidden="true" focusable="false"><use href="#gdc-i-chevron"></use></svg>	</button>
@@ -138,6 +139,20 @@
 		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
 	</div>
 </nav>
+	<div class="gdc-settings-promo">
+		<div class="gdc-promo">
+	<div class="gdc-promo-eyebrow">Also from BotBlocker</div>
+	<a class="gdc-promo-logo" href="https://wordpress.org/plugins/botblocker-security/" target="_blank" rel="noopener noreferrer">
+		<img src="https://example.com/wp-content/plugins/globus-debug-control/assets/img/botblocker-security.webp" width="360" height="100" alt="BotBlocker Security" loading="lazy" decoding="async" />
+	</a>
+	<p class="gdc-promo-text">Complete security platform for WordPress.</p>
+	<a class="gdc-btn gdc-btn--pri gdc-btn--block gdc-promo-cta" href="https://wordpress.org/plugins/botblocker-security/" target="_blank" rel="noopener noreferrer">
+		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-shieldCheck"></use></svg>		<span>Get BotBlocker Security</span>
+	</a>
+	<div class="gdc-promo-meta">Free on WordPress.org</div>
+</div>
+	</div>
+</div>
 
 			<div class="gdc-settings-content">
 						<script>var gdcHttp=
@@ -162,8 +177,57 @@
 						<span class="gdc-tx2"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-globe"></use></svg></span>
 					</div>
 					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm">8</span></div>
-					<div class="gdc-kpi-sub">Most recent first</div>
+					<div class="gdc-kpi-sub">
+						Most recent first					</div>
 				</div>
+			</div>
+
+			<div class="gdc-card gdc-card-pad gdc-mb-3h">
+				<form method="get" class="gdc-log-filters gdc-http-filters" role="search">
+					<input type="hidden" name="page" value="globus-debug-control">
+					<input type="hidden" name="tab" value="http">
+
+					<label class="gdc-log-filter gdc-log-filter-query" for="gdc-http-search">
+						<span class="gdc-toolbar-label">Search</span>
+						<input
+							type="search"
+							id="gdc-http-search"
+							class="gdc-input"
+							name="httpq"
+							value=""
+							placeholder="URL, domain or error"
+						>
+					</label>
+
+					<label class="gdc-log-filter" for="gdc-http-status">
+						<span class="gdc-toolbar-label">Status</span>
+						<select id="gdc-http-status" class="gdc-input" name="httpstatus">
+															<option value="all"  selected='selected'>All statuses</option>
+															<option value="2xx" >2xx success</option>
+															<option value="3xx" >3xx redirect</option>
+															<option value="4xx" >4xx client error</option>
+															<option value="5xx" >5xx server error</option>
+															<option value="error" >Transport error</option>
+													</select>
+					</label>
+
+					<label class="gdc-log-filter" for="gdc-http-from">
+						<span class="gdc-toolbar-label">From</span>
+						<input type="date" id="gdc-http-from" class="gdc-input" name="httpfrom" value="">
+					</label>
+
+					<label class="gdc-log-filter" for="gdc-http-to">
+						<span class="gdc-toolbar-label">To</span>
+						<input type="date" id="gdc-http-to" class="gdc-input" name="httpto" value="">
+					</label>
+
+					<button type="submit" class="gdc-btn gdc-btn--pri">
+						<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>						Filter					</button>
+
+
+											<a class="gdc-btn gdc-btn--surface gdc-ml-auto" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=http&#038;http_csv=1&#038;_wpnonce=2d82208a30">
+							<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-cloud-download"></use></svg>							Export CSV						</a>
+									</form>
 			</div>
 
 			<div class="gdc-toolbar">

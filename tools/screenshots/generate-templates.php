@@ -152,18 +152,55 @@ update_option(
 	false
 );
 
+$original_fatal_history = get_option( 'gdc_fatal_history', null );
+
+update_option(
+	'gdc_fatal_history',
+	array(
+		array(
+			'ts'      => strtotime( '2026-11-24 14:02:10' ),
+			'message' => 'Uncaught TypeError: Acme\\Forms\\Form::render(): Return value must be of type string, null returned',
+			'file'    => '/var/www/example.com/public/wp-content/plugins/acme-forms/src/Form.php',
+			'line'    => 231,
+		),
+		array(
+			'ts'      => strtotime( '2026-11-23 09:14:52' ),
+			'message' => 'Allowed memory size of 268435456 bytes exhausted (tried to allocate 20480 bytes)',
+			'file'    => '/var/www/example.com/public/wp-content/plugins/acme-forms/src/Export.php',
+			'line'    => 118,
+		),
+	),
+	false
+);
+
 $fixture_public = '/var/www/example.com/public/wp-content/debug.log';
+
+// Demo expired transient so the screenshot shows the expired row and purge action.
+set_transient( 'acme_forms_export_cache', str_repeat( 'export-row;', 80 ), -HOUR_IN_SECONDS );
 
 $replacements = array(
 	$demo_log                                             => $fixture_public,
 	str_replace( '\\', '/', $demo_log )                   => $fixture_public,
 	$fixture_log                                          => $fixture_public,
 	str_replace( '\\', '/', $fixture_log )                => $fixture_public,
-	'D:\\\\_DEV\\\\Globus-debug-control\\\\wordpress'     => '/var/www/example.com/public',
-	'D:\\_DEV\\Globus-debug-control\\wordpress'          => '/var/www/example.com/public',
+	'gdc-screenshot-fixtures/debug.log'                   => 'debug.log',
+	'D:\\_DEV\\Globus-debug-control\\globus-debug-control' => '/var/www/example.com/public/wp-content/plugins/globus-debug-control',
+	'D:\\_DEV\\Globus-debug-control\\wordpress\\wp-content' => '/var/www/example.com/public/wp-content',
+	'D:\\_DEV\\Globus-debug-control\\wordpress'           => '/var/www/example.com/public',
+	'D:\\_DEV\\Globus-debug-control'                      => '/var/www/example.com/public',
+	'D:\\_DEV'                                            => '/var/www/example.com/public',
+	'D:/_DEV/Globus-debug-control/globus-debug-control'   => '/var/www/example.com/public/wp-content/plugins/globus-debug-control',
+	'D:/_DEV/Globus-debug-control/wordpress/wp-content'   => '/var/www/example.com/public/wp-content',
 	'D:/_DEV/Globus-debug-control/wordpress'              => '/var/www/example.com/public',
-	'D:\\\\_DEV\\\\Globus-debug-control'                  => '/var/www/example.com/public',
 	'D:/_DEV/Globus-debug-control'                        => '/var/www/example.com/public',
+	'D:/_DEV'                                             => '/var/www/example.com/public',
+	'/var/www/example.com/public\\wp-content\\plugins\\'   => '/var/www/example.com/public/wp-content/plugins/',
+	'/var/www/example.com/public\\wp-content\\themes\\'    => '/var/www/example.com/public/wp-content/themes/',
+	'/var/www/example.com/public\\wp-content\\mu-plugins\\' => '/var/www/example.com/public/wp-content/mu-plugins/',
+	'/var/www/example.com/public\\wp-content\\languages\\' => '/var/www/example.com/public/wp-content/languages/',
+	'/var/www/example.com/public\\wp-content'             => '/var/www/example.com/public/wp-content',
+	'/var/www/example.com/public\\wp-includes'            => '/var/www/example.com/public/wp-includes',
+	'/var/www/example.com/public\\wp-admin'               => '/var/www/example.com/public/wp-admin',
 	home_url()                                            => 'https://example.com',
 	site_url()                                            => 'https://example.com',
 	str_replace( '://', ':\\/\\/', home_url() )           => 'https:\\/\\/example.com',
@@ -242,6 +279,7 @@ foreach ( $pages as $slug => $config ) {
 	}
 
 	$target = __DIR__ . '/templates/' . $file;
+	$html   = (string) preg_replace( '/^[ \t]+$/m', '', $html );
 	file_put_contents( $target, rtrim( $html ) . "\n" );
 
 	printf( "%-12s %6d bytes -> %s\n", $slug, strlen( $html ), $file );
@@ -257,6 +295,14 @@ if ( null === $original_fatal ) {
 } else {
 	update_option( 'gdc_last_fatal', $original_fatal, false );
 }
+
+if ( null === $original_fatal_history ) {
+	delete_option( 'gdc_fatal_history' );
+} else {
+	update_option( 'gdc_fatal_history', $original_fatal_history, false );
+}
+
+delete_transient( 'acme_forms_export_cache' );
 
 if ( false === $original_http ) {
 	delete_transient( 'gdc_http_log' );

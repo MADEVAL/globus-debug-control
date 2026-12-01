@@ -2,14 +2,14 @@
 # This file is distributed under the MIT.
 msgid ""
 msgstr ""
-"Project-Id-Version: GLOBUS Debug Control 2.4.0\n"
+"Project-Id-Version: GLOBUS Debug Control 2.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/globus-debug-control\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T14:32:31+00:00\n"
+"POT-Creation-Date: 2026-12-01T18:09:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: globus-debug-control\n"
@@ -40,7 +40,7 @@ msgstr ""
 msgid "https://leonidov.dev"
 msgstr ""
 
-#: globus-debug-control.php:203
+#: globus-debug-control.php:204
 msgid "Dashboard"
 msgstr ""
 
@@ -246,7 +246,7 @@ msgid "Read HTTP API log"
 msgstr ""
 
 #: include/abilities.php:536
-msgid "Returns captured outgoing WP_HTTP requests (max 100, newest first) and whether capturing is enabled."
+msgid "Returns captured outgoing WP_HTTP requests (newest first, capped by the configured retention limit) and whether capturing is enabled."
 msgstr ""
 
 #: include/abilities.php:551
@@ -2011,6 +2011,26 @@ msgstr ""
 msgid "close"
 msgstr ""
 
+#: include/ui/partials/promo.php:18
+msgid "Also from BotBlocker"
+msgstr ""
+
+#: include/ui/partials/promo.php:20
+msgid "BotBlocker Security"
+msgstr ""
+
+#: include/ui/partials/promo.php:22
+msgid "Complete security platform for WordPress."
+msgstr ""
+
+#: include/ui/partials/promo.php:25
+msgid "Get BotBlocker Security"
+msgstr ""
+
+#: include/ui/partials/promo.php:27
+msgid "Free on WordPress.org"
+msgstr ""
+
 #: include/ui/partials/settings-tab.php:30
 msgid "Filter PHP errors, control display and logging, and load the filter before other plugins. wp-config.php constants are on the WP_DEBUG screen."
 msgstr ""
@@ -2289,23 +2309,23 @@ msgstr ""
 msgid "Import JSON"
 msgstr ""
 
-#: include/ui/partials/snav.php:19
+#: include/ui/partials/snav.php:20
 msgid "Plugin sections"
 msgstr ""
 
-#: include/ui/partials/snav.php:30
+#: include/ui/partials/snav.php:31
 msgid "Filter screens..."
 msgstr ""
 
-#: include/ui/partials/snav.php:30
+#: include/ui/partials/snav.php:31
 msgid "Filter screens"
 msgstr ""
 
-#: include/ui/partials/snav.php:31
+#: include/ui/partials/snav.php:32
 msgid "Clear search"
 msgstr ""
 
-#: include/ui/partials/snav.php:65
+#: include/ui/partials/snav.php:66
 msgid "Quick search"
 msgstr ""
 

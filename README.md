@@ -23,21 +23,25 @@ then switch debug off again. All from **Settings - GLOBUS Debug Control**.
 
 ## Screenshots
 
-| Debug control | WP_DEBUG without editing files |
+| Overview | Settings and error filtering |
 | --- | --- |
-| ![Settings tab](docs/screenshots/screenshot-1.jpg) | ![WP_DEBUG tab](docs/screenshots/screenshot-2.jpg) |
+| ![Overview tab](docs/screenshots/screenshot-1.jpg) | ![Settings tab](docs/screenshots/screenshot-2.jpg) |
 
-| Read the error log | Cron events and orphaned hooks |
+| WP_DEBUG without editing files | Read and filter the error log |
 | --- | --- |
-| ![Error Log tab](docs/screenshots/screenshot-3.jpg) | ![Cron Tasks tab](docs/screenshots/screenshot-4.jpg) |
+| ![WP_DEBUG tab](docs/screenshots/screenshot-3.jpg) | ![Error Log tab](docs/screenshots/screenshot-4.jpg) |
 
-| Transients and expired rows | Autoloaded option bloat |
+| Cron events and orphaned hooks | Transients and expired rows |
 | --- | --- |
-| ![Transients tab](docs/screenshots/screenshot-5.jpg) | ![Autoloaded tab](docs/screenshots/screenshot-6.jpg) |
+| ![Cron Tasks tab](docs/screenshots/screenshot-5.jpg) | ![Transients tab](docs/screenshots/screenshot-6.jpg) |
 
-| Outgoing HTTP calls | Runtime constants, secrets masked |
+| Autoloaded option bloat | Outgoing HTTP calls |
 | --- | --- |
-| ![HTTP Log tab](docs/screenshots/screenshot-7.jpg) | ![Constants tab](docs/screenshots/screenshot-8.jpg) |
+| ![Autoloaded tab](docs/screenshots/screenshot-7.jpg) | ![HTTP Log tab](docs/screenshots/screenshot-8.jpg) |
+
+| Runtime constants, secrets masked |
+| --- |
+| ![Constants tab](docs/screenshots/screenshot-9.jpg) |
 
 ## Why this plugin exists
 

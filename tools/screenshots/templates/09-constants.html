@@ -5,7 +5,7 @@
 			<img class="gdc-logo-img" src="https://example.com/wp-content/plugins/globus-debug-control/assets/img/logo.png" alt="" />
 			<span class="gdc-logo-text">GLOBUS Debug Control</span>
 		</a>
-		<span class="gdc-chip gdc-chip--kbd">v2.4.0</span>
+		<span class="gdc-chip gdc-chip--kbd">v2.5.0</span>
 		<span class="gdc-chip gdc-chip--red" title="Current WP_DEBUG state">
 			<span class="gdc-dot gdc-dot--red"></span>
 			WP_DEBUG ON		</span>
@@ -39,7 +39,8 @@
 		</div>
 
 		<div class="gdc-settings-layout">
-			<nav id="gdc-snav" class="gdc-snav" aria-label="Plugin sections">
+			<div class="gdc-settings-side">
+<nav id="gdc-snav" class="gdc-snav" aria-label="Plugin sections">
 	<button type="button" class="gdc-snav-toggle" aria-expanded="false">
 		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-grid"></use></svg>		<span class="gdc-snav-toggle-label">Constants</span>
 		<svg class="gdc-ico gdc-ico--sm gdc-snav-toggle-chevron" aria-hidden="true" focusable="false"><use href="#gdc-i-chevron"></use></svg>	</button>
@@ -138,17 +139,31 @@
 		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
 	</div>
 </nav>
+	<div class="gdc-settings-promo">
+		<div class="gdc-promo">
+	<div class="gdc-promo-eyebrow">Also from BotBlocker</div>
+	<a class="gdc-promo-logo" href="https://wordpress.org/plugins/botblocker-security/" target="_blank" rel="noopener noreferrer">
+		<img src="https://example.com/wp-content/plugins/globus-debug-control/assets/img/botblocker-security.webp" width="360" height="100" alt="BotBlocker Security" loading="lazy" decoding="async" />
+	</a>
+	<p class="gdc-promo-text">Complete security platform for WordPress.</p>
+	<a class="gdc-btn gdc-btn--pri gdc-btn--block gdc-promo-cta" href="https://wordpress.org/plugins/botblocker-security/" target="_blank" rel="noopener noreferrer">
+		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-shieldCheck"></use></svg>		<span>Get BotBlocker Security</span>
+	</a>
+	<div class="gdc-promo-meta">Free on WordPress.org</div>
+</div>
+	</div>
+</div>
 
 			<div class="gdc-settings-content">
 						<div class="gdc-constants-viewer">
 
-							
+
 				<div class="gdc-toolbar gdc-constants-toolbar">
 					<div class="gdc-toolbar-group">
 						<label class="screen-reader-text" for="gdc-constants-filter">Filter constants</label>
 						<input type="search" id="gdc-constants-filter" class="gdc-input" placeholder="Filter by constant name...">
 						<span class="gdc-chip">
-							118 constants						</span>
+							123 constants						</span>
 					</div>
 					<div class="gdc-constants-actions">
 						<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--surface" data-gdc-constants-expand>
@@ -456,7 +471,7 @@
 																					<tr class="gdc-constant-row" data-name="wp_mcp_dir">
 												<td class="gdc-constant-name"><code>WP_MCP_DIR</code></td>
 												<td>
-																											<code>/var/www/example.com/public\wp-content\plugins\mcp-adapter/</code>
+																											<code>/var/www/example.com/public/wp-content\plugins\mcp-adapter/</code>
 																									</td>
 											</tr>
 																					<tr class="gdc-constant-row" data-name="wp_mcp_version">
@@ -468,7 +483,7 @@
 																					<tr class="gdc-constant-row" data-name="wp_plugin_check_main_file">
 												<td class="gdc-constant-name"><code>WP_PLUGIN_CHECK_MAIN_FILE</code></td>
 												<td>
-																											<code>/var/www/example.com/public\wp-content\plugins\plugin-check\plugin.php</code>
+																											<code>/var/www/example.com/public/wp-content\plugins\plugin-check\plugin.php</code>
 																									</td>
 											</tr>
 																					<tr class="gdc-constant-row" data-name="wp_plugin_check_minimum_php">
@@ -480,7 +495,7 @@
 																					<tr class="gdc-constant-row" data-name="wp_plugin_check_plugin_dir_path">
 												<td class="gdc-constant-name"><code>WP_PLUGIN_CHECK_PLUGIN_DIR_PATH</code></td>
 												<td>
-																											<code>/var/www/example.com/public\wp-content\plugins\plugin-check/</code>
+																											<code>/var/www/example.com/public/wp-content\plugins\plugin-check/</code>
 																									</td>
 											</tr>
 																					<tr class="gdc-constant-row" data-name="wp_plugin_check_plugin_dir_url">
@@ -504,7 +519,7 @@
 																					<tr class="gdc-constant-row" data-name="wp_start_timestamp">
 												<td class="gdc-constant-name"><code>WP_START_TIMESTAMP</code></td>
 												<td>
-																											<code>1796044380.2701</code>
+																											<code>1796149033.7703</code>
 																									</td>
 											</tr>
 																					<tr class="gdc-constant-row" data-name="wp_template_part_area_footer">
@@ -544,7 +559,7 @@
 																	<details class="gdc-accordion gdc-constants-group" data-default-open="0" >
 							<summary>
 								<span class="gdc-constant-group-heading">Plugin &amp; Theme</span>
-								<span class="gdc-accordion-count">69</span>
+								<span class="gdc-accordion-count">74</span>
 							</summary>
 							<div class="gdc-accordion-body">
 								<table class="gdc-table gdc-constants-table">
@@ -729,6 +744,30 @@
 																											<code>WP1.25</code>
 																									</td>
 											</tr>
+																					<tr class="gdc-constant-row" data-name="fs_chmod_dir">
+												<td class="gdc-constant-name"><code>FS_CHMOD_DIR</code></td>
+												<td>
+																											<code>511</code>
+																									</td>
+											</tr>
+																					<tr class="gdc-constant-row" data-name="fs_chmod_file">
+												<td class="gdc-constant-name"><code>FS_CHMOD_FILE</code></td>
+												<td>
+																											<code>438</code>
+																									</td>
+											</tr>
+																					<tr class="gdc-constant-row" data-name="fs_connect_timeout">
+												<td class="gdc-constant-name"><code>FS_CONNECT_TIMEOUT</code></td>
+												<td>
+																											<code>30</code>
+																									</td>
+											</tr>
+																					<tr class="gdc-constant-row" data-name="fs_timeout">
+												<td class="gdc-constant-name"><code>FS_TIMEOUT</code></td>
+												<td>
+																											<code>30</code>
+																									</td>
+											</tr>
 																					<tr class="gdc-constant-row" data-name="gb_in_bytes">
 												<td class="gdc-constant-name"><code>GB_IN_BYTES</code></td>
 												<td>
@@ -744,19 +783,25 @@
 																					<tr class="gdc-constant-row" data-name="gdc_dir">
 												<td class="gdc-constant-name"><code>GDC_DIR</code></td>
 												<td>
-																											<code>D:\_DEV\Globus-debug-control\globus-debug-control</code>
+																											<code>/var/www/example.com/public/wp-content/plugins/globus-debug-control</code>
 																									</td>
 											</tr>
 																					<tr class="gdc-constant-row" data-name="gdc_file">
 												<td class="gdc-constant-name"><code>GDC_FILE</code></td>
 												<td>
-																											<code>D:\_DEV\Globus-debug-control\globus-debug-control\globus-debug-control.php</code>
+																											<code>/var/www/example.com/public/wp-content/plugins/globus-debug-control\globus-debug-control.php</code>
 																									</td>
 											</tr>
 																					<tr class="gdc-constant-row" data-name="gdc_includes">
 												<td class="gdc-constant-name"><code>GDC_INCLUDES</code></td>
 												<td>
-																											<code>D:\_DEV\Globus-debug-control\globus-debug-control/include</code>
+																											<code>/var/www/example.com/public/wp-content/plugins/globus-debug-control/include</code>
+																									</td>
+											</tr>
+																					<tr class="gdc-constant-row" data-name="gdc_promo_enabled">
+												<td class="gdc-constant-name"><code>GDC_PROMO_ENABLED</code></td>
+												<td>
+																											<code>true</code>
 																									</td>
 											</tr>
 																					<tr class="gdc-constant-row" data-name="gdc_test_api_key">
