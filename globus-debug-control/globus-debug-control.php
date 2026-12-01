@@ -24,6 +24,7 @@ define( 'GDC_FILE', __FILE__ );
 define( 'GDC_DIR', __DIR__ );
 define( 'GDC_INCLUDES', __DIR__ . '/include' );
 define( 'GDC_ASSETS_URL', plugin_dir_url( __FILE__ ) . 'assets/' );
+define( 'GDC_PROMO_ENABLED', true );
 
 require_once GDC_INCLUDES . '/class-gdc-options-schema.php';
 require_once GDC_INCLUDES . '/trait-error-control.php';

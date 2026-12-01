@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $gdc_nav          = isset( $gdc_nav ) && is_array( $gdc_nav ) ? $gdc_nav : GDC_UI::nav( '' );
 $gdc_active_label = isset( $gdc_active_label ) ? (string) $gdc_active_label : __( 'Settings', 'globus-debug-control' );
 ?>
+<div class="gdc-settings-side">
 <nav id="gdc-snav" class="gdc-snav" aria-label="<?php esc_attr_e( 'Plugin sections', 'globus-debug-control' ); ?>">
 	<button type="button" class="gdc-snav-toggle" aria-expanded="false">
 		<?php echo GDC_UI::icon( 'grid' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
@@ -67,3 +68,9 @@ $gdc_active_label = isset( $gdc_active_label ) ? (string) $gdc_active_label : __
 		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
 	</div>
 </nav>
+<?php if ( defined( 'GDC_PROMO_ENABLED' ) && GDC_PROMO_ENABLED ) : ?>
+	<div class="gdc-settings-promo">
+		<?php include GDC_INCLUDES . '/ui/partials/promo.php'; ?>
+	</div>
+<?php endif; ?>
+</div>
