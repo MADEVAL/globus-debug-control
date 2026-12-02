@@ -5,7 +5,7 @@
 			<img class="gdc-logo-img" src="https://example.com/wp-content/plugins/globus-debug-control/assets/img/logo.png" alt="" />
 			<span class="gdc-logo-text">GLOBUS Debug Control</span>
 		</a>
-		<span class="gdc-chip gdc-chip--kbd">v2.5.0</span>
+		<span class="gdc-chip gdc-chip--kbd">v2.6.0</span>
 		<a class="gdc-chip gdc-chip--green gdc-chip--link" title="WP_DEBUG is on: PHP reports errors. Open the WP_DEBUG screen." href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=wpcfg"><span class="gdc-dot "></span>WP_DEBUG ON</a>	</div>
 
 	<button type="button" class="gdc-search" id="gdc-search" aria-label="Open plugin search">
@@ -184,6 +184,15 @@
 				</div>
 							<div class="gdc-card gdc-kpi">
 					<div class="gdc-row gdc-row--between">
+						<span class="gdc-kpi-label">Cron lock</span>
+						<span class="gdc-tx-red">
+							<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-lock"></use></svg>						</span>
+					</div>
+					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm">Stuck</span></div>
+					<div class="gdc-kpi-sub">A cron run is in progress</div>
+				</div>
+							<div class="gdc-card gdc-kpi">
+					<div class="gdc-row gdc-row--between">
 						<span class="gdc-kpi-label">Oldest overdue</span>
 						<span class="gdc-tx-amber">
 							<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-warning"></use></svg>						</span>
@@ -193,6 +202,10 @@
 				</div>
 					</div>
 
+							<div class="gdc-cron-notices gdc-mb-3h">
+																	<div class="gdc-alert gdc-alert--danger gdc-cron-notice gdc-mb-2">
+							The doing_cron transient is older than 10 minutes - WP-Cron appears to be stuck. Consider clearing it.						</div>
+									</div>
 
 							<script>var gdcCron=
 				{"ajaxUrl":"https:\/\/example.com\/wp-admin\/admin-ajax.php","nonce":"demo","nonceRun":"demo","nonceDelete":"demo","nonceBulk":"demo","i18n":{"running":"Running\u2026","deleting":"Deleting\u2026","deleted":"Deleted","runOk":"Triggered","error":"Error","confirmDelete":"Delete this scheduled event?","confirmBulk":"Delete all orphaned scheduled events?"}}				;</script>
@@ -468,7 +481,7 @@
 										data-ts="1796164275">
 										<td class="gdc-col-when">
 											<span class="gdc-fw-semibold gdc-tx-amber">
-												24 hours ago											</span>
+												1 day ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 22:31:15</div>
 																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
@@ -518,7 +531,7 @@
 										data-ts="1796164275">
 										<td class="gdc-col-when">
 											<span class="gdc-fw-semibold gdc-tx-amber">
-												24 hours ago											</span>
+												1 day ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 22:31:15</div>
 																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
@@ -568,7 +581,7 @@
 										data-ts="1796164275">
 										<td class="gdc-col-when">
 											<span class="gdc-fw-semibold gdc-tx-amber">
-												24 hours ago											</span>
+												1 day ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 22:31:15</div>
 																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
@@ -618,7 +631,7 @@
 										data-ts="1796164277">
 										<td class="gdc-col-when">
 											<span class="gdc-fw-semibold gdc-tx-amber">
-												24 hours ago											</span>
+												1 day ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 22:31:17</div>
 																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
@@ -718,7 +731,7 @@
 										data-ts="1796254133">
 										<td class="gdc-col-when">
 											<span class="gdc-fw-semibold ">
-												in 1 hour											</span>
+												in 43 minutes											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-02 23:28:53</div>
 																					</td>
 										<td class="gdc-col-hook">

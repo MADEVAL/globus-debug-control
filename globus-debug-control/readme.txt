@@ -4,7 +4,7 @@ Tags: debug, error-log, cron, wp-config, transients
 Requires at least: 5.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: MIT
 License URI: https://opensource.org/license/mit
 
@@ -220,6 +220,20 @@ It is an admin-only tool on the **Error Log** screen. It requires `manage_option
 
 == Changelog ==
 
+= 2.6.0 =
+* Changed: Overview puts quick actions first, relabels the switch as "GLOBUS handling" and explains what it controls
+* Changed: "System health" became "Debug readiness" with behaviour-based score labels
+* Changed: System information now lives in full on the Overview screen and was removed from Settings
+* Changed: Error Log uses a compact two-row toolbar with a Tools menu for test errors and log clearing
+* Changed: Error Log, Cron Tasks and HTTP Log put CSV export in the shared page header
+* Changed: HTTP Log uses the same compact workbench and single-row filter bar as the Error Log
+* Changed: Cron summary drops the redundant "Unique hooks" card and fits the remaining cards in one row
+* Changed: WP_DEBUG header chip is neutral when off and green when on; it links to the WP_DEBUG screen
+* Changed: unified button and input heights across every admin screen
+* Changed: cross-promo now says "Also from GLOBUS.studio" and matches the sidebar navigation width
+* Fixed: filter bars, date inputs and toolbar controls now share one height and align consistently
+* Tests: expanded unit coverage for admin rendering, handlers, filters, wp-config parsing and edge cases
+
 = 2.5.0 =
 * Added: Error Log search, severity and date-range filters, grouped repeated lines with first/last seen, and clickable `file:line` source context
 * Added: CSV export of the filtered Error Log, Cron Tasks and HTTP Log tables
@@ -327,6 +341,9 @@ It is an admin-only tool on the **Error Log** screen. It requires `manage_option
 * Added automatic log file rotation
 
 == Upgrade Notice ==
+
+= 2.6.0 =
+Admin UX refresh: clearer GLOBUS/WordPress handling switch, debug-readiness wording, compact log toolbars, CSV export in page headers, unified control sizes, and full system information on the Overview screen.
 
 = 2.5.0 =
 Major update: error-log search, filters, grouping and CSV export, fatal history and email alerts, Site Health checks, JSON settings portability, wp-config backup restore, and a refreshed admin interface.
