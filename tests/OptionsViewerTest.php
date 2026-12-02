@@ -166,6 +166,24 @@ final class OptionsViewerTest extends WordPressTestCase {
 		$this->assertStringContainsString('5242880', $html);
 	}
 
+	public function testRenderShowsLimitNoticeWhenTableIsTruncated(): void {
+		$rows = [];
+		for ($i = 0; $i < 200; $i++) {
+			$rows[] = ['option_name' => 'opt_' . $i, 'value_size' => '100'];
+		}
+		$GLOBALS['gdc_test_state']['wpdb_results'] = $rows;
+		$GLOBALS['gdc_test_state']['wpdb_row'] = [
+			'total_count' => '500',
+			'total_size'  => '50000',
+		];
+
+		ob_start();
+		\GDC_Options_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('Showing the top 200 rows by size', $html);
+	}
+
 	public function testRenderFallsBackToShownStatsWhenTotalsUnavailable(): void {
 		$GLOBALS['gdc_test_state']['wpdb_results'] = [
 			['option_name' => 'siteurl', 'value_size' => '30'],

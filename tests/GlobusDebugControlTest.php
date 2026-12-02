@@ -362,6 +362,101 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->fail('Plugin option not registered');
 	}
 
+	public function testConstructorRegistersCoreHooksAndCaptureListeners(): void {
+		$this->refreshOptions(['enabled' => 1]);
+		$GLOBALS['gdc_test_state']['options']['gdc_http_log_capturing'] = 1;
+
+		$class      = new \ReflectionClass(\Globus_Debug_Control::class);
+		$instance   = $class->newInstanceWithoutConstructor();
+		$constructor = $class->getConstructor();
+		$constructor->invoke($instance);
+
+		$actions = array_column($this->state('actions'), 'hook');
+		$filters = array_column($this->state('filters'), 'hook');
+
+		$this->assertContains('plugins_loaded', $actions);
+		$this->assertContains('admin_init', $actions);
+		$this->assertContains('http_api_debug', $actions);
+		$this->assertContains('pre_http_request', $filters);
+		$this->assertContains('body_class', $filters);
+		$this->assertContains('admin_body_class', $filters);
+	}
+
+	public function testPluginsLoadedRegistersAjaxHooksAndFatalMailer(): void {
+		$this->refreshOptions(['enabled' => 1, 'fatal_email_enabled' => 1]);
+		$GLOBALS['gdc_test_state']['doing_ajax'] = true;
+
+		$this->plugin()->plugins_loaded();
+
+		$actions = array_column($this->state('actions'), 'hook');
+
+		foreach (['wp_ajax_gdc_log_status', 'wp_ajax_gdc_cron_sources', 'wp_ajax_gdc_transient_delete', 'wp_ajax_gdc_http_log_clear'] as $hook) {
+			$this->assertContains($hook, $actions);
+		}
+	}
+
+	public function testEarlyBodyClassFilterReRegistersBodyFilters(): void {
+		$this->plugin()->early_body_class_filter();
+
+		$filters = array_column($this->state('filters'), 'hook');
+
+		$this->assertContains('body_class', $filters);
+		$this->assertContains('admin_body_class', $filters);
+		$this->assertNotEmpty($this->state('removed_filters'));
+	}
+
+	public function testOnWpLoadedDoesNothingWhenPluginIsDisabled(): void {
+		$this->refreshOptions(['enabled' => 0]);
+
+		$this->plugin()->on_wp_loaded();
+
+		$this->assertSame([], $this->state('filters'));
+	}
+
+	public function testOnRequestContextReadyDoesNothingWhenPluginIsDisabled(): void {
+		$this->refreshOptions(['enabled' => 0]);
+
+		$this->plugin()->on_request_context_ready();
+
+		$this->assertSame([], $this->state('inline_styles'));
+	}
+
+	public function testCurrentSuppressMaskIsZeroWhenPluginIsDisabled(): void {
+		$this->refreshOptions(['enabled' => 0]);
+
+		$this->assertSame(0, $this->invokePrivate('current_suppress_mask'));
+	}
+
+	public function testApplyDisplaySettingsForcesOffInApiContext(): void {
+		$GLOBALS['gdc_test_state']['doing_ajax'] = true;
+
+		$this->invokePrivate('apply_display_settings', [[
+			'enabled'              => 1,
+			'force_in_api_contexts' => 0,
+			'display_errors_mode'   => 'on',
+		]]);
+
+		$this->assertSame('0', ini_get('display_errors'));
+	}
+
+	public function testMigrateLegacyOptionsReturnsWhenCurrentOptionExists(): void {
+		$GLOBALS['gdc_test_state']['options']['globus_debug_control_options'] = ['enabled' => 1];
+		$GLOBALS['gdc_test_state']['options']['gdc_options'] = ['enabled' => 0];
+
+		$this->plugin()->migrate_legacy_options();
+
+		$this->assertSame(['enabled' => 1], $GLOBALS['gdc_test_state']['options']['globus_debug_control_options']);
+	}
+
+	public function testMigrateLegacyOptionsIgnoresNonArrayLegacyValue(): void {
+		unset($GLOBALS['gdc_test_state']['options']['globus_debug_control_options']);
+		$GLOBALS['gdc_test_state']['options']['gdc_options'] = 'not-an-array';
+
+		$this->plugin()->migrate_legacy_options();
+
+		$this->assertArrayNotHasKey('globus_debug_control_options', $GLOBALS['gdc_test_state']['options']);
+	}
+
 	public function testAddSettingsPageRegistersPage(): void {
 		$this->plugin()->add_settings_page();
 
@@ -479,6 +574,56 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->assertEmpty($this->state('enqueued_styles'));
 	}
 
+	public function testAdminEnqueueDashboardAssetsSkipsOtherScreens(): void {
+		$this->plugin()->admin_enqueue_dashboard_assets('edit.php');
+
+		$this->assertEmpty($this->state('enqueued_styles'));
+	}
+
+	public function testAdminEnqueueDashboardAssetsLoadsStylesOnDashboard(): void {
+		$this->plugin()->admin_enqueue_dashboard_assets('index.php');
+
+		$this->assertContains('gdc-ui', $this->state('enqueued_styles'));
+		$this->assertContains('gdc-components', $this->state('enqueued_styles'));
+	}
+
+	public function testAdminEnqueueSettingsAssetsEmitsEveryStatusToast(): void {
+		$_GET['page'] = 'globus-debug-control';
+		$_GET['tab']  = 'log';
+
+		$flags = array(
+			'settings-updated',
+			'gdc_cfg_saved',
+			'gdc_cfg_restored',
+			'gdc_settings_imported',
+			'gdc_settings_import_error',
+			'gdc_debug_enabled',
+			'cleared',
+			'gdc_clear_error',
+		);
+
+		foreach ($flags as $flag) {
+			$_GET[$flag] = '1';
+		}
+
+		foreach (array('backup', 'restore', 'nowrite') as $error) {
+			$_GET['gdc_cfg_error'] = $error;
+
+			$this->plugin()->admin_enqueue_settings_assets('toplevel_page_globus-debug-control');
+		}
+
+		$inline = implode("\n", array_column($this->state('inline_scripts'), 'data'));
+		$this->assertGreaterThanOrEqual(9, substr_count($inline, 'window.gdcToast('));
+		$this->assertStringContainsString('Could not create a wp-config.php backup', $inline);
+		$this->assertStringContainsString('Could not restore the wp-config.php backup', $inline);
+		$this->assertStringContainsString('wp-config.php is not writable', $inline);
+
+		unset($_GET['page'], $_GET['tab'], $_GET['gdc_cfg_error']);
+		foreach ($flags as $flag) {
+			unset($_GET[$flag]);
+		}
+	}
+
 	public function testAdminEnqueuePhpErrorAssetsDoesNothingWhenDisabled(): void {
 		$this->refreshOptions(['enabled' => 0, 'remove_php_error_bodyclass' => 1]);
 
@@ -575,6 +720,29 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->assertArrayNotHasKey('gdc_last_fatal', $this->state('updated_options'));
 	}
 
+	public function testCaptureFatalEmailIgnoresNonFatalLastError(): void {
+		@trigger_error('gdc nonfatal test', E_USER_NOTICE);
+
+		$this->plugin()->capture_fatal_email();
+
+		$this->assertEmpty($this->state('mails'));
+	}
+
+	public function testCaptureFatalErrorResetsNonArrayHistory(): void {
+		$GLOBALS['gdc_test_state']['options']['gdc_fatal_history'] = 'not-an-array';
+
+		$this->plugin()->capture_fatal_error([
+			'type'    => E_ERROR,
+			'message' => 'Fatal for history reset',
+			'file'    => '/srv/www/x.php',
+			'line'    => 1,
+		]);
+
+		$history = $GLOBALS['gdc_test_state']['options']['gdc_fatal_history'];
+		$this->assertIsArray($history);
+		$this->assertSame('Fatal for history reset', $history[0]['message']);
+	}
+
 	public function testManageCapabilityDefaultsToManageOptions(): void {
 		$this->assertSame('manage_options', \Globus_Debug_Control::manage_capability());
 	}
@@ -625,6 +793,18 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 
 		$this->assertStringContainsString('gdc-dashboard', $html);
 		$this->assertStringNotContainsString('gdc-last-fatal', $html);
+	}
+
+	public function testRenderDashboardWidgetShowsLogSizeChip(): void {
+		$path = $this->runtimePath('wp-content/dashboard-widget.log');
+		file_put_contents($path, str_repeat('x', 2048));
+		$this->refreshOptions(['enabled' => 1, 'log_path' => $path]);
+
+		ob_start();
+		$this->plugin()->render_dashboard_widget();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('2048 B', $html);
 	}
 
 	public function testHandleModuleActionsRunsWithoutError(): void {
@@ -1004,6 +1184,101 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		}
 
 		$this->fail( 'Expected a redirect.' );
+	}
+
+	public function testMaybeRedirectLegacyUrlIgnoresFrontEndRequests(): void {
+		$GLOBALS['pagenow'] = 'admin.php';
+		$GLOBALS['gdc_test_state']['is_admin'] = false;
+		$_GET['page'] = 'gdc-log';
+
+		$this->plugin()->maybe_redirect_legacy_url();
+
+		$this->assertArrayNotHasKey('redirected_to', $this->state());
+		unset($_GET['page']);
+	}
+
+	public function testMaybeRedirectLegacyUrlIgnoresRequestsWithoutPage(): void {
+		$GLOBALS['pagenow'] = 'admin.php';
+		$GLOBALS['gdc_test_state']['is_admin'] = true;
+
+		$this->plugin()->maybe_redirect_legacy_url();
+
+		$this->assertArrayNotHasKey('redirected_to', $this->state());
+	}
+
+	public function testMaybeRedirectLegacyUrlSkipsUsersWithoutCapability(): void {
+		$GLOBALS['pagenow'] = 'admin.php';
+		$GLOBALS['gdc_test_state']['is_admin'] = true;
+		$GLOBALS['gdc_test_state']['current_user_can'] = false;
+		$_GET['page'] = 'gdc-log';
+
+		$this->plugin()->maybe_redirect_legacy_url();
+
+		$this->assertArrayNotHasKey('redirected_to', $this->state());
+		unset($_GET['page']);
+	}
+
+	public function testMaybeRedirectLegacyUrlPreservesLogPage(): void {
+		$GLOBALS['pagenow'] = 'admin.php';
+		$GLOBALS['gdc_test_state']['is_admin'] = true;
+		$_GET['page']    = 'gdc-log';
+		$_GET['logpage'] = '3';
+
+		try {
+			$this->plugin()->maybe_redirect_legacy_url();
+		} catch (\GDC_Test_RedirectException $e) {
+			$this->assertStringContainsString('tab=log', $e->location);
+			$this->assertStringContainsString('logpage=3', $e->location);
+			unset($_GET['page'], $_GET['logpage']);
+			return;
+		}
+
+		$this->fail('Expected a redirect.');
+	}
+
+	public function testMaybeRedirectLegacySettingsTabKeepsValidModule(): void {
+		$GLOBALS['pagenow'] = 'options-general.php';
+		$GLOBALS['gdc_test_state']['is_admin'] = true;
+		$_GET['page'] = 'globus-debug-control';
+		$_GET['tab']  = 'cron';
+
+		try {
+			$this->plugin()->maybe_redirect_legacy_url();
+		} catch (\GDC_Test_RedirectException $e) {
+			$this->assertStringContainsString('tab=cron', $e->location);
+			unset($_GET['page'], $_GET['tab']);
+			return;
+		}
+
+		$this->fail('Expected a redirect.');
+	}
+
+	public function testMaybeRedirectLegacySettingsFallsBackToOverview(): void {
+		$GLOBALS['pagenow'] = 'options-general.php';
+		$GLOBALS['gdc_test_state']['is_admin'] = true;
+		$_GET['page'] = 'globus-debug-control';
+		$_GET['tab']  = 'unknown-module';
+
+		try {
+			$this->plugin()->maybe_redirect_legacy_url();
+		} catch (\GDC_Test_RedirectException $e) {
+			$this->assertStringNotContainsString('tab=', $e->location);
+			unset($_GET['page'], $_GET['tab']);
+			return;
+		}
+
+		$this->fail('Expected a redirect.');
+	}
+
+	public function testMaybeRedirectLegacyUrlIgnoresUnknownPages(): void {
+		$GLOBALS['pagenow'] = 'admin.php';
+		$GLOBALS['gdc_test_state']['is_admin'] = true;
+		$_GET['page'] = 'some-other-plugin';
+
+		$this->plugin()->maybe_redirect_legacy_url();
+
+		$this->assertArrayNotHasKey('redirected_to', $this->state());
+		unset($_GET['page']);
 	}
 
 	public function testEnsureLogWritableCreatesFile(): void {

@@ -107,6 +107,58 @@ final class UiTest extends WordPressTestCase {
 		$this->assertStringContainsString( 'gdc-chip--link', $html );
 	}
 
+	public function testEveryModuleRendersThroughTheSharedShell(): void {
+		foreach ( array( 'settings', 'wpcfg', 'log', 'cron', 'transients', 'autoloaded', 'http', 'constants' ) as $tab ) {
+			$html = $this->renderPage( $tab );
+
+			$this->assertStringContainsString( 'data-page="' . $tab . '"', $html, 'Module did not render: ' . $tab );
+			$this->assertStringContainsString( 'gdc-app', $html );
+			$this->assertStringContainsString( 'gdc-snav', $html );
+		}
+	}
+
+	public function testSettingsPartialShowsLogPathAndMailCircuitAlert(): void {
+		$GLOBALS['gdc_test_state']['options']['gdc_fatal_mail_circuit'] = time();
+
+		$gdc_opts         = array_merge(
+			\GDC_Options_Schema::defaults(),
+			array(
+				'enabled'     => 1,
+				'log_enabled' => 1,
+				'log_path'    => '/var/www/html/wp-content/debug.log',
+			)
+		);
+		$gdc_opt          = 'globus_debug_control_options';
+		$gdc_log_path     = '/var/www/html/wp-content/debug.log';
+		$gdc_log_exists   = true;
+		$gdc_log_size     = 2048;
+		$gdc_mu_installed = true;
+
+		ob_start();
+		include GDC_INCLUDES . '/ui/partials/settings-tab.php';
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'Alerts were disabled after three consecutive send failures', $html );
+		$this->assertStringContainsString( '/var/www/html/wp-content/debug.log', $html );
+		$this->assertStringNotContainsString( 'file does not exist yet', $html );
+	}
+
+	public function testModuleSlugFallsBackForUnknownModule(): void {
+		$this->assertSame( 'gdc-log', GDC_UI::module_slug( 'log' ) );
+		$this->assertSame( 'globus-debug-control', GDC_UI::module_slug( 'missing' ) );
+	}
+
+	public function testTeReturnsEscapedTextThroughHelper(): void {
+		$this->assertSame( 'a < b', GDC_UI::te( 'a < b' ) );
+	}
+
+	public function testSwitchRowRendersValueLabelWhenProvided(): void {
+		$html = GDC_UI::switch_row( 'demo[enabled]', true, 'Demo', 'Desc', array( 'value_label' => 'On value' ) );
+
+		$this->assertStringContainsString( 'On value', $html );
+		$this->assertStringContainsString( 'gdc-tx-green', $html );
+	}
+
 	public function testSettingsNoLongerShowsSystemInformation(): void {
 		$html = $this->renderPage( 'settings' );
 

@@ -1665,6 +1665,73 @@ final class LogViewerTest extends WordPressTestCase {
 		$this->assertStringContainsString('gdc-fatal-history gdc-mt-3h', $html);
 	}
 
+	public function testRenderEmptyLogWhenLoggingDisabledExplainsWhy(): void {
+		$html = $this->write_log_and_render('', [], ['log_enabled' => 0]);
+
+		$this->assertStringContainsString('Error logging is disabled', $html);
+	}
+
+	public function testRenderFallsBackToDefaultRefreshInterval(): void {
+		$html = $this->write_log_and_render(
+			"[12-Apr-2026] PHP Warning: test\n",
+			[],
+			['log_refresh_interval' => 99]
+		);
+
+		$this->assertMatchesRegularExpression('/"refreshInterval"\s*:\s*5/', $html);
+	}
+
+	public function testRenderPaginationShowsPreviousPageAndLineCount(): void {
+		$html = $this->write_log_and_render(
+			str_repeat("[12-Apr-2026 10:00:00 UTC] PHP Warning: repeated\n", 250),
+			['logpage' => 2]
+		);
+
+		$this->assertStringContainsString('2 / 2', $html);
+		$this->assertStringContainsString('logpage=1', $html);
+		$this->assertStringContainsString('250 lines', $html);
+	}
+
+	public function testParseLogTimestampFallsBackForUnknownTimezone(): void {
+		$timestamp = \GDC_Log_Viewer::parse_log_timestamp('[12-Apr-2026 10:00:00 Not/AZone] message');
+
+		$this->assertSame(gmmktime(10, 0, 0, 4, 12, 2026), $timestamp);
+	}
+
+	public function testReadFilteredTailReadsSmallFiles(): void {
+		$path = $this->runtimePath('wp-content/tail-small.log');
+		file_put_contents($path, "[12-Apr-2026 10:00:00 UTC] PHP Warning: keep\n[12-Apr-2026 10:01:00 UTC] PHP Warning: drop\n");
+		$this->refreshOptions(['enabled' => 1, 'log_path' => $path]);
+
+		$method = new \ReflectionMethod(\GDC_Log_Viewer::class, 'read_filtered_tail');
+		$lines  = $method->invoke(null, ['q' => 'keep', 'severity' => 'all', 'from' => null, 'to' => null]);
+
+		$this->assertCount(1, $lines);
+		$this->assertStringContainsString('keep', $lines[0]);
+	}
+
+	public function testReadFilteredTailReadsLargeFiles(): void {
+		$path = $this->runtimePath('wp-content/tail-large.log');
+		$line = "[12-Apr-2026 10:00:00 UTC] PHP Warning: padding padding padding padding padding\n";
+		file_put_contents($path, str_repeat($line, 40000));
+		file_put_contents($path, "[12-Apr-2026 11:00:00 UTC] PHP Warning: newest\n", FILE_APPEND);
+		$this->refreshOptions(['enabled' => 1, 'log_path' => $path]);
+
+		$method = new \ReflectionMethod(\GDC_Log_Viewer::class, 'read_filtered_tail');
+		$lines  = $method->invoke(null, ['q' => 'newest', 'severity' => 'all', 'from' => null, 'to' => null]);
+
+		$this->assertNotEmpty($lines);
+		$this->assertStringContainsString('newest', $lines[0]);
+	}
+
+	public function testReadFilteredTailReturnsEmptyWhenLogIsMissing(): void {
+		$this->refreshOptions(['enabled' => 1, 'log_path' => $this->runtimePath('wp-content/missing-tail.log')]);
+
+		$method = new \ReflectionMethod(\GDC_Log_Viewer::class, 'read_filtered_tail');
+
+		$this->assertSame([], $method->invoke(null, ['q' => '', 'severity' => 'all', 'from' => null, 'to' => null]));
+	}
+
 	private function attribute_value(string $html, string $attribute): string {
 		if (preg_match('/' . preg_quote($attribute, '/') . '="([^"]*)"/', $html, $matches)) {
 			return $matches[1];

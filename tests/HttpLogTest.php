@@ -620,4 +620,39 @@ final class HttpLogTest extends WordPressTestCase {
 
 		$this->assertStringContainsString('capped at 250 entries', $html);
 	}
+
+	public function testFilterEntriesHonoursDateRange(): void {
+		$entries = $this->sample_entries();
+		$future  = max(array_column($entries, 'ts')) + 60;
+		$past    = min(array_column($entries, 'ts')) - 60;
+
+		$this->assertCount(0, \GDC_Http_Log::filter_entries($entries, ['q' => '', 'status' => 'all', 'from' => $future, 'to' => null]));
+		$this->assertCount(0, \GDC_Http_Log::filter_entries($entries, ['q' => '', 'status' => 'all', 'from' => null, 'to' => $past]));
+	}
+
+	public function testCsvUrlCarriesDateRange(): void {
+		$url = \GDC_Http_Log::csv_url([
+			'q'      => '',
+			'status' => 'all',
+			'from'   => gmmktime(0, 0, 0, 4, 12, 2026),
+			'to'     => gmmktime(0, 0, 0, 4, 13, 2026),
+		]);
+
+		$this->assertStringContainsString('httpfrom=2026-04-12', $url);
+		$this->assertStringContainsString('httpto=2026-04-13', $url);
+	}
+
+	public function testStatusMatchesUnknownBucketDefaultsToTrue(): void {
+		$method = new \ReflectionMethod(\GDC_Http_Log::class, 'status_matches');
+
+		$this->assertTrue($method->invoke(null, 200, 'weird'));
+	}
+
+	public function testAcquireLockReturnsFalseWhenLockIsFresh(): void {
+		$GLOBALS['gdc_test_state']['options']['gdc_http_log_lock'] = time();
+
+		$method = new \ReflectionMethod(\GDC_Http_Log::class, 'acquire_lock');
+
+		$this->assertFalse($method->invoke(null));
+	}
 }

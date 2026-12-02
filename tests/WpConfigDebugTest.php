@@ -168,6 +168,59 @@ final class WpConfigDebugTest extends WordPressTestCase {
 		$this->assertFalse($result);
 	}
 
+	public function testSetConstantReplacesMultilineDefine(): void {
+		$this->writeConfig("<?php\ndefine(\n\t'WP_DEBUG',\n\tfalse\n);\n");
+
+		$this->assertTrue(\GDC_WpConfig_Debug::set_constant($this->config_path, 'WP_DEBUG', 'true'));
+
+		$content = (string) file_get_contents($this->config_path);
+		$this->assertStringContainsString("define( 'WP_DEBUG', true );", $content);
+		$this->assertStringNotContainsString("\tfalse", $content);
+	}
+
+	public function testSetConstantKeepsMultilineDefinesForOtherConstants(): void {
+		$this->writeConfig("<?php\ndefine(\n\t'OTHER_CONST',\n\ttrue\n);\n");
+
+		$this->assertTrue(\GDC_WpConfig_Debug::set_constant($this->config_path, 'WP_DEBUG', 'true'));
+
+		$content = (string) file_get_contents($this->config_path);
+		$this->assertStringContainsString("'OTHER_CONST'", $content);
+		$this->assertStringContainsString("define( 'WP_DEBUG', true );", $content);
+	}
+
+	public function testSetConstantKeepsUnterminatedDefineAndAppendsNewOne(): void {
+		$this->writeConfig("<?php\ndefine( 'WP_DEBUG',\n");
+
+		$this->assertTrue(\GDC_WpConfig_Debug::set_constant($this->config_path, 'WP_DEBUG', 'true'));
+
+		$content = (string) file_get_contents($this->config_path);
+		$this->assertStringContainsString("define( 'WP_DEBUG',\n", $content);
+		$this->assertStringContainsString("define( 'WP_DEBUG', true );", $content);
+	}
+
+	public function testSetConstantInsertsBeforeAbsolutePathMarker(): void {
+		$this->writeConfig("<?php\n/** Absolute path to the WordPress directory. */\n");
+
+		$this->assertTrue(\GDC_WpConfig_Debug::set_constant($this->config_path, 'WP_DEBUG', 'true'));
+
+		$content = (string) file_get_contents($this->config_path);
+		$this->assertStringContainsString("define( 'WP_DEBUG', true );", $content);
+	}
+
+	public function testReadConstantsReturnsEmptyForMissingFile(): void {
+		$this->assertSame([], \GDC_WpConfig_Debug::read_constants($this->config_path . '.missing'));
+	}
+
+	public function testStripPhpCommentsHandlesEscapedQuotes(): void {
+		$method = new \ReflectionMethod(\GDC_WpConfig_Debug::class, 'strip_php_comments');
+
+		$code   = '"a\\"b" // comment';
+		$result = (string) $method->invoke(null, $code);
+
+		$this->assertStringNotContainsString('// comment', $result);
+		$this->assertStringContainsString('a\\"b', $result);
+	}
+
 	public function testParseRawValueReturnsTrueForTrueString(): void {
 		$this->assertTrue(\GDC_WpConfig_Debug::parse_raw_value('true'));
 		$this->assertTrue(\GDC_WpConfig_Debug::parse_raw_value('1'));

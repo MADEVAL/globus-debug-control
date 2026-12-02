@@ -144,6 +144,21 @@ final class FatalMailerTest extends WordPressTestCase {
 		$this->assertCount(1, $GLOBALS['gdc_test_state']['mails']);
 	}
 
+	public function testAjaxSendTestReportsMailFailure(): void {
+		$GLOBALS['gdc_test_state']['mail_result'] = false;
+		$_POST['_ajax_nonce'] = 'test_nonce';
+
+		try {
+			\GDC_Fatal_Mailer::ajax_send_test();
+		} catch (\GDC_Test_WpDieException $e) {
+		}
+
+		$response = $GLOBALS['gdc_test_state']['json_response'];
+
+		$this->assertFalse($response['success']);
+		$this->assertStringContainsString('wp_mail() rejected', $response['data']['message']);
+	}
+
 	public function testAjaxSendTestRequiresCapability(): void {
 		$GLOBALS['gdc_test_state']['current_user_can'] = false;
 		$_POST['_ajax_nonce'] = 'test_nonce';

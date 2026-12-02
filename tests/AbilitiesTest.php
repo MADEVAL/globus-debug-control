@@ -673,4 +673,25 @@ final class AbilitiesTest extends WordPressTestCase {
 		$this->assertIsArray($result);
 		$this->assertFalse($result['constants']['WP_DEBUG']['value']);
 	}
+
+	public function testToBoolNormalisesNumbersAndFallbacks(): void {
+		$method = new \ReflectionMethod(\GDC_Abilities::class, 'to_bool');
+
+		$this->assertTrue($method->invoke(null, 1.5));
+		$this->assertFalse($method->invoke(null, 0.0));
+		$this->assertFalse($method->invoke(null, null));
+		$this->assertTrue($method->invoke(null, array('x')));
+	}
+
+	public function testReadTailDropsPartialFirstLineForLargeFiles(): void {
+		$path = $this->runtimePath('wp-content/abilities-tail.log');
+		$line = str_repeat('x', 200) . "\n";
+		file_put_contents($path, str_repeat($line, 100) . "last line\n");
+
+		$method = new \ReflectionMethod(\GDC_Abilities::class, 'read_tail');
+		$result = $method->invoke(null, $path, 2);
+
+		$this->assertContains('last line', $result[0]);
+		$this->assertTrue($result[1], 'Older lines must be reported as dropped.');
+	}
 }

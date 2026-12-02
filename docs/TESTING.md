@@ -9,6 +9,7 @@ the admin UI.
 ```sh
 composer install
 composer test
+composer coverage
 composer cs
 composer pot
 ```

@@ -1660,9 +1660,132 @@ final class CronViewerTest extends WordPressTestCase {
 		$this->assertStringNotContainsString( 'Distinct hooks', $html );
 	}
 
+	public function testRegisterAjaxHooksAddsAllCronActions(): void {
+		\GDC_Cron_Viewer::register_ajax_hooks();
+
+		$hooks = array_column($this->state('actions'), 'hook');
+
+		foreach ([
+			'wp_ajax_gdc_cron_sources',
+			'wp_ajax_gdc_cron_sources_stream',
+			'wp_ajax_gdc_cron_run',
+			'wp_ajax_gdc_cron_delete',
+			'wp_ajax_gdc_cron_bulk_delete',
+		] as $hook) {
+			$this->assertContains($hook, $hooks);
+		}
+	}
+
+	public function testRenderShowsArgsBadgeAndStuckCronCard(): void {
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			time() + 3600 => [
+				'gdc_args_hook' => [
+					'hash' => [ 'schedule' => 'hourly', 'interval' => 3600, 'args' => [ 'x' => 1 ] ],
+				],
+			],
+		];
+		$GLOBALS['gdc_test_state']['transients']['doing_cron'] = time() - 700;
+
+		ob_start();
+		\GDC_Cron_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertMatchesRegularExpression('/>\s*args\s*</', $html);
+		$this->assertStringContainsString('Cron lock', $html);
+		$this->assertStringContainsString('Stuck', $html);
+	}
+
+	public function testAjaxCronBulkDeleteCountsMalformedPayloadAsFailed(): void {
+		$_POST['events'] = [ '{bad json}' ];
+
+		try {
+			\GDC_Cron_Viewer::ajax_cron_bulk_delete();
+		} catch (\GDC_Test_WpDieException $e) {
+			// Expected JSON exit.
+		}
+
+		$response = $this->state('json_response');
+		$this->assertTrue($response['success']);
+		$this->assertSame(0, $response['data']['deleted']);
+		$this->assertSame(1, $response['data']['failed']);
+	}
+
+	public function testGetCallbackFileHandlesMethodAndMissingMethods(): void {
+		$object = new class() {
+			public function demo(): void {}
+		};
+
+		$method = new \ReflectionMethod(\GDC_Cron_Viewer::class, 'get_callback_file');
+
+		$this->assertStringContainsString('CronViewerTest.php', (string) $method->invoke(null, [ $object, 'demo' ]));
+		$this->assertNull($method->invoke(null, [ $object, 'missing' ]));
+	}
+
+	public function testClassifyFileSourceRecognizesMuPlugins(): void {
+		$method = new \ReflectionMethod(\GDC_Cron_Viewer::class, 'classify_file_source');
+
+		$source = $method->invoke(null, rtrim(str_replace('\\', '/', WPMU_PLUGIN_DIR), '/') . '/mu-demo/main.php');
+
+		$this->assertSame('plugin', $source['type']);
+		$this->assertSame('mu-demo (mu)', $source['name']);
+	}
+
+	public function testHookStringInTreeIgnoresNonPhpFiles(): void {
+		$dir = $this->runtimePath('cron-scan');
+		if (!is_dir($dir)) {
+			mkdir($dir, 0777, true);
+		}
+		file_put_contents($dir . '/notes.txt', 'gdc_tree_hook');
+
+		$method = new \ReflectionMethod(\GDC_Cron_Viewer::class, 'hook_string_in_tree');
+
+		$this->assertFalse($method->invoke(null, 'gdc_tree_hook', $dir));
+	}
+
 	public function testPageActionsAreEmptyWithoutEvents(): void {
 		$GLOBALS['gdc_test_state']['cron_array'] = [];
 
 		$this->assertSame('', \GDC_Cron_Viewer::page_actions());
+	}
+
+	public function testAjaxCronRunHandlesMissingCronArray(): void {
+		$GLOBALS['gdc_test_state']['cron_array'] = null;
+
+		$_POST['hook'] = 'gdc_missing_hook';
+		$_POST['_ajax_nonce'] = 'test_nonce';
+
+		try {
+			\GDC_Cron_Viewer::ajax_cron_run();
+		} catch (\GDC_Test_WpDieException $e) {
+			// Expected JSON exit.
+		}
+
+		$response = $this->state('json_response');
+		$this->assertFalse($response['success']);
+	}
+
+	public function testIsOneOffEventIgnoresMismatchedArguments(): void {
+		$timestamp = time() + 60;
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			$timestamp => [
+				'gdc_off_hook' => [
+					'hash' => [ 'schedule' => 'hourly', 'interval' => 3600, 'args' => [ 'a' => 1 ] ],
+				],
+			],
+		];
+
+		$method = new \ReflectionMethod(\GDC_Cron_Viewer::class, 'is_one_off_event');
+
+		$this->assertFalse($method->invoke(null, 'gdc_off_hook', $timestamp, [ 'b' => 2 ]));
+	}
+
+	public function testFlushHookSourceCacheSkipsDatabaseWithoutOptionsTable(): void {
+		$wpdb = $GLOBALS['wpdb'];
+		$GLOBALS['wpdb']->options = '';
+
+		\GDC_Cron_Viewer::flush_hook_source_cache();
+		$GLOBALS['wpdb']->options = 'wp_options';
+
+		$this->assertSame($wpdb, $GLOBALS['wpdb']);
 	}
 }

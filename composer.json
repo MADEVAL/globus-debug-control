@@ -18,6 +18,10 @@
 	},
 	"scripts": {
 		"test": "phpunit",
+		"coverage": [
+			"@putenv XDEBUG_MODE=coverage",
+			"phpunit --coverage-text"
+		],
 		"cs": "phpcs",
 		"cs-fix": "phpcbf",
 		"pot": "@php vendor/wp-cli/wp-cli/php/boot-fs.php i18n make-pot globus-debug-control globus-debug-control/languages/globus-debug-control.pot --domain=globus-debug-control --package-name=\"GLOBUS Debug Control\""

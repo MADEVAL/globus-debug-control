@@ -8,4 +8,12 @@
 	<php>
 		<ini name="error_log" value="nul"/>
 	</php>
+	<source>
+		<include>
+			<directory suffix=".php">globus-debug-control</directory>
+		</include>
+		<exclude>
+			<directory>globus-debug-control/vendor</directory>
+		</exclude>
+	</source>
 </phpunit>

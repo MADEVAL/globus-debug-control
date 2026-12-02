@@ -466,6 +466,45 @@ final class TransientViewerTest extends WordPressTestCase {
 		$this->assertStringContainsString( 'Page 2 of 2', $html );
 	}
 
+	public function testPurgeExpiredSkipsRowsWithWrongPrefixOrEmptyKey(): void {
+		$GLOBALS['gdc_test_state']['wpdb_results_queue'][] = [
+			[ 'transient_name' => 'not_a_transient' ],
+			[ 'transient_name' => '_transient_timeout_' ],
+		];
+
+		$this->assertSame(0, \GDC_Transient_Viewer::purge_expired());
+	}
+
+	public function testGetTransientsSkipsSiteTableWhenUnavailable(): void {
+		$GLOBALS['gdc_test_state']['is_multisite'] = true;
+		$wpdb = $GLOBALS['wpdb'];
+		$GLOBALS['wpdb']->sitemeta = '';
+
+		$result = \GDC_Transient_Viewer::get_transients();
+		$GLOBALS['wpdb']->sitemeta = 'wp_sitemeta';
+
+		$this->assertSame([], $result);
+	}
+
+	public function testDiagnosticsAndRenderShowObjectCacheClass(): void {
+		$GLOBALS['gdc_test_state']['external_object_cache'] = true;
+		$GLOBALS['wp_object_cache'] = new \stdClass();
+
+		$diagnostics = \GDC_Transient_Viewer::get_diagnostics();
+
+		$this->assertTrue($diagnostics['external_cache']);
+		$this->assertSame('stdClass', $diagnostics['cache_class']);
+
+		ob_start();
+		\GDC_Transient_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('gdc-transient-cache-notice', $html);
+		$this->assertStringContainsString('stdClass', $html);
+
+		unset($GLOBALS['wp_object_cache']);
+	}
+
 	public function testGetDiagnosticsCountQueryExcludesTimeoutRows(): void {
 		\GDC_Transient_Viewer::get_diagnostics();
 

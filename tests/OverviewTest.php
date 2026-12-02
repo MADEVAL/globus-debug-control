@@ -207,6 +207,29 @@ final class OverviewTest extends WordPressTestCase {
 		$this->assertIsBool( GDC_Overview::is_api_request() );
 	}
 
+	public function testIsApiRequestDetectsAjax(): void {
+		$GLOBALS['gdc_test_state']['doing_ajax'] = true;
+
+		$this->assertTrue( GDC_Overview::is_api_request() );
+	}
+
+	public function testGetDataCountsLogSeverities(): void {
+		$path = $this->runtimePath( 'wp-content/severity.log' );
+		file_put_contents(
+			$path,
+			"[12-Apr-2026 10:00:00 UTC] PHP Fatal error: boom\n" .
+			"[12-Apr-2026 10:01:00 UTC] PHP Warning: warn\n" .
+			"[12-Apr-2026 10:02:00 UTC] PHP Notice: note\n"
+		);
+		$this->refreshOptions( array( 'enabled' => 1, 'log_path' => 'severity.log' ) );
+
+		$data = GDC_Overview::get_data();
+
+		$this->assertSame( 1, $data['log']['severity']['fatal'] );
+		$this->assertSame( 1, $data['log']['severity']['warning'] );
+		$this->assertSame( 1, $data['log']['severity']['notice'] );
+	}
+
 	public function testAjaxToggleSettingSavesAllowedKey(): void {
 		$this->refreshOptions( array( 'enabled' => 0, 'log_enabled' => 1 ) );
 

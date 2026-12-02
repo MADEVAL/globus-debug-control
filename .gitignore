@@ -15,6 +15,7 @@
 Thumbs.db
 
 # Logs and build artifacts
+/build/
 *.log
 debug.log
 *.zip
