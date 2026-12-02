@@ -221,7 +221,7 @@ try {
 	const logTotal = await page.locator( '[data-gdc-log-total]' ).first().getAttribute( 'data-gdc-log-total' ).catch( () => null );
 
 	if ( logTotal && logTotal !== '0' ) {
-		check( 'log CSV export link renders', ( await page.locator( '.gdc-log-filters a[href*="log_csv=1"]' ).count() ) === 1 );
+		check( 'log CSV export link renders', ( await page.locator( 'a[href*="log_csv=1"]' ).count() ) === 1 );
 	} else {
 		console.log( '  skip log CSV export - log is empty' );
 	}
@@ -314,7 +314,7 @@ try {
 		console.log( '  skip cron CSV export - no scheduled events' );
 	}
 
-	console.log( '\nMaster switch' );
+	console.log( '\nPlugin switch' );
 
 	await gotoPage( page, 'overview' );
 	const toggle = page.locator( '[data-gdc-ajax-toggle]' ).first();

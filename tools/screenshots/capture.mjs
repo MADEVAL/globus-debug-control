@@ -49,7 +49,7 @@ const SCREENS = [
 		slug: 'overview',
 		page: 'globus-debug-control',
 		template: '01-overview.html',
-		caption: 'Overview: health score, KPIs, cron chart and autoload payload at a glance.',
+		caption: 'Overview: debug readiness, KPIs, cron chart and autoload payload at a glance.',
 	},
 	{
 		slug: 'settings',

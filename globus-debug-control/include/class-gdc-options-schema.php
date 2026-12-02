@@ -30,7 +30,7 @@ final class GDC_Options_Schema {
 			'enabled'                    => array(
 				'type'        => 'boolean',
 				'default'     => true,
-				'description' => __( 'Master switch: apply any plugin settings at all.', 'globus-debug-control' ),
+				'description' => __( 'GLOBUS error handling: apply error filtering, logging and display settings. When off, WordPress defaults apply.', 'globus-debug-control' ),
 			),
 			'suppress_notices'           => array(
 				'type'        => 'boolean',

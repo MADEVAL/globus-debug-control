@@ -11,11 +11,11 @@
 			"theme": "dark",
 			"eyebrow": "Overview",
 			"headline": "One screen for the whole debug state",
-			"lead": "Health score, live KPIs, cron load and autoload weight - without leaving wp-admin.",
+			"lead": "Debug readiness, live KPIs, cron load and autoload weight - without leaving wp-admin.",
 			"bullets": [
 				"Real data: log size, cron orphans, expired transients, autoload payload",
-				"Health checklist links straight to the screen that fixes each item",
-				"Master switch pauses the plugin without touching wp-config.php"
+				"Readiness checklist links straight to the screen that fixes each item",
+				"Quick actions jump to the log, cron, transients and HTTP tools"
 			],
 			"address": "example.com/wp-admin - GLOBUS Debug - Overview"
 		},

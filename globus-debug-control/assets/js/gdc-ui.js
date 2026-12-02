@@ -244,6 +244,12 @@
 		});
 	});
 
+	qsa('.gdc-drop-menu').forEach(function (menu) {
+		on(menu, 'click', function (event) {
+			event.stopPropagation();
+		});
+	});
+
 	document.addEventListener('click', function () {
 		closeDropdowns();
 	});
@@ -565,7 +571,13 @@
 
 				if ('enabled' === key) {
 					qsa('[data-gdc-state-title]').forEach(function (el) {
-						el.textContent = next ? (i18n.active || 'Debug control is active') : (i18n.paused || 'Debug control is paused');
+						el.textContent = next ? (i18n.active || 'GLOBUS is handling PHP errors') : (i18n.paused || 'WordPress is handling PHP errors');
+					});
+					qsa('[data-gdc-state-sub]').forEach(function (el) {
+						var text = next ? el.getAttribute('data-active-sub') : el.getAttribute('data-paused-sub');
+						if (text) {
+							el.textContent = text;
+						}
 					});
 					qsa('[data-gdc-state-icon]').forEach(function (el) {
 						el.classList.toggle('gdc-tx-green', !!next);

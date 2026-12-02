@@ -27,7 +27,7 @@ $gdc_charts  = $gdc['charts'];
 	<div class="gdc-pagehead">
 		<div>
 			<h1 class="gdc-pagehead-title"><?php esc_html_e( 'Overview', 'globus-debug-control' ); ?></h1>
-			<div class="gdc-pagehead-sub"><?php esc_html_e( 'Debug health, error log and diagnostics in one place.', 'globus-debug-control' ); ?></div>
+			<div class="gdc-pagehead-sub"><?php esc_html_e( 'Debug readiness, error log and diagnostics in one place.', 'globus-debug-control' ); ?></div>
 		</div>
 		<div class="gdc-pagehead-actions">
 			<a class="gdc-btn gdc-btn--surface" href="<?php echo esc_url( GDC_UI::module_url( 'settings' ) ); ?>">
@@ -57,27 +57,39 @@ $gdc_charts  = $gdc['charts'];
 					</span>
 					<div class="gdc-fill">
 						<div class="gdc-hero-title" data-gdc-state-title>
-							<?php echo esc_html( $gdc_enabled ? __( 'Debug control is active', 'globus-debug-control' ) : __( 'Debug control is paused', 'globus-debug-control' ) ); ?>
+							<?php echo esc_html( $gdc_enabled ? __( 'GLOBUS is handling PHP errors', 'globus-debug-control' ) : __( 'WordPress is handling PHP errors', 'globus-debug-control' ) ); ?>
 						</div>
-						<div class="gdc-hero-sub">
+						<div
+							class="gdc-hero-sub"
+							data-gdc-state-sub
+							data-active-sub="<?php echo esc_attr( sprintf( /* translators: %d: number of suppressed error types */ _n( 'Filtering, logging and display are active. %d error type suppressed.', 'Filtering, logging and display are active. %d error types suppressed.', (int) $gdc['suppressed'], 'globus-debug-control' ), (int) $gdc['suppressed'] ) ); ?>"
+							data-paused-sub="<?php echo esc_attr__( 'WordPress defaults apply: no filtering, no plugin log, no display override. wp-config.php is unchanged.', 'globus-debug-control' ); ?>"
+						>
 							<?php
-							echo esc_html(
-								sprintf(
+							if ( $gdc_enabled ) {
+								printf(
 									/* translators: %d: number of suppressed error types */
-									_n( '%d error type suppressed.', '%d error types suppressed.', (int) $gdc['suppressed'], 'globus-debug-control' ),
+									esc_html( _n( 'Filtering, logging and display are active. %d error type suppressed.', 'Filtering, logging and display are active. %d error types suppressed.', (int) $gdc['suppressed'], 'globus-debug-control' ) ),
 									(int) $gdc['suppressed']
-								)
-							);
+								);
+							} else {
+								esc_html_e( 'WordPress defaults apply: no filtering, no plugin log, no display override. wp-config.php is unchanged.', 'globus-debug-control' );
+							}
 							?>
 						</div>
 					</div>
 					<div class="gdc-hero-toggle">
-						<span class="gdc-fs-xs gdc-fw-semibold"><?php esc_html_e( 'Master switch', 'globus-debug-control' ); ?></span>
+						<div class="gdc-col">
+							<span class="gdc-fs-sm gdc-fw-semibold"><?php esc_html_e( 'GLOBUS handling', 'globus-debug-control' ); ?></span>
+							<span class="gdc-fs-2xs gdc-dim"><?php esc_html_e( 'Filtering, logging, display', 'globus-debug-control' ); ?></span>
+						</div>
+						<?php echo GDC_UI::help( __( 'When off, WordPress defaults apply: no error filtering, no plugin log and no display_errors override. The plugin stays active in WordPress; wp-config.php is never edited.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
 						<button
 							type="button"
 							class="gdc-toggle <?php echo $gdc_enabled ? 'is-on' : ''; ?>"
 							role="switch"
 							aria-checked="<?php echo $gdc_enabled ? 'true' : 'false'; ?>"
+							aria-label="<?php esc_attr_e( 'Enable GLOBUS Debug Control', 'globus-debug-control' ); ?>"
 							data-gdc-ajax-toggle
 							data-key="enabled"
 							data-value="<?php echo $gdc_enabled ? '1' : '0'; ?>"
@@ -91,10 +103,23 @@ $gdc_charts  = $gdc['charts'];
 						<?php echo GDC_UI::icon( 'debug' ); ?>
 						<?php esc_html_e( 'WP_DEBUG', 'globus-debug-control' ); ?>
 					</a>
-					<a class="gdc-btn" href="<?php echo esc_url( GDC_UI::module_url( 'settings' ) . '#gdc-setting-system' ); ?>">
+					<a class="gdc-btn" href="#gdc-systeminfo">
 						<?php echo GDC_UI::icon( 'system' ); ?>
-						<?php esc_html_e( 'Environment', 'globus-debug-control' ); ?>
+						<?php esc_html_e( 'System info', 'globus-debug-control' ); ?>
 					</a>
+				</div>
+			</div>
+
+			<div class="gdc-mb-3h">
+				<div class="gdc-quick-grid">
+					<?php
+					echo GDC_UI::action_card( GDC_UI::module_url( 'log' ), 'code', __( 'Open error log', 'globus-debug-control' ), __( 'Read, filter and export debug.log.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+					echo GDC_UI::action_card( GDC_UI::module_url( 'wpcfg' ), 'debug', __( 'Toggle wp-config', 'globus-debug-control' ), __( 'Change WP_DEBUG constants safely.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+					echo GDC_UI::action_card( GDC_UI::module_url( 'cron' ), 'clock', __( 'Review cron tasks', 'globus-debug-control' ), __( 'Find overdue and orphaned hooks.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+					echo GDC_UI::action_card( GDC_UI::module_url( 'transients' ), 'transient', __( 'Purge transients', 'globus-debug-control' ), __( 'Clear expired rows in one click.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+					echo GDC_UI::action_card( GDC_UI::module_url( 'http' ), 'globe', __( 'Inspect HTTP requests', 'globus-debug-control' ), __( 'See outgoing API calls and errors.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+					echo GDC_UI::action_card( GDC_UI::module_url( 'constants' ), 'list', __( 'Browse constants', 'globus-debug-control' ), __( 'Read runtime constants with secrets masked.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+					?>
 				</div>
 			</div>
 
@@ -223,22 +248,22 @@ $gdc_charts  = $gdc['charts'];
 					<div class="gdc-status-main">
 						<?php echo GDC_UI::gauge( (int) $gdc_health['score'], (string) $gdc_health['label'] ); ?>
 						<div class="gdc-fill">
-							<h2 class="gdc-section-title gdc-card-title gdc-fs-xl"><?php esc_html_e( 'System health', 'globus-debug-control' ); ?></h2>
-							<div class="gdc-muted gdc-mt-2 gdc-fs-sm gdc-max-desc"><?php esc_html_e( 'Every check below opens the screen where it can be fixed.', 'globus-debug-control' ); ?></div>
+							<h2 class="gdc-section-title gdc-card-title gdc-fs-xl"><?php esc_html_e( 'Debug readiness', 'globus-debug-control' ); ?></h2>
+							<div class="gdc-muted gdc-mt-2 gdc-fs-sm gdc-max-desc"><?php esc_html_e( 'Share of recommended debug settings already in place. Each check opens the screen where it can be fixed.', 'globus-debug-control' ); ?></div>
 						</div>
 					</div>
 					<div class="gdc-status-stats">
 						<div class="status-stat">
 							<div class="gdc-stat gdc-stat--sm gdc-tx-green"><?php echo esc_html( (string) $gdc_health['active'] ); ?></div>
-							<div class="gdc-dim gdc-fs-xs gdc-mt-1"><?php esc_html_e( 'Active', 'globus-debug-control' ); ?></div>
+							<div class="gdc-dim gdc-fs-xs gdc-mt-1"><?php esc_html_e( 'Configured', 'globus-debug-control' ); ?></div>
 						</div>
 						<div class="status-stat">
 							<div class="gdc-stat gdc-stat--sm"><?php echo esc_html( (string) $gdc_health['disabled'] ); ?></div>
-							<div class="gdc-dim gdc-fs-xs gdc-mt-1"><?php esc_html_e( 'Disabled', 'globus-debug-control' ); ?></div>
+							<div class="gdc-dim gdc-fs-xs gdc-mt-1"><?php esc_html_e( 'Off', 'globus-debug-control' ); ?></div>
 						</div>
 						<div class="status-stat">
 							<div class="gdc-stat gdc-stat--sm gdc-tx-amber"><?php echo esc_html( (string) $gdc_health['attention'] ); ?></div>
-							<div class="gdc-dim gdc-fs-xs gdc-mt-1"><?php esc_html_e( 'Attention', 'globus-debug-control' ); ?></div>
+							<div class="gdc-dim gdc-fs-xs gdc-mt-1"><?php esc_html_e( 'Needs attention', 'globus-debug-control' ); ?></div>
 						</div>
 					</div>
 				</div>
@@ -257,52 +282,78 @@ $gdc_charts  = $gdc['charts'];
 				</div>
 			</div>
 
-			<div class="gdc-grid gdc-grid--2">
-				<div class="gdc-card gdc-card-pad">
-					<h2 class="gdc-section-title gdc-card-title gdc-mb-3"><?php esc_html_e( 'Environment', 'globus-debug-control' ); ?></h2>
-					<div class="gdc-col gdc-g-2">
+			<div class="gdc-card gdc-card-pad gdc-mb-3h" id="gdc-systeminfo">
+				<div class="gdc-section-head">
+					<div class="gdc-fill">
+						<h2 class="gdc-section-title gdc-card-title"><?php esc_html_e( 'System information', 'globus-debug-control' ); ?></h2>
+						<div class="gdc-fs-xs gdc-dim gdc-mt-xs"><?php esc_html_e( 'Everything this request runs with. Read-only.', 'globus-debug-control' ); ?></div>
+					</div>
+					<?php echo GDC_UI::chip( ! empty( $gdc['is_api'] ) ? __( 'API context', 'globus-debug-control' ) : __( 'Normal request', 'globus-debug-control' ), ! empty( $gdc['is_api'] ) ? 'amber' : 'blue' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+				</div>
+
+				<div class="gdc-sysinfo gdc-mt-4">
+					<div class="gdc-sysinfo-group">
+						<div class="gdc-sysinfo-title"><?php esc_html_e( 'Environment', 'globus-debug-control' ); ?></div>
 						<?php
-						echo GDC_UI::kv( __( 'Plugin version', 'globus-debug-control' ), esc_html( $gdc_version ), true );
-						echo GDC_UI::kv( __( 'WordPress', 'globus-debug-control' ), esc_html( $gdc_wp_ver ), true );
-						echo GDC_UI::kv( __( 'PHP', 'globus-debug-control' ), esc_html( PHP_VERSION ), true );
-						echo GDC_UI::kv( 'WP_DEBUG', GDC_UI::bool_text( ! empty( $gdc['wp_config']['wp_debug'] ) ) );
-						echo GDC_UI::kv( 'WP_DEBUG_LOG', GDC_UI::bool_text( ! empty( $gdc['wp_config']['wp_debug_log'] ) ) );
-						echo GDC_UI::kv( __( 'MU dropin', 'globus-debug-control' ), GDC_UI::bool_text( ! empty( $gdc['mu']['installed'] ), ! empty( $gdc['mu']['installed'] ) ? __( 'Installed', 'globus-debug-control' ) : __( 'Not installed', 'globus-debug-control' ) ) );
-						echo GDC_UI::kv( __( 'Log file', 'globus-debug-control' ), '' !== (string) $gdc_log['path'] ? '<code>' . esc_html( (string) $gdc_log['path'] ) . '</code>' : esc_html__( 'Not configured', 'globus-debug-control' ), true );
+						echo GDC_UI::kv( __( 'Plugin version', 'globus-debug-control' ), esc_html( $gdc_version ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						echo GDC_UI::kv( __( 'WordPress', 'globus-debug-control' ), esc_html( $gdc_wp_ver ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						echo GDC_UI::kv( __( 'PHP', 'globus-debug-control' ), esc_html( PHP_VERSION ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+
+						if ( '' !== (string) $gdc['system']['server_software'] ) {
+							echo GDC_UI::kv( __( 'Server', 'globus-debug-control' ), esc_html( (string) $gdc['system']['server_software'] ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						}
+						?>
+					</div>
+
+					<div class="gdc-sysinfo-group">
+						<div class="gdc-sysinfo-title"><?php esc_html_e( 'Debug constants', 'globus-debug-control' ); ?></div>
+						<?php
+						echo GDC_UI::kv( 'WP_DEBUG', GDC_UI::bool_text( ! empty( $gdc['wp_config']['wp_debug'] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						echo GDC_UI::kv( 'WP_DEBUG_DISPLAY', null === $gdc['wp_config']['wp_debug_display'] ? '<span class="gdc-dim">' . esc_html__( 'Not defined (default on)', 'globus-debug-control' ) . '</span>' : GDC_UI::bool_text( (bool) $gdc['wp_config']['wp_debug_display'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						echo GDC_UI::kv( 'WP_DEBUG_LOG', GDC_UI::bool_text( ! empty( $gdc['wp_config']['wp_debug_log'] ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						echo GDC_UI::kv( 'error_reporting', esc_html( (string) $gdc['system']['error_reporting'] ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						?>
+					</div>
+
+					<div class="gdc-sysinfo-group">
+						<div class="gdc-sysinfo-title"><?php esc_html_e( 'Runtime', 'globus-debug-control' ); ?></div>
+						<?php
+						echo GDC_UI::kv( 'display_errors', '<code>' . esc_html( (string) $gdc['system']['display_errors'] ) . '</code>', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						echo GDC_UI::kv( 'log_errors', '<code>' . esc_html( (string) $gdc['system']['log_errors'] ) . '</code>', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						echo GDC_UI::kv( 'memory_limit', '<code>' . esc_html( (string) $gdc['system']['memory_limit'] ) . '</code>', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						echo GDC_UI::kv( 'max_execution_time', '<code>' . esc_html( (string) $gdc['system']['max_execution_time'] ) . '</code>', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						?>
+					</div>
+
+					<div class="gdc-sysinfo-group">
+						<div class="gdc-sysinfo-title"><?php esc_html_e( 'Files and interception', 'globus-debug-control' ); ?></div>
+						<?php
+						echo GDC_UI::kv( __( 'MU dropin', 'globus-debug-control' ), GDC_UI::bool_text( ! empty( $gdc['mu']['installed'] ), ! empty( $gdc['mu']['installed'] ) ? __( 'Installed', 'globus-debug-control' ) : __( 'Not installed', 'globus-debug-control' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						echo GDC_UI::kv( __( 'Log file', 'globus-debug-control' ), '' !== (string) $gdc_log['path'] ? '<code>' . esc_html( (string) $gdc_log['path'] ) . '</code>' : esc_html__( 'Not configured', 'globus-debug-control' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+						echo GDC_UI::kv( __( 'wp-config.php', 'globus-debug-control' ), GDC_UI::bool_text( ! empty( $gdc['wp_config']['writable'] ), ! empty( $gdc['wp_config']['writable'] ) ? __( 'Writable', 'globus-debug-control' ) : __( 'Read-only', 'globus-debug-control' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
 						?>
 					</div>
 				</div>
+			</div>
 
-				<div class="gdc-card gdc-card-pad">
-					<h2 class="gdc-section-title gdc-card-title gdc-mb-3"><?php esc_html_e( 'Recent activity', 'globus-debug-control' ); ?></h2>
+			<div class="gdc-card gdc-card-pad">
+				<h2 class="gdc-section-title gdc-card-title gdc-mb-3"><?php esc_html_e( 'Recent activity', 'globus-debug-control' ); ?></h2>
 
-					<?php if ( null !== $gdc_last ) : ?>
-						<div class="gdc-alert gdc-alert--danger gdc-mb-3">
-							<p class="gdc-fw-semibold"><?php esc_html_e( 'Last fatal error', 'globus-debug-control' ); ?></p>
-							<p class="gdc-mono gdc-fs-2xs"><?php echo esc_html( (string) $gdc_last['message'] ); ?></p>
-							<?php if ( ! empty( $gdc_last['file'] ) ) : ?>
-								<p class="gdc-mono gdc-fs-2xs gdc-mt-2"><?php echo esc_html( (string) $gdc_last['file'] . ':' . (int) ( $gdc_last['line'] ?? 0 ) ); ?></p>
-							<?php endif; ?>
-							<a class="gdc-btn gdc-btn--sm gdc-mt-2" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
-								<?php echo GDC_UI::icon( 'code', 'gdc-ico--xs' ); ?>
-								<?php esc_html_e( 'Open error log', 'globus-debug-control' ); ?>
-							</a>
-						</div>
-					<?php else : ?>
-						<?php echo GDC_UI::alert( '<strong>' . esc_html__( 'No fatal errors recorded.', 'globus-debug-control' ) . '</strong>', 'success' ); ?>
-					<?php endif; ?>
-
-					<div class="gdc-divider">
-						<div class="gdc-fw-semibold gdc-fs-xs gdc-tx2 gdc-mb-2"><?php esc_html_e( 'Quick actions', 'globus-debug-control' ); ?></div>
-						<div class="gdc-col gdc-g-1">
-							<a class="gdc-link gdc-fs-sm" href="<?php echo esc_url( GDC_UI::module_url( 'wpcfg' ) ); ?>"><?php echo GDC_UI::icon( 'debug', 'gdc-ico--xs' ); ?> <?php esc_html_e( 'Toggle wp-config constants', 'globus-debug-control' ); ?></a>
-							<a class="gdc-link gdc-fs-sm" href="<?php echo esc_url( GDC_UI::module_url( 'cron' ) ); ?>"><?php echo GDC_UI::icon( 'clock', 'gdc-ico--xs' ); ?> <?php esc_html_e( 'Review cron tasks', 'globus-debug-control' ); ?></a>
-							<a class="gdc-link gdc-fs-sm" href="<?php echo esc_url( GDC_UI::module_url( 'transients' ) ); ?>"><?php echo GDC_UI::icon( 'transient', 'gdc-ico--xs' ); ?> <?php esc_html_e( 'Purge expired transients', 'globus-debug-control' ); ?></a>
-							<a class="gdc-link gdc-fs-sm" href="<?php echo esc_url( GDC_UI::module_url( 'http' ) ); ?>"><?php echo GDC_UI::icon( 'globe', 'gdc-ico--xs' ); ?> <?php esc_html_e( 'Inspect HTTP requests', 'globus-debug-control' ); ?></a>
-							<a class="gdc-link gdc-fs-sm" href="<?php echo esc_url( GDC_UI::module_url( 'constants' ) ); ?>"><?php echo GDC_UI::icon( 'list', 'gdc-ico--xs' ); ?> <?php esc_html_e( 'Browse constants', 'globus-debug-control' ); ?></a>
-						</div>
+				<?php if ( null !== $gdc_last ) : ?>
+					<div class="gdc-alert gdc-alert--danger gdc-mb-3">
+						<p class="gdc-fw-semibold"><?php esc_html_e( 'Last fatal error', 'globus-debug-control' ); ?></p>
+						<p class="gdc-mono gdc-fs-2xs"><?php echo esc_html( (string) $gdc_last['message'] ); ?></p>
+						<?php if ( ! empty( $gdc_last['file'] ) ) : ?>
+							<p class="gdc-mono gdc-fs-2xs gdc-mt-2"><?php echo esc_html( (string) $gdc_last['file'] . ':' . (int) ( $gdc_last['line'] ?? 0 ) ); ?></p>
+						<?php endif; ?>
+						<a class="gdc-btn gdc-btn--sm gdc-mt-2" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
+							<?php echo GDC_UI::icon( 'code', 'gdc-ico--xs' ); ?>
+							<?php esc_html_e( 'Open error log', 'globus-debug-control' ); ?>
+						</a>
 					</div>
-				</div>
+				<?php else : ?>
+					<?php echo GDC_UI::alert( '<strong>' . esc_html__( 'No fatal errors recorded.', 'globus-debug-control' ) . '</strong>', 'success' ); ?>
+				<?php endif; ?>
 			</div>
 
 		</div>

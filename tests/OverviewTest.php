@@ -63,7 +63,7 @@ final class OverviewTest extends WordPressTestCase {
 		$health = GDC_Overview::health( $this->healthy() );
 
 		$this->assertSame( 100, $health['score'] );
-		$this->assertSame( 'Secure', $health['label'] );
+		$this->assertSame( 'Ready', $health['label'] );
 		$this->assertSame( 'gdc-gauge--secure', $health['color'] );
 		$this->assertSame( 0, $health['attention'] );
 	}
@@ -112,11 +112,11 @@ final class OverviewTest extends WordPressTestCase {
 	}
 
 	public function testScoreLabelsMapToThresholds(): void {
-		$this->assertSame( 'Secure', GDC_Overview::score_label( 95 ) );
-		$this->assertSame( 'Strong', GDC_Overview::score_label( 75 ) );
-		$this->assertSame( 'Moderate', GDC_Overview::score_label( 55 ) );
-		$this->assertSame( 'Weak', GDC_Overview::score_label( 35 ) );
-		$this->assertSame( 'Critical', GDC_Overview::score_label( 10 ) );
+		$this->assertSame( 'Ready', GDC_Overview::score_label( 95 ) );
+		$this->assertSame( 'Almost ready', GDC_Overview::score_label( 75 ) );
+		$this->assertSame( 'Needs work', GDC_Overview::score_label( 55 ) );
+		$this->assertSame( 'Incomplete', GDC_Overview::score_label( 35 ) );
+		$this->assertSame( 'Not set', GDC_Overview::score_label( 10 ) );
 	}
 
 	public function testScoreColorsMapToThresholds(): void {
@@ -194,9 +194,17 @@ final class OverviewTest extends WordPressTestCase {
 
 		$data = GDC_Overview::get_data();
 
-		foreach ( array( 'options', 'log', 'transients', 'autoload', 'cron', 'http', 'mu', 'wp_config', 'health', 'charts' ) as $key ) {
+		foreach ( array( 'options', 'log', 'transients', 'autoload', 'cron', 'http', 'mu', 'wp_config', 'system', 'is_api', 'health', 'charts' ) as $key ) {
 			$this->assertArrayHasKey( $key, $data );
 		}
+
+		foreach ( array( 'server_software', 'memory_limit', 'max_execution_time', 'error_reporting', 'display_errors', 'log_errors' ) as $key ) {
+			$this->assertArrayHasKey( $key, $data['system'] );
+		}
+	}
+
+	public function testIsApiRequestReturnsBool(): void {
+		$this->assertIsBool( GDC_Overview::is_api_request() );
 	}
 
 	public function testAjaxToggleSettingSavesAllowedKey(): void {

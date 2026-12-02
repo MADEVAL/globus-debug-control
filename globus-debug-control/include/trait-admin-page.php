@@ -220,12 +220,10 @@ trait GDC_Admin_Page {
 	private function render_settings_module( array $opts ): void {
 		$gdc_opts         = $opts;
 		$gdc_opt          = self::OPT;
-		$gdc_version      = self::VERSION;
 		$gdc_log_path     = $this->resolve_log_path( $opts );
 		$gdc_log_exists   = '' !== $gdc_log_path && file_exists( $gdc_log_path );
 		$gdc_log_size     = $gdc_log_exists ? (int) @filesize( $gdc_log_path ) : 0;
 		$gdc_mu_installed = $this->is_mu_dropin_installed();
-		$gdc_is_api       = $this->is_api_context();
 
 		include GDC_INCLUDES . '/ui/partials/settings-tab.php';
 	}
@@ -291,6 +289,15 @@ trait GDC_Admin_Page {
 				<?php endif; ?>
 			</div>
 			<div class="gdc-pagehead-actions">
+				<?php
+				if ( 'cron' === $tab ) {
+					echo GDC_Cron_Viewer::page_actions(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+				} elseif ( 'log' === $tab ) {
+					echo GDC_Log_Viewer::page_actions(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+				} elseif ( 'http' === $tab ) {
+					echo GDC_Http_Log::page_actions(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+				}
+				?>
 				<a class="gdc-btn gdc-btn--surface" href="<?php echo esc_url( GDC_UI::module_url( 'settings' ) ); ?>">
 					<?php echo GDC_UI::icon( 'gear' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 					<?php esc_html_e( 'Settings', 'globus-debug-control' ); ?>
@@ -465,8 +472,8 @@ trait GDC_Admin_Page {
 					'deleted'       => esc_html__( 'Deleted.', 'globus-debug-control' ),
 					'cleared'       => esc_html__( 'Cleared.', 'globus-debug-control' ),
 					'generated'     => esc_html__( 'Test error generated.', 'globus-debug-control' ),
-					'active'        => esc_html__( 'Debug control is active', 'globus-debug-control' ),
-					'paused'        => esc_html__( 'Debug control is paused', 'globus-debug-control' ),
+					'active'        => esc_html__( 'GLOBUS is handling PHP errors', 'globus-debug-control' ),
+					'paused'        => esc_html__( 'WordPress is handling PHP errors', 'globus-debug-control' ),
 					'error'         => esc_html__( 'Request failed. Please try again.', 'globus-debug-control' ),
 					'confirmDelete' => esc_html__( 'Delete this item?', 'globus-debug-control' ),
 					'confirmPurge'  => esc_html__( 'Delete all expired transients?', 'globus-debug-control' ),

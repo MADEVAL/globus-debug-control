@@ -451,6 +451,22 @@ final class GDC_Http_Log {
 	}
 
 	/**
+	 * Returns the CSV export button for the shared page header.
+	 *
+	 * @return string Escaped button markup, or an empty string when no requests were captured.
+	 */
+	public static function page_actions(): string {
+		if ( empty( self::get_log() ) ) {
+			return '';
+		}
+
+		return '<a class="gdc-btn gdc-btn--surface" href="' . esc_url( self::csv_url( self::get_request_filters() ) ) . '">'
+			. GDC_UI::icon( 'cloud-download' )
+			. esc_html__( 'Export CSV', 'globus-debug-control' )
+			. '</a>';
+	}
+
+	/**
 	 * Streams the filtered HTTP log as a CSV download.
 	 */
 	public static function handle_csv_action(): void {
@@ -605,7 +621,7 @@ final class GDC_Http_Log {
 
 		<div class="gdc-http-viewer">
 
-			<div class="gdc-cron-summary gdc-grid gdc-grid--auto gdc-mb-3h">
+			<div class="gdc-grid gdc-grid--2 gdc-mb-3h">
 				<div class="gdc-card gdc-kpi <?php echo $capturing ? 'gdc-card-ok' : ''; ?>">
 					<div class="gdc-row gdc-row--between">
 						<span class="gdc-kpi-label"><?php esc_html_e( 'HTTP capture', 'globus-debug-control' ); ?></span>
@@ -642,51 +658,77 @@ final class GDC_Http_Log {
 				</div>
 			</div>
 
-			<div class="gdc-card gdc-card-pad gdc-mb-3h">
-				<form method="get" class="gdc-log-filters gdc-http-filters" role="search">
+			<div class="gdc-card gdc-mb-3h gdc-workbench">
+				<div class="gdc-workbench-head">
+					<div class="gdc-workbench-meta">
+						<span>
+							<?php
+							echo esc_html(
+								sprintf(
+									/* translators: %s: maximum number of HTTP entries kept */
+									__( 'Captured requests are stored in a transient and capped at %s entries.', 'globus-debug-control' ),
+									number_format_i18n( self::max_entries() )
+								)
+							);
+							?>
+						</span>
+					</div>
+					<div class="gdc-workbench-actions">
+						<button type="button" id="gdc-http-toggle" class="gdc-btn <?php echo $capturing ? 'gdc-btn--surface' : 'gdc-btn--pri'; ?><?php echo $capturing ? ' gdc-http-capturing' : ''; ?>"
+							data-capturing="<?php echo $capturing ? '1' : '0'; ?>">
+							<?php echo GDC_UI::icon( $capturing ? 'stop' : 'play', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+							<?php echo $capturing ? esc_html__( 'Stop capturing', 'globus-debug-control' ) : esc_html__( 'Start capturing', 'globus-debug-control' ); ?>
+						</button>
+						<?php if ( ! empty( $log ) ) : ?>
+							<button type="button" id="gdc-http-clear" class="gdc-btn gdc-btn--danger">
+								<?php echo GDC_UI::icon( 'trash', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+								<?php esc_html_e( 'Clear log', 'globus-debug-control' ); ?>
+							</button>
+						<?php endif; ?>
+					</div>
+				</div>
+
+				<form method="get" class="gdc-filterbar gdc-http-filters" role="search">
 					<input type="hidden" name="page" value="globus-debug-control">
 					<input type="hidden" name="tab" value="http">
 
-					<label class="gdc-log-filter gdc-log-filter-query" for="gdc-http-search">
-						<span class="gdc-toolbar-label"><?php esc_html_e( 'Search', 'globus-debug-control' ); ?></span>
+					<label class="gdc-filterbar-search" for="gdc-http-search">
+						<?php echo GDC_UI::icon( 'search', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 						<input
 							type="search"
 							id="gdc-http-search"
 							class="gdc-input"
 							name="<?php echo esc_attr( self::QUERY_VAR ); ?>"
 							value="<?php echo esc_attr( $filters['q'] ); ?>"
-							placeholder="<?php esc_attr_e( 'URL, domain or error', 'globus-debug-control' ); ?>"
+							placeholder="<?php esc_attr_e( 'Search URL, domain or error', 'globus-debug-control' ); ?>"
+							aria-label="<?php esc_attr_e( 'Search requests', 'globus-debug-control' ); ?>"
 						>
 					</label>
 
-					<label class="gdc-log-filter" for="gdc-http-status">
-						<span class="gdc-toolbar-label"><?php esc_html_e( 'Status', 'globus-debug-control' ); ?></span>
-						<select id="gdc-http-status" class="gdc-input" name="<?php echo esc_attr( self::STATUS_VAR ); ?>">
-							<?php
-							$status_options = array(
-								'all'   => __( 'All statuses', 'globus-debug-control' ),
-								'2xx'   => __( '2xx success', 'globus-debug-control' ),
-								'3xx'   => __( '3xx redirect', 'globus-debug-control' ),
-								'4xx'   => __( '4xx client error', 'globus-debug-control' ),
-								'5xx'   => __( '5xx server error', 'globus-debug-control' ),
-								'error' => __( 'Transport error', 'globus-debug-control' ),
-							);
+					<select id="gdc-http-status" class="gdc-input" name="<?php echo esc_attr( self::STATUS_VAR ); ?>" aria-label="<?php esc_attr_e( 'Status', 'globus-debug-control' ); ?>" title="<?php esc_attr_e( 'Status', 'globus-debug-control' ); ?>">
+						<?php
+						$status_options = array(
+							'all'   => __( 'All statuses', 'globus-debug-control' ),
+							'2xx'   => __( '2xx success', 'globus-debug-control' ),
+							'3xx'   => __( '3xx redirect', 'globus-debug-control' ),
+							'4xx'   => __( '4xx client error', 'globus-debug-control' ),
+							'5xx'   => __( '5xx server error', 'globus-debug-control' ),
+							'error' => __( 'Transport error', 'globus-debug-control' ),
+						);
 
-							foreach ( $status_options as $key => $label ) :
-								?>
-								<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['status'], $key ); ?>><?php echo esc_html( $label ); ?></option>
-							<?php endforeach; ?>
-						</select>
+						foreach ( $status_options as $key => $label ) :
+							?>
+							<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['status'], $key ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+
+					<label class="gdc-filterbar-date" for="gdc-http-from">
+						<span><?php esc_html_e( 'From', 'globus-debug-control' ); ?></span>
+						<input type="date" id="gdc-http-from" class="gdc-input" name="<?php echo esc_attr( self::FROM_VAR ); ?>" value="<?php echo esc_attr( $from_value ); ?>" aria-label="<?php esc_attr_e( 'From date', 'globus-debug-control' ); ?>">
 					</label>
-
-					<label class="gdc-log-filter" for="gdc-http-from">
-						<span class="gdc-toolbar-label"><?php esc_html_e( 'From', 'globus-debug-control' ); ?></span>
-						<input type="date" id="gdc-http-from" class="gdc-input" name="<?php echo esc_attr( self::FROM_VAR ); ?>" value="<?php echo esc_attr( $from_value ); ?>">
-					</label>
-
-					<label class="gdc-log-filter" for="gdc-http-to">
-						<span class="gdc-toolbar-label"><?php esc_html_e( 'To', 'globus-debug-control' ); ?></span>
-						<input type="date" id="gdc-http-to" class="gdc-input" name="<?php echo esc_attr( self::TO_VAR ); ?>" value="<?php echo esc_attr( $to_value ); ?>">
+					<label class="gdc-filterbar-date" for="gdc-http-to">
+						<span><?php esc_html_e( 'To', 'globus-debug-control' ); ?></span>
+						<input type="date" id="gdc-http-to" class="gdc-input" name="<?php echo esc_attr( self::TO_VAR ); ?>" value="<?php echo esc_attr( $to_value ); ?>" aria-label="<?php esc_attr_e( 'To date', 'globus-debug-control' ); ?>">
 					</label>
 
 					<button type="submit" class="gdc-btn gdc-btn--pri">
@@ -699,41 +741,7 @@ final class GDC_Http_Log {
 							<?php esc_html_e( 'Reset', 'globus-debug-control' ); ?>
 						</a>
 					<?php endif; ?>
-
-					<?php if ( ! empty( $log ) ) : ?>
-						<a class="gdc-btn gdc-btn--surface gdc-ml-auto" href="<?php echo esc_url( self::csv_url( $filters ) ); ?>">
-							<?php echo GDC_UI::icon( 'cloud-download', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-							<?php esc_html_e( 'Export CSV', 'globus-debug-control' ); ?>
-						</a>
-					<?php endif; ?>
 				</form>
-			</div>
-
-			<div class="gdc-toolbar">
-				<span class="gdc-fs-xs gdc-dim">
-					<?php
-					echo esc_html(
-						sprintf(
-							/* translators: %s: maximum number of HTTP entries kept */
-							__( 'Captured requests are stored in a transient and capped at %s entries.', 'globus-debug-control' ),
-							number_format_i18n( self::max_entries() )
-						)
-					);
-					?>
-				</span>
-				<div class="gdc-toolbar-group">
-					<button type="button" id="gdc-http-toggle" class="gdc-btn <?php echo $capturing ? 'gdc-btn--surface' : 'gdc-btn--pri'; ?><?php echo $capturing ? ' gdc-http-capturing' : ''; ?>"
-						data-capturing="<?php echo $capturing ? '1' : '0'; ?>">
-						<?php echo GDC_UI::icon( $capturing ? 'stop' : 'play', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-						<?php echo $capturing ? esc_html__( 'Stop capturing', 'globus-debug-control' ) : esc_html__( 'Start capturing', 'globus-debug-control' ); ?>
-					</button>
-					<?php if ( ! empty( $log ) ) : ?>
-						<button type="button" id="gdc-http-clear" class="gdc-btn gdc-btn--danger">
-							<?php echo GDC_UI::icon( 'trash', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-							<?php esc_html_e( 'Clear log', 'globus-debug-control' ); ?>
-						</button>
-					<?php endif; ?>
-				</div>
 			</div>
 
 			<?php if ( empty( $log ) ) : ?>

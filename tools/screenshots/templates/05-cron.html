@@ -6,10 +6,7 @@
 			<span class="gdc-logo-text">GLOBUS Debug Control</span>
 		</a>
 		<span class="gdc-chip gdc-chip--kbd">v2.5.0</span>
-		<span class="gdc-chip gdc-chip--red" title="Current WP_DEBUG state">
-			<span class="gdc-dot gdc-dot--red"></span>
-			WP_DEBUG ON		</span>
-	</div>
+		<a class="gdc-chip gdc-chip--green gdc-chip--link" title="WP_DEBUG is on: PHP reports errors. Open the WP_DEBUG screen." href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=wpcfg"><span class="gdc-dot "></span>WP_DEBUG ON</a>	</div>
 
 	<button type="button" class="gdc-search" id="gdc-search" aria-label="Open plugin search">
 		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>		<span class="gdc-search-label">Find a setting or screen...</span>
@@ -33,7 +30,7 @@
 									<div class="gdc-pagehead-sub">Inspect scheduled events and remove orphaned hooks.</div>
 							</div>
 			<div class="gdc-pagehead-actions">
-				<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings">
+				<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=cron&#038;cron_csv=1&#038;_wpnonce=06f1c38ff3"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-cloud-download"></use></svg>Export CSV</a>				<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings">
 					<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-gear"></use></svg>					Settings				</a>
 			</div>
 		</div>
@@ -141,7 +138,7 @@
 </nav>
 	<div class="gdc-settings-promo">
 		<div class="gdc-promo">
-	<div class="gdc-promo-eyebrow">Also from BotBlocker</div>
+	<div class="gdc-promo-eyebrow">Also from GLOBUS.studio</div>
 	<a class="gdc-promo-logo" href="https://wordpress.org/plugins/botblocker-security/" target="_blank" rel="noopener noreferrer">
 		<img src="https://example.com/wp-content/plugins/globus-debug-control/assets/img/botblocker-security.webp" width="360" height="100" alt="BotBlocker Security" loading="lazy" decoding="async" />
 	</a>
@@ -157,7 +154,7 @@
 			<div class="gdc-settings-content">
 						<div class="gdc-cron-viewer">
 
-					<div class="gdc-cron-summary gdc-grid gdc-grid--4 gdc-mb-3h">
+					<div class="gdc-cron-summary gdc-grid gdc-cron-summary--fit gdc-mb-3h">
 							<div class="gdc-card gdc-kpi">
 					<div class="gdc-row gdc-row--between">
 						<span class="gdc-kpi-label">WP-Cron</span>
@@ -178,20 +175,20 @@
 				</div>
 							<div class="gdc-card gdc-kpi">
 					<div class="gdc-row gdc-row--between">
-						<span class="gdc-kpi-label">Unique hooks</span>
-						<span class="gdc-tx-blue">
-							<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-list"></use></svg>						</span>
+						<span class="gdc-kpi-label">Overdue</span>
+						<span class="gdc-tx-amber">
+							<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-warning"></use></svg>						</span>
 					</div>
-					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm">12</span></div>
-					<div class="gdc-kpi-sub">Distinct hooks</div>
+					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm">10</span></div>
+					<div class="gdc-kpi-sub">Late events</div>
 				</div>
 							<div class="gdc-card gdc-kpi">
 					<div class="gdc-row gdc-row--between">
-						<span class="gdc-kpi-label">Next run</span>
-						<span class="gdc-tx-blue">
-							<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-play"></use></svg>						</span>
+						<span class="gdc-kpi-label">Oldest overdue</span>
+						<span class="gdc-tx-amber">
+							<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-warning"></use></svg>						</span>
 					</div>
-					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm">in 57 minutes</span></div>
+					<div class="gdc-kpi-n"><span class="gdc-stat gdc-stat--sm">1 day ago</span></div>
 					<div class="gdc-kpi-sub">2026-12-01 19:14</div>
 				</div>
 					</div>
@@ -201,12 +198,8 @@
 				{"ajaxUrl":"https:\/\/example.com\/wp-admin\/admin-ajax.php","nonce":"demo","nonceRun":"demo","nonceDelete":"demo","nonceBulk":"demo","i18n":{"running":"Running\u2026","deleting":"Deleting\u2026","deleted":"Deleted","runOk":"Triggered","error":"Error","confirmDelete":"Delete this scheduled event?","confirmBulk":"Delete all orphaned scheduled events?"}}				;</script>
 
 
-				<div class="gdc-toolbar gdc-mb-2">
-					<span class="gdc-fs-xs gdc-dim">
-						12 scheduled events					</span>
-					<a class="gdc-btn gdc-btn--surface gdc-btn--sm" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=cron&#038;cron_csv=1&#038;_wpnonce=0e7594a532">
-						<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-cloud-download"></use></svg>						Export CSV					</a>
-				</div>
+				<div class="gdc-fs-xs gdc-dim gdc-mb-2">
+					12 scheduled events				</div>
 
 				<div class="gdc-card">
 					<div class="gdc-table-wrap">
@@ -220,13 +213,14 @@
 								</tr>
 							</thead>
 							<tbody>
-																										<tr class=""
+																										<tr class="gdc-cron-overdue"
 										data-hook="wp_privacy_delete_old_export_files"
 										data-ts="1796152474">
 										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 57 minutes											</span>
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												1 day ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 19:14:34</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -269,13 +263,14 @@
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
 									</tr>
-																										<tr class=""
+																										<tr class="gdc-cron-overdue"
 										data-hook="recovery_mode_clean_expired_keys"
 										data-ts="1796156074">
 										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 2 hours											</span>
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												1 day ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 20:14:34</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -318,13 +313,14 @@
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
 									</tr>
-																										<tr class=""
+																										<tr class="gdc-cron-overdue"
 										data-hook="wp_version_check"
 										data-ts="1796159664">
 										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 3 hours											</span>
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												1 day ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 21:14:24</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -367,13 +363,14 @@
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
 									</tr>
-																										<tr class=""
+																										<tr class="gdc-cron-overdue"
 										data-hook="wp_update_plugins"
 										data-ts="1796161464">
 										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 3 hours											</span>
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												1 day ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 21:44:24</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -416,13 +413,14 @@
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
 									</tr>
-																										<tr class=""
+																										<tr class="gdc-cron-overdue"
 										data-hook="wp_update_themes"
 										data-ts="1796163264">
 										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 4 hours											</span>
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												1 day ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 22:14:24</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -465,13 +463,14 @@
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
 									</tr>
-																										<tr class=""
+																										<tr class="gdc-cron-overdue"
 										data-hook="wp_scheduled_delete"
 										data-ts="1796164275">
 										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 4 hours											</span>
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												24 hours ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 22:31:15</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -514,13 +513,14 @@
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
 									</tr>
-																										<tr class=""
+																										<tr class="gdc-cron-overdue"
 										data-hook="delete_expired_transients"
 										data-ts="1796164275">
 										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 4 hours											</span>
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												24 hours ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 22:31:15</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -563,13 +563,14 @@
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
 									</tr>
-																										<tr class=""
+																										<tr class="gdc-cron-overdue"
 										data-hook="wp_update_user_counts"
 										data-ts="1796164275">
 										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 4 hours											</span>
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												24 hours ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 22:31:15</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -612,13 +613,14 @@
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
 									</tr>
-																										<tr class=""
+																										<tr class="gdc-cron-overdue"
 										data-hook="wp_scheduled_auto_draft_delete"
 										data-ts="1796164277">
 										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 4 hours											</span>
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												24 hours ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 22:31:17</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -661,13 +663,14 @@
 												<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-trash"></use></svg>											</button>
 										</td>
 									</tr>
-																										<tr class=""
+																										<tr class="gdc-cron-overdue"
 										data-hook="wp_privacy_personal_data_cleanup_requests"
 										data-ts="1796167909">
 										<td class="gdc-col-when">
-											<span class="gdc-fw-semibold ">
-												in 5 hours											</span>
+											<span class="gdc-fw-semibold gdc-tx-amber">
+												23 hours ago											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-01 23:31:49</div>
+																							<span class="gdc-chip gdc-chip--amber">overdue</span>
 																					</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -715,7 +718,7 @@
 										data-ts="1796254133">
 										<td class="gdc-col-when">
 											<span class="gdc-fw-semibold ">
-												in 1 day											</span>
+												in 1 hour											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-02 23:28:53</div>
 																					</td>
 										<td class="gdc-col-hook">
@@ -764,7 +767,7 @@
 										data-ts="1796501674">
 										<td class="gdc-col-when">
 											<span class="gdc-fw-semibold ">
-												in 4 days											</span>
+												in 3 days											</span>
 											<div class="gdc-fs-2xs gdc-dim gdc-mono">2026-12-05 20:14:34</div>
 																					</td>
 										<td class="gdc-col-hook">

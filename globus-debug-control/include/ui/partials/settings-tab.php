@@ -9,7 +9,6 @@
  * - $gdc_log_exists      Whether the log file exists.
  * - $gdc_log_size        Log file size in bytes.
  * - $gdc_mu_installed    Whether the mu-plugin dropin is installed.
- * - $gdc_is_api          Whether the current request runs in an API context.
  *
  * @package GlobusDebugControl
  */
@@ -54,17 +53,21 @@ $gdc_field   = $gdc_opt . '[';
 
 					<div class="gdc-card gdc-card-pad" id="gdc-setting-enabled">
 						<div class="gdc-section-head">
-							<h2 class="gdc-section-title gdc-card-title"><?php esc_html_e( 'Plugin status', 'globus-debug-control' ); ?></h2>
-							<?php echo GDC_UI::chip( ! empty( $gdc_opts['enabled'] ) ? __( 'Active', 'globus-debug-control' ) : __( 'Paused', 'globus-debug-control' ), ! empty( $gdc_opts['enabled'] ) ? 'green' : 'amber' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+							<h2 class="gdc-section-title gdc-card-title"><?php esc_html_e( 'Error handling', 'globus-debug-control' ); ?></h2>
+							<?php echo GDC_UI::chip( ! empty( $gdc_opts['enabled'] ) ? __( 'GLOBUS control', 'globus-debug-control' ) : __( 'WordPress default', 'globus-debug-control' ), ! empty( $gdc_opts['enabled'] ) ? 'green' : 'amber' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
 						</div>
 
 						<?php
 						echo GDC_UI::switch_row(
 							$gdc_field . 'enabled]',
 							! empty( $gdc_opts['enabled'] ),
-							__( 'Enable debug control', 'globus-debug-control' ),
-							__( 'When disabled, the plugin does not change PHP or WordPress behaviour.', 'globus-debug-control' ),
-							array( 'id' => 'gdc-opt-enabled' )
+							__( 'GLOBUS error handling', 'globus-debug-control' ),
+							__( 'When off, WordPress defaults apply: no filtering, no plugin log and no display override.', 'globus-debug-control' ),
+							array(
+								'id'    => 'gdc-opt-enabled',
+								'help'  => __( 'The plugin stays active in WordPress. This only chooses whether its filtering, logging and display rules are applied.', 'globus-debug-control' ),
+								'color' => 'green',
+							)
 						); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
 						?>
 
@@ -309,36 +312,6 @@ $gdc_field   = $gdc_opt . '[';
 						?>
 						<div class="gdc-divider gdc-fs-xs">
 							<?php echo GDC_UI::kv( __( 'Dropin file', 'globus-debug-control' ), '<code>' . esc_html( 'gdc-early-loader.php' ) . '</code> &middot; <code>wp-content/mu-plugins/</code>', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
-						</div>
-					</div>
-				</div>
-
-				<div class="gdc-card gdc-card-pad" id="gdc-setting-system">
-					<div class="gdc-section-head">
-						<h2 class="gdc-section-title gdc-card-title"><?php esc_html_e( 'System information', 'globus-debug-control' ); ?></h2>
-						<?php echo GDC_UI::chip( $gdc_is_api ? __( 'API context', 'globus-debug-control' ) : __( 'Normal request', 'globus-debug-control' ), $gdc_is_api ? 'amber' : 'blue' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
-					</div>
-
-					<div class="gdc-grid gdc-grid--2">
-						<div class="gdc-col gdc-g-2">
-							<?php
-							echo GDC_UI::kv( __( 'Plugin version', 'globus-debug-control' ), esc_html( (string) $gdc_version ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
-							echo GDC_UI::kv( __( 'PHP version', 'globus-debug-control' ), esc_html( PHP_VERSION ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
-							echo GDC_UI::kv( 'WP_DEBUG', GDC_UI::bool_text( defined( 'WP_DEBUG' ) && WP_DEBUG ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
-							echo GDC_UI::kv( 'WP_DEBUG_DISPLAY', GDC_UI::bool_text( defined( 'WP_DEBUG_DISPLAY' ) && WP_DEBUG_DISPLAY ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
-							echo GDC_UI::kv( 'WP_DEBUG_LOG', GDC_UI::bool_text( GDC_WpConfig_Debug::is_wp_debug_log_on() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
-							?>
-						</div>
-						<div class="gdc-col gdc-g-2">
-							<?php
-							// phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,PluginCheck.CodeAnalysis.PHPErrorReporting.DirectErrorReportingCall -- Read-only diagnostic display, not a runtime change.
-							$gdc_error_level = error_reporting();
-							echo GDC_UI::kv( __( 'error_reporting', 'globus-debug-control' ), esc_html( (string) $gdc_error_level ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
-							echo GDC_UI::kv( 'display_errors', '<code>' . esc_html( (string) ini_get( 'display_errors' ) ) . '</code>', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
-							echo GDC_UI::kv( 'log_errors', '<code>' . esc_html( (string) ini_get( 'log_errors' ) ) . '</code>', true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
-							echo GDC_UI::kv( __( 'MU dropin', 'globus-debug-control' ), GDC_UI::bool_text( $gdc_mu_installed, $gdc_mu_installed ? __( 'Installed', 'globus-debug-control' ) : __( 'Not installed', 'globus-debug-control' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
-							echo GDC_UI::kv( __( 'Log file', 'globus-debug-control' ), '' !== $gdc_log_path ? '<code>' . esc_html( $gdc_log_path ) . '</code>' : esc_html__( 'Not configured', 'globus-debug-control' ), true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
-							?>
 						</div>
 					</div>
 				</div>

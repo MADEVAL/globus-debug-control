@@ -136,32 +136,129 @@
 }
 
 /* ------------------------------------------------------------
-   Log filters: search, severity, date range
+   Log workbench: one compact action header + one filter bar
    ------------------------------------------------------------ */
-.gdc-log-filters {
+.gdc-workbench { overflow: visible; }
+
+.gdc-workbench-head {
 	display: flex;
-	align-items: flex-end;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--gdc-sp-3);
+	flex-wrap: wrap;
+	padding: var(--gdc-sp-3) var(--gdc-card-pad);
+}
+
+.gdc-workbench-meta {
+	display: flex;
+	align-items: center;
+	gap: var(--gdc-sp-2);
+	flex-wrap: wrap;
+	min-width: 0;
+	font-size: var(--gdc-fs-xs);
+	color: var(--gdc-tx2);
+}
+
+.gdc-workbench-meta code {
+	font-family: var(--gdc-mono);
+	font-size: var(--gdc-fs-2xs);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 46vw;
+}
+
+.gdc-workbench-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--gdc-sp-2);
+	flex-wrap: wrap;
+}
+
+.gdc-filterbar {
+	display: flex;
+	align-items: center;
 	gap: var(--gdc-sp-2);
 	flex-wrap: wrap;
 	width: 100%;
+	padding: var(--gdc-sp-3) var(--gdc-card-pad);
+	background: var(--gdc-s2);
+	border-top: 1px solid var(--gdc-line);
 }
 
-.gdc-log-filter {
+.gdc-filterbar-search {
+	position: relative;
 	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	min-width: 0;
+	align-items: center;
+	flex: 1 1 280px;
+	min-width: 210px;
 }
 
-.gdc-log-filter .gdc-input { width: auto; }
-.gdc-log-filter-query .gdc-input { width: min(320px, 100%); }
-.gdc-log-filter input[type="date"] { min-width: 145px; }
+.gdc-filterbar-search .gdc-ico {
+	position: absolute;
+	left: var(--gdc-sp-2h);
+	color: var(--gdc-tx3);
+	pointer-events: none;
+}
 
-.gdc-log-filter-group {
-	align-self: flex-end;
-	padding-bottom: 7px;
+.gdc-filterbar-search .gdc-input { width: 100%; padding-left: var(--gdc-sp-7); }
+
+.gdc-filterbar > input.gdc-input,
+.gdc-filterbar > select.gdc-input {
+	width: auto;
+	flex: 0 0 auto;
+}
+
+.gdc-filterbar > select.gdc-input { min-width: 170px; }
+.gdc-filterbar > input[type="date"] { min-width: 150px; }
+
+.gdc-filterbar-date {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--gdc-sp-1h);
+	flex: 0 0 auto;
+}
+
+.gdc-filterbar-date > span {
+	font-size: var(--gdc-fs-2xs);
+	color: var(--gdc-tx3);
+}
+
+.gdc-filterbar-date > input.gdc-input { width: auto; }
+.gdc-filterbar-date input[type="date"] { min-width: 150px; }
+
+.gdc-filterbar-check {
+	height: var(--gdc-control-h);
+	padding: 0;
 	white-space: nowrap;
+	gap: var(--gdc-sp-2);
 }
+
+.gdc-filterbar .gdc-btn { flex: 0 0 auto; }
+
+/* Tools menu inside the log workbench header. */
+.gdc-log-tools .gdc-drop-menu {
+	width: min(340px, 92vw);
+	padding: var(--gdc-sp-3);
+}
+
+.gdc-log-tools .gdc-drop-trigger[aria-expanded="true"] {
+	background: var(--gdc-s3);
+	color: var(--gdc-tx);
+}
+
+.gdc-log-tool-section { display: flex; flex-direction: column; gap: var(--gdc-sp-2); }
+.gdc-log-tool-title {
+	font-size: var(--gdc-fs-2xs);
+	font-weight: var(--gdc-fw-bold);
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	color: var(--gdc-tx3);
+}
+.gdc-log-tool-row { display: flex; align-items: center; gap: var(--gdc-sp-2); }
+.gdc-log-tool-row .gdc-input { flex: 1; width: auto; }
+.gdc-log-tool-sep { border-top: 1px solid var(--gdc-line); margin: var(--gdc-sp-1h) 0; }
+.gdc-log-tool-hint { font-size: var(--gdc-fs-2xs); color: var(--gdc-tx3); line-height: 1.4; }
 
 /* Frame toolbar sits on top of the console. */
 .gdc-console-bar {
@@ -353,6 +450,16 @@
 /* ------------------------------------------------------------
    Cron table
    ------------------------------------------------------------ */
+.gdc-cron-summary--fit { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+@media (max-width: 760px) {
+	.gdc-cron-summary--fit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+	.gdc-cron-summary--fit { grid-template-columns: minmax(0, 1fr); }
+}
+
 .gdc-cron-callbacks { margin: var(--gdc-sp-1) 0 0; padding-left: var(--gdc-sp-4h); }
 .gdc-cron-callbacks li { margin: 0; }
 .gdc-cron-callbacks code { font-size: var(--gdc-fs-2xs); color: var(--gdc-tx2); }

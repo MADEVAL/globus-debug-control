@@ -130,7 +130,7 @@ final class GDC_UI {
 		return array(
 			'overview'   => array(
 				'label' => __( 'Overview', 'globus-debug-control' ),
-				'desc'  => __( 'Health, log and diagnostics at a glance.', 'globus-debug-control' ),
+				'desc'  => __( 'Debug readiness, log and diagnostics at a glance.', 'globus-debug-control' ),
 				'icon'  => 'gauge',
 				'group' => 'overview',
 				'slug'  => 'globus-debug-control',
@@ -264,7 +264,6 @@ final class GDC_UI {
 			'gdc-setting-bodyclass' => array( __( 'php-error body class', 'globus-debug-control' ), 'code' ),
 			'gdc-setting-api'       => array( __( 'API contexts', 'globus-debug-control' ), 'server' ),
 			'gdc-setting-mu'        => array( __( 'Early error interception', 'globus-debug-control' ), 'bolt' ),
-			'gdc-setting-system'    => array( __( 'System information', 'globus-debug-control' ), 'system' ),
 		);
 
 		foreach ( $anchors as $anchor => $meta ) {
@@ -273,6 +272,21 @@ final class GDC_UI {
 				'g' => __( 'Settings', 'globus-debug-control' ),
 				'i' => $meta[1],
 				'u' => self::module_url( 'settings' ) . '#' . $anchor,
+				'k' => '',
+			);
+		}
+
+		$overview_anchors = array(
+			'gdc-health'     => array( __( 'Debug readiness', 'globus-debug-control' ), 'gauge' ),
+			'gdc-systeminfo' => array( __( 'System information', 'globus-debug-control' ), 'system' ),
+		);
+
+		foreach ( $overview_anchors as $anchor => $meta ) {
+			$index[] = array(
+				't' => $meta[0],
+				'g' => __( 'Overview', 'globus-debug-control' ),
+				'i' => $meta[1],
+				'u' => self::page_url() . '#' . $anchor,
 				'k' => '',
 			);
 		}
@@ -301,6 +315,34 @@ final class GDC_UI {
 	 */
 	public static function te( string $text ): string {
 		return esc_html( $text );
+	}
+
+	/**
+	 * Header chip for the current WP_DEBUG state.
+	 *
+	 * WP_DEBUG on is the plugin's working mode, so it is green. Off is a
+	 * neutral grey state, not an error. The chip links to the WP_DEBUG screen.
+	 *
+	 * @param bool   $on  Whether WP_DEBUG is enabled.
+	 * @param string $url Optional WP_DEBUG screen URL.
+	 * @return string
+	 */
+	public static function wp_debug_chip( bool $on, string $url = '' ): string {
+		$label = $on ? 'WP_DEBUG ON' : 'WP_DEBUG OFF';
+		$class = $on ? 'gdc-chip--green' : 'gdc-chip--neutral';
+		$dot   = $on ? '' : 'gdc-dot--grey';
+		$title = $on
+			? __( 'WP_DEBUG is on: PHP reports errors. Open the WP_DEBUG screen.', 'globus-debug-control' )
+			: __( 'WP_DEBUG is off: PHP does not report errors. Open the WP_DEBUG screen.', 'globus-debug-control' );
+
+		$inner = '<span class="gdc-dot ' . esc_attr( $dot ) . '"></span>' . esc_html( $label );
+		$attr  = ' class="gdc-chip ' . esc_attr( $class ) . ( '' !== $url ? ' gdc-chip--link' : '' ) . '" title="' . esc_attr( $title ) . '"';
+
+		if ( '' !== $url ) {
+			return '<a' . $attr . ' href="' . esc_url( $url ) . '">' . $inner . '</a>';
+		}
+
+		return '<span' . $attr . '>' . $inner . '</span>';
 	}
 
 	/**
@@ -437,6 +479,27 @@ final class GDC_UI {
 	}
 
 	/**
+	 * Prominent quick-action card used on the Overview screen.
+	 *
+	 * @param string $url   Destination URL.
+	 * @param string $icon  Icon name without the gdc-i- prefix.
+	 * @param string $title Card title.
+	 * @param string $desc  Short description.
+	 * @return string
+	 */
+	public static function action_card( string $url, string $icon, string $title, string $desc = '' ): string {
+		$html  = '<a class="gdc-quick" href="' . esc_url( $url ) . '">';
+		$html .= '<span class="gdc-quick-ic">' . self::icon( $icon, 'gdc-ico--md' ) . '</span>';
+		$html .= '<span class="gdc-quick-body"><span class="gdc-quick-title">' . esc_html( $title ) . '</span>';
+		if ( '' !== $desc ) {
+			$html .= '<span class="gdc-quick-desc">' . esc_html( $desc ) . '</span>';
+		}
+		$html .= '</span>' . self::icon( 'arrowR', 'gdc-ico--xs gdc-quick-arrow' ) . '</a>';
+
+		return $html;
+	}
+
+	/**
 	 * Empty state block.
 	 *
 	 * @param string $text Message.
@@ -505,24 +568,26 @@ final class GDC_UI {
 	/**
 	 * Returns the score caption for a 0-100 score.
 	 *
+	 * The score measures debug readiness, not site security or uptime.
+	 *
 	 * @param int $score 0-100.
 	 * @return string
 	 */
 	public static function score_label( int $score ): string {
 		if ( $score >= 90 ) {
-			return __( 'Secure', 'globus-debug-control' );
+			return __( 'Ready', 'globus-debug-control' );
 		}
 		if ( $score >= 70 ) {
-			return __( 'Strong', 'globus-debug-control' );
+			return __( 'Almost ready', 'globus-debug-control' );
 		}
 		if ( $score >= 50 ) {
-			return __( 'Moderate', 'globus-debug-control' );
+			return __( 'Needs work', 'globus-debug-control' );
 		}
 		if ( $score >= 30 ) {
-			return __( 'Weak', 'globus-debug-control' );
+			return __( 'Incomplete', 'globus-debug-control' );
 		}
 
-		return __( 'Critical', 'globus-debug-control' );
+		return __( 'Not set', 'globus-debug-control' );
 	}
 
 	/**

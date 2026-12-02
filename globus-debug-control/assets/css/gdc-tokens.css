@@ -117,6 +117,9 @@
 	--gdc-t-mid: .18s;
 
 	/* -- component sizes -- */
+	--gdc-control-h: 34px;
+	--gdc-control-h-sm: 28px;
+	--gdc-control-pad-x: var(--gdc-sp-3);
 	--gdc-toggle-w: 42px;
 	--gdc-toggle-h: 24px;
 	--gdc-toggle-r: 13px;

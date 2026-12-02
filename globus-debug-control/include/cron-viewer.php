@@ -45,6 +45,24 @@ final class GDC_Cron_Viewer {
 	}
 
 	/**
+	 * Returns the CSV export button for the shared page header.
+	 *
+	 * Export sits next to Settings instead of floating above the table.
+	 *
+	 * @return string Escaped button markup, or an empty string when there is nothing to export.
+	 */
+	public static function page_actions(): string {
+		if ( empty( self::get_cron_events() ) ) {
+			return '';
+		}
+
+		return '<a class="gdc-btn gdc-btn--surface" href="' . esc_url( self::csv_url() ) . '">'
+			. GDC_UI::icon( 'cloud-download' )
+			. esc_html__( 'Export CSV', 'globus-debug-control' )
+			. '</a>';
+	}
+
+	/**
 	 * Builds a CSV document from cron events.
 	 *
 	 * @param array<int, array<string, mixed>> $events Output of get_cron_events().
@@ -177,22 +195,16 @@ final class GDC_Cron_Viewer {
 					</div>
 				<?php endif; ?>
 
-				<div class="gdc-toolbar gdc-mb-2">
-					<span class="gdc-fs-xs gdc-dim">
-						<?php
-						echo esc_html(
-							sprintf(
-								/* translators: %s: number of scheduled cron events */
-								_n( '%s scheduled event', '%s scheduled events', count( $crons ), 'globus-debug-control' ),
-								number_format_i18n( count( $crons ) )
-							)
-						);
-						?>
-					</span>
-					<a class="gdc-btn gdc-btn--surface gdc-btn--sm" href="<?php echo esc_url( self::csv_url() ); ?>">
-						<?php echo GDC_UI::icon( 'cloud-download', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-						<?php esc_html_e( 'Export CSV', 'globus-debug-control' ); ?>
-					</a>
+				<div class="gdc-fs-xs gdc-dim gdc-mb-2">
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: number of scheduled cron events */
+							_n( '%s scheduled event', '%s scheduled events', count( $crons ), 'globus-debug-control' ),
+							number_format_i18n( count( $crons ) )
+						)
+					);
+					?>
 				</div>
 
 				<div class="gdc-card">
@@ -333,14 +345,6 @@ final class GDC_Cron_Viewer {
 			'tone'  => 'blue',
 		);
 
-		$cards[] = array(
-			'label' => __( 'Unique hooks', 'globus-debug-control' ),
-			'value' => number_format_i18n( (int) $summary['unique_hooks'] ),
-			'sub'   => __( 'Distinct hooks', 'globus-debug-control' ),
-			'icon'  => 'list',
-			'tone'  => 'blue',
-		);
-
 		if ( $summary['overdue'] > 0 ) {
 			$cards[] = array(
 				'label' => __( 'Overdue', 'globus-debug-control' ),
@@ -384,7 +388,7 @@ final class GDC_Cron_Viewer {
 			);
 		}
 		?>
-		<div class="gdc-cron-summary gdc-grid gdc-grid--4 gdc-mb-3h">
+		<div class="gdc-cron-summary gdc-grid gdc-cron-summary--fit gdc-mb-3h">
 			<?php foreach ( $cards as $card ) : ?>
 				<div class="gdc-card gdc-kpi">
 					<div class="gdc-row gdc-row--between">

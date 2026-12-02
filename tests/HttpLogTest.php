@@ -289,6 +289,17 @@ final class HttpLogTest extends WordPressTestCase {
 		$this->assertStringContainsString('Start capturing', $html);
 	}
 
+	public function testRenderUsesBalancedSummaryGrid(): void {
+		ob_start();
+		\GDC_Http_Log::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString( 'gdc-grid gdc-grid--2', $html );
+		$this->assertStringContainsString( 'gdc-workbench', $html );
+		$this->assertStringContainsString( 'gdc-filterbar', $html );
+		$this->assertStringNotContainsString( 'gdc-grid--auto', $html );
+	}
+
 	public function testRenderShowsTableWhenLogHasEntries(): void {
 		$GLOBALS['gdc_test_state']['transients']['gdc_http_log'] = [
 			['ts' => time(), 'method' => 'GET', 'url' => 'https://api.example.com', 'status' => 200, 'error' => ''],
@@ -583,17 +594,21 @@ final class HttpLogTest extends WordPressTestCase {
 		$this->assertStringContainsString('Reset filters', $html);
 	}
 
-	public function testRenderShowsCsvLinkWithActiveFilters(): void {
+	public function testPageActionsShowCsvLinkWithActiveFilters(): void {
 		$GLOBALS['gdc_test_state']['transients']['gdc_http_log'] = $this->sample_entries();
 		$_GET['httpstatus'] = '4xx';
 
-		ob_start();
-		\GDC_Http_Log::render();
-		$html = ob_get_clean();
+		$actions = \GDC_Http_Log::page_actions();
 
-		$this->assertStringContainsString('http_csv=1', $html);
-		$this->assertStringContainsString('Export CSV', $html);
-		$this->assertStringContainsString('httpstatus=4xx', $html);
+		$this->assertStringContainsString('http_csv=1', $actions);
+		$this->assertStringContainsString('Export CSV', $actions);
+		$this->assertStringContainsString('httpstatus=4xx', $actions);
+
+		unset( $_GET['httpstatus'] );
+	}
+
+	public function testPageActionsHideCsvLinkWithoutEntries(): void {
+		$this->assertSame('', \GDC_Http_Log::page_actions());
 	}
 
 	public function testRenderShowsConfiguredLimitInToolbar(): void {

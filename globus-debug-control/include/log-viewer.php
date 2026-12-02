@@ -237,6 +237,24 @@ final class GDC_Log_Viewer {
 	}
 
 	/**
+	 * Returns the CSV export button for the shared page header.
+	 *
+	 * @return string Escaped button markup, or an empty string when the log is missing or empty.
+	 */
+	public static function page_actions(): string {
+		$path = self::get_log_path();
+
+		if ( ! is_file( $path ) || (int) @filesize( $path ) <= 0 ) {
+			return '';
+		}
+
+		return '<a class="gdc-btn gdc-btn--surface" href="' . esc_url( self::csv_url( self::get_request_filters() ) ) . '">'
+			. GDC_UI::icon( 'cloud-download' )
+			. esc_html__( 'Export CSV', 'globus-debug-control' )
+			. '</a>';
+	}
+
+	/**
 	 * Builds a CSV document from log lines.
 	 *
 	 * @param string[] $lines Log lines.
@@ -840,12 +858,12 @@ final class GDC_Log_Viewer {
 			?>
 							;</script>
 
-			<div class="gdc-card gdc-mb-3h gdc-log-toolbar">
-				<div class="gdc-card-pad gdc-toolbar gdc-mb-0">
-					<div class="gdc-console-meta">
+			<div class="gdc-card gdc-mb-3h gdc-workbench gdc-log-workbench">
+				<div class="gdc-workbench-head">
+					<div class="gdc-workbench-meta">
 						<?php if ( $exists ) : ?>
 							<code title="<?php echo esc_attr( $path ); ?>"><?php echo esc_html( $path ); ?></code>
-							<button type="button" class="gdc-btn gdc-btn--sm gdc-btn--icon" data-gdc-copy="<?php echo esc_attr( $path ); ?>" aria-label="<?php esc_attr_e( 'Copy log path', 'globus-debug-control' ); ?>" title="<?php esc_attr_e( 'Copy log path', 'globus-debug-control' ); ?>">
+							<button type="button" class="gdc-btn gdc-btn--icon" data-gdc-copy="<?php echo esc_attr( $path ); ?>" aria-label="<?php esc_attr_e( 'Copy log path', 'globus-debug-control' ); ?>" title="<?php esc_attr_e( 'Copy log path', 'globus-debug-control' ); ?>">
 								<?php echo GDC_UI::icon( 'copy', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 							</button>
 							<span class="gdc-chip"><?php echo esc_html( size_format( (int) $size ) ); ?></span>
@@ -885,12 +903,26 @@ final class GDC_Log_Viewer {
 						<?php endif; ?>
 					</div>
 
-					<?php if ( $exists && $size > 0 ) : ?>
-						<div class="gdc-console-actions">
+					<div class="gdc-workbench-actions">
+						<?php if ( $exists && $size > 0 ) : ?>
 							<label class="gdc-check gdc-log-wrap-label">
 								<input type="checkbox" id="gdc-log-wrap-toggle">
 								<?php esc_html_e( 'Word wrap', 'globus-debug-control' ); ?>
 							</label>
+						<?php endif; ?>
+
+						<button
+							type="button"
+							id="gdc-live-toggle"
+							class="gdc-btn gdc-btn--surface"
+							<?php disabled( $refresh_interval < 1 ); ?>
+							title="<?php echo esc_attr( $refresh_interval < 1 ? __( 'Auto-refresh is off. Set an interval on the Settings screen.', 'globus-debug-control' ) : __( 'Auto-refresh when the log file changes', 'globus-debug-control' ) ); ?>"
+						>
+							<?php echo GDC_UI::icon( 'refresh', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+							<?php esc_html_e( 'Live tail', 'globus-debug-control' ); ?>
+						</button>
+
+						<?php if ( $exists && $size > 0 ) : ?>
 							<a href="
 							<?php
 							echo esc_url(
@@ -904,146 +936,126 @@ final class GDC_Log_Viewer {
 								<?php echo GDC_UI::icon( 'cloud-download', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 								<?php esc_html_e( 'Download', 'globus-debug-control' ); ?>
 							</a>
+						<?php endif; ?>
+
+						<div class="gdc-drop gdc-log-tools">
+							<button type="button" class="gdc-btn gdc-btn--ghost gdc-drop-trigger" aria-expanded="false" aria-haspopup="true">
+								<?php echo GDC_UI::icon( 'sliders', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+								<?php esc_html_e( 'Tools', 'globus-debug-control' ); ?>
+								<?php echo GDC_UI::icon( 'chevron', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+							</button>
+							<div class="gdc-drop-menu gdc-drop-menu--wide" hidden>
+								<div class="gdc-log-tool-section">
+									<div class="gdc-log-tool-title"><?php esc_html_e( 'Test error', 'globus-debug-control' ); ?></div>
+									<div class="gdc-log-tool-row">
+										<select id="gdc-error-type" class="gdc-input" aria-label="<?php esc_attr_e( 'Test error type', 'globus-debug-control' ); ?>" <?php disabled( ! $can_generate ); ?>>
+											<?php foreach ( $error_type_options as $val => $label ) : ?>
+												<?php $gdc_is_suppressed = in_array( $val, $suppressed_types, true ); ?>
+												<option value="<?php echo esc_attr( $val ); ?>" <?php disabled( $gdc_is_suppressed ); ?>><?php echo esc_html( $gdc_is_suppressed ? $label . ' - suppressed' : $label ); ?></option>
+											<?php endforeach; ?>
+										</select>
+										<button type="button" id="gdc-generate-error" class="gdc-btn gdc-btn--surface" <?php disabled( ! $can_generate ); ?> <?php echo $can_generate ? '' : 'title="' . esc_attr__( 'Enable WP_DEBUG and error logging first.', 'globus-debug-control' ) . '"'; ?>>
+											<?php echo GDC_UI::icon( 'bolt', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+											<?php esc_html_e( 'Generate', 'globus-debug-control' ); ?>
+										</button>
+									</div>
+									<?php if ( ! $can_generate ) : ?>
+										<div class="gdc-log-tool-hint"><?php esc_html_e( 'Enable WP_DEBUG and error logging first.', 'globus-debug-control' ); ?></div>
+									<?php endif; ?>
+								</div>
+
+								<?php if ( $exists && $size > 0 ) : ?>
+									<div class="gdc-log-tool-sep"></div>
+									<form method="post">
+										<?php wp_nonce_field( self::NONCE_CLEAR ); ?>
+										<input type="hidden" name="gdc_clear_log" value="1">
+										<button type="submit" class="gdc-btn gdc-btn--danger gdc-btn--block" data-gdc-confirm="<?php esc_attr_e( 'Clear the log file?', 'globus-debug-control' ); ?>">
+											<?php echo GDC_UI::icon( 'trash', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+											<?php esc_html_e( 'Clear log', 'globus-debug-control' ); ?>
+										</button>
+									</form>
+								<?php endif; ?>
+							</div>
 						</div>
-					<?php endif; ?>
+					</div>
 				</div>
 
-				<div class="gdc-divider gdc-mb-0"></div>
+				<form method="get" class="gdc-filterbar gdc-log-filters" role="search">
+					<input type="hidden" name="page" value="globus-debug-control">
+					<input type="hidden" name="tab" value="log">
 
-				<div class="gdc-card-pad gdc-toolbar gdc-mb-0">
-					<div class="gdc-toolbar-group">
-						<span class="gdc-toolbar-label"><?php esc_html_e( 'Test error', 'globus-debug-control' ); ?></span>
-						<select id="gdc-error-type" class="gdc-input" <?php disabled( ! $can_generate ); ?>>
-							<?php foreach ( $error_type_options as $val => $label ) : ?>
-								<?php $gdc_is_suppressed = in_array( $val, $suppressed_types, true ); ?>
-								<option value="<?php echo esc_attr( $val ); ?>" <?php disabled( $gdc_is_suppressed ); ?>><?php echo esc_html( $gdc_is_suppressed ? $label . ' - suppressed' : $label ); ?></option>
-							<?php endforeach; ?>
-						</select>
-						<button type="button" id="gdc-generate-error" class="gdc-btn gdc-btn--surface" <?php disabled( ! $can_generate ); ?> <?php echo $can_generate ? '' : 'title="' . esc_attr__( 'Enable WP_DEBUG and error logging first.', 'globus-debug-control' ) . '"'; ?>>
-							<?php echo GDC_UI::icon( 'bolt', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-							<?php esc_html_e( 'Generate', 'globus-debug-control' ); ?>
-						</button>
-					</div>
-					<div class="gdc-toolbar-group">
-						<button
-							type="button"
-							id="gdc-live-toggle"
-							class="gdc-btn gdc-btn--surface"
-							<?php disabled( $refresh_interval < 1 ); ?>
-							title="<?php echo esc_attr( $refresh_interval < 1 ? __( 'Auto-refresh is off. Set an interval on the Settings screen.', 'globus-debug-control' ) : __( 'Auto-refresh when the log file changes', 'globus-debug-control' ) ); ?>"
+					<label class="gdc-filterbar-search" for="gdc-log-search">
+						<?php echo GDC_UI::icon( 'search', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+						<input
+							type="search"
+							id="gdc-log-search"
+							class="gdc-input"
+							name="<?php echo esc_attr( self::QUERY_VAR ); ?>"
+							value="<?php echo esc_attr( $filters['q'] ); ?>"
+							placeholder="<?php esc_attr_e( 'Search message, file or function', 'globus-debug-control' ); ?>"
+							aria-label="<?php esc_attr_e( 'Search log', 'globus-debug-control' ); ?>"
 						>
-							<?php echo GDC_UI::icon( 'refresh', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-							<?php esc_html_e( 'Live tail', 'globus-debug-control' ); ?>
-						</button>
-					</div>
-					<?php if ( $exists && $size > 0 ) : ?>
-						<div class="gdc-toolbar-group gdc-ml-auto">
-							<form method="post" class="gdc-inline">
-								<?php wp_nonce_field( self::NONCE_CLEAR ); ?>
-								<input type="hidden" name="gdc_clear_log" value="1">
-								<button type="submit" class="gdc-btn gdc-btn--danger" data-gdc-confirm="<?php esc_attr_e( 'Clear the log file?', 'globus-debug-control' ); ?>">
-									<?php echo GDC_UI::icon( 'trash', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-									<?php esc_html_e( 'Clear log', 'globus-debug-control' ); ?>
-								</button>
-							</form>
-						</div>
+					</label>
+
+					<select id="gdc-log-severity" class="gdc-input" name="<?php echo esc_attr( self::SEVERITY_VAR ); ?>" aria-label="<?php esc_attr_e( 'Severity', 'globus-debug-control' ); ?>" title="<?php esc_attr_e( 'Severity', 'globus-debug-control' ); ?>">
+						<?php
+						$severity_options = array(
+							'all'        => __( 'All severities', 'globus-debug-control' ),
+							'fatal'      => __( 'Fatal / parse', 'globus-debug-control' ),
+							'error'      => __( 'Errors', 'globus-debug-control' ),
+							'warning'    => __( 'Warnings', 'globus-debug-control' ),
+							'notice'     => __( 'Notices', 'globus-debug-control' ),
+							'deprecated' => __( 'Deprecated', 'globus-debug-control' ),
+							'cron'       => __( 'Cron', 'globus-debug-control' ),
+							'info'       => __( 'Info', 'globus-debug-control' ),
+						);
+
+						foreach ( $severity_options as $key => $label ) :
+							?>
+							<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['severity'], $key ); ?>><?php echo esc_html( $label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+
+					<label class="gdc-filterbar-date" for="gdc-log-from">
+						<span><?php esc_html_e( 'From', 'globus-debug-control' ); ?></span>
+						<input
+							type="date"
+							id="gdc-log-from"
+							class="gdc-input"
+							name="<?php echo esc_attr( self::FROM_VAR ); ?>"
+							value="<?php echo esc_attr( $from_value ); ?>"
+							aria-label="<?php esc_attr_e( 'From date', 'globus-debug-control' ); ?>"
+						>
+					</label>
+
+					<label class="gdc-filterbar-date" for="gdc-log-to">
+						<span><?php esc_html_e( 'To', 'globus-debug-control' ); ?></span>
+						<input
+							type="date"
+							id="gdc-log-to"
+							class="gdc-input"
+							name="<?php echo esc_attr( self::TO_VAR ); ?>"
+							value="<?php echo esc_attr( $to_value ); ?>"
+							aria-label="<?php esc_attr_e( 'To date', 'globus-debug-control' ); ?>"
+						>
+					</label>
+
+					<label class="gdc-check gdc-filterbar-check" for="gdc-log-group">
+						<input type="checkbox" id="gdc-log-group" name="<?php echo esc_attr( self::GROUP_VAR ); ?>" value="1" <?php checked( $grouped ); ?>>
+						<?php esc_html_e( 'Group identical', 'globus-debug-control' ); ?>
+					</label>
+
+					<button type="submit" class="gdc-btn gdc-btn--pri">
+						<?php echo GDC_UI::icon( 'search', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+						<?php esc_html_e( 'Filter', 'globus-debug-control' ); ?>
+					</button>
+
+					<?php if ( $has_filters || $grouped ) : ?>
+						<a class="gdc-btn gdc-btn--ghost" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
+							<?php esc_html_e( 'Reset', 'globus-debug-control' ); ?>
+						</a>
 					<?php endif; ?>
-				</div>
-
-				<div class="gdc-divider gdc-mb-0"></div>
-
-				<div class="gdc-card-pad gdc-log-filter-row">
-					<form method="get" class="gdc-log-filters" role="search">
-						<input type="hidden" name="page" value="globus-debug-control">
-						<input type="hidden" name="tab" value="log">
-
-						<label class="gdc-log-filter gdc-log-filter-query" for="gdc-log-search">
-							<span class="gdc-toolbar-label"><?php esc_html_e( 'Search', 'globus-debug-control' ); ?></span>
-							<input
-								type="search"
-								id="gdc-log-search"
-								class="gdc-input"
-								name="<?php echo esc_attr( self::QUERY_VAR ); ?>"
-								value="<?php echo esc_attr( $filters['q'] ); ?>"
-								placeholder="<?php esc_attr_e( 'Message, file or function', 'globus-debug-control' ); ?>"
-							>
-						</label>
-
-						<label class="gdc-log-filter" for="gdc-log-severity">
-							<span class="gdc-toolbar-label"><?php esc_html_e( 'Severity', 'globus-debug-control' ); ?></span>
-							<select id="gdc-log-severity" class="gdc-input" name="<?php echo esc_attr( self::SEVERITY_VAR ); ?>">
-								<?php
-								$severity_options = array(
-									'all'        => __( 'All severities', 'globus-debug-control' ),
-									'fatal'      => __( 'Fatal / parse', 'globus-debug-control' ),
-									'error'      => __( 'Errors', 'globus-debug-control' ),
-									'warning'    => __( 'Warnings', 'globus-debug-control' ),
-									'notice'     => __( 'Notices', 'globus-debug-control' ),
-									'deprecated' => __( 'Deprecated', 'globus-debug-control' ),
-									'cron'       => __( 'Cron', 'globus-debug-control' ),
-									'info'       => __( 'Info', 'globus-debug-control' ),
-								);
-
-								foreach ( $severity_options as $key => $label ) :
-									?>
-									<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $filters['severity'], $key ); ?>><?php echo esc_html( $label ); ?></option>
-								<?php endforeach; ?>
-							</select>
-						</label>
-
-						<label class="gdc-log-filter" for="gdc-log-from">
-							<span class="gdc-toolbar-label"><?php esc_html_e( 'From', 'globus-debug-control' ); ?></span>
-							<input
-								type="date"
-								id="gdc-log-from"
-								class="gdc-input"
-								name="<?php echo esc_attr( self::FROM_VAR ); ?>"
-								value="<?php echo esc_attr( $from_value ); ?>"
-							>
-						</label>
-
-						<label class="gdc-log-filter" for="gdc-log-to">
-							<span class="gdc-toolbar-label"><?php esc_html_e( 'To', 'globus-debug-control' ); ?></span>
-							<input
-								type="date"
-								id="gdc-log-to"
-								class="gdc-input"
-								name="<?php echo esc_attr( self::TO_VAR ); ?>"
-								value="<?php echo esc_attr( $to_value ); ?>"
-							>
-						</label>
-
-						<label class="gdc-check gdc-log-filter-group" for="gdc-log-group">
-							<input type="checkbox" id="gdc-log-group" name="<?php echo esc_attr( self::GROUP_VAR ); ?>" value="1" <?php checked( $grouped ); ?>>
-							<?php esc_html_e( 'Group identical lines', 'globus-debug-control' ); ?>
-						</label>
-
-						<button type="submit" class="gdc-btn gdc-btn--pri">
-							<?php echo GDC_UI::icon( 'search', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-							<?php esc_html_e( 'Filter', 'globus-debug-control' ); ?>
-						</button>
-
-						<?php if ( $has_filters || $grouped ) : ?>
-							<a class="gdc-btn gdc-btn--ghost" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
-								<?php esc_html_e( 'Reset', 'globus-debug-control' ); ?>
-							</a>
-						<?php endif; ?>
-
-						<?php if ( $total > 0 ) : ?>
-							<a class="gdc-btn gdc-btn--surface gdc-ml-auto" href="<?php echo esc_url( self::csv_url( $filters ) ); ?>">
-								<?php echo GDC_UI::icon( 'cloud-download', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-								<?php esc_html_e( 'Export CSV', 'globus-debug-control' ); ?>
-							</a>
-						<?php endif; ?>
-					</form>
-				</div>
-
-				<?php if ( ! $can_generate ) : ?>
-					<div class="gdc-log-toolbar-hint">
-						<?php echo GDC_UI::icon( 'warning', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-						<?php esc_html_e( 'Test errors are disabled because WP_DEBUG or error logging is off. Enable both to confirm that log writing works.', 'globus-debug-control' ); ?>
-					</div>
-				<?php endif; ?>
+				</form>
 			</div>
 
 			<?php
@@ -1071,44 +1083,6 @@ final class GDC_Log_Viewer {
 						</details>
 					</div>
 				</div>
-			<?php endif; ?>
-
-			<?php
-			$fatal_history = get_option( 'gdc_fatal_history', array() );
-			$fatal_history = is_array( $fatal_history ) ? array_values( array_filter( $fatal_history, 'is_array' ) ) : array();
-
-			if ( ! empty( $fatal_history ) ) :
-				?>
-				<details class="gdc-card gdc-fatal-history gdc-mb-3h">
-					<summary class="gdc-card-pad gdc-row gdc-row--between gdc-g-3 gdc-row--wrap">
-						<span class="gdc-fw-semibold"><?php esc_html_e( 'Fatal history', 'globus-debug-control' ); ?></span>
-						<?php echo GDC_UI::chip( sprintf( '%d', count( $fatal_history ) ), 'red' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
-					</summary>
-					<div class="gdc-table-wrap">
-						<table class="gdc-table gdc-fatal-history-table">
-							<thead>
-								<tr>
-									<th class="gdc-col-time"><?php esc_html_e( 'Time', 'globus-debug-control' ); ?></th>
-									<th><?php esc_html_e( 'Fatal error', 'globus-debug-control' ); ?></th>
-									<th class="gdc-col-when"><?php esc_html_e( 'Location', 'globus-debug-control' ); ?></th>
-								</tr>
-							</thead>
-							<tbody>
-								<?php foreach ( array_slice( $fatal_history, 0, 20 ) as $fatal_row ) : ?>
-									<?php
-									$row_file = isset( $fatal_row['file'] ) ? (string) $fatal_row['file'] : '';
-									$row_line = isset( $fatal_row['line'] ) ? (int) $fatal_row['line'] : 0;
-									?>
-									<tr>
-										<td class="gdc-mono gdc-fs-2xs gdc-nowrap"><?php echo esc_html( gmdate( 'Y-m-d H:i:s', (int) ( $fatal_row['ts'] ?? 0 ) ) ); ?></td>
-										<td class="gdc-mono gdc-fs-2xs"><?php echo esc_html( (string) ( $fatal_row['message'] ?? '' ) ); ?></td>
-										<td class="gdc-mono gdc-fs-2xs"><?php echo '' !== $row_file ? esc_html( $row_file . ':' . $row_line ) : '&mdash;'; ?></td>
-									</tr>
-								<?php endforeach; ?>
-							</tbody>
-						</table>
-					</div>
-				</details>
 			<?php endif; ?>
 
 			<?php if ( $exists && $size > $max_render_bytes ) : ?>
@@ -1239,6 +1213,44 @@ final class GDC_Log_Viewer {
 					endif;
 					?>
 				</div>
+			<?php endif; ?>
+
+			<?php
+			$fatal_history = get_option( 'gdc_fatal_history', array() );
+			$fatal_history = is_array( $fatal_history ) ? array_values( array_filter( $fatal_history, 'is_array' ) ) : array();
+
+			if ( ! empty( $fatal_history ) ) :
+				?>
+				<details class="gdc-card gdc-fatal-history gdc-mt-3h">
+					<summary class="gdc-card-pad gdc-row gdc-row--between gdc-g-3 gdc-row--wrap">
+						<span class="gdc-fw-semibold"><?php esc_html_e( 'Fatal history', 'globus-debug-control' ); ?></span>
+						<?php echo GDC_UI::chip( sprintf( '%d', count( $fatal_history ) ), 'red' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+					</summary>
+					<div class="gdc-table-wrap">
+						<table class="gdc-table gdc-fatal-history-table">
+							<thead>
+								<tr>
+									<th class="gdc-col-time"><?php esc_html_e( 'Time', 'globus-debug-control' ); ?></th>
+									<th><?php esc_html_e( 'Fatal error', 'globus-debug-control' ); ?></th>
+									<th class="gdc-col-when"><?php esc_html_e( 'Location', 'globus-debug-control' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( array_slice( $fatal_history, 0, 20 ) as $fatal_row ) : ?>
+									<?php
+									$row_file = isset( $fatal_row['file'] ) ? (string) $fatal_row['file'] : '';
+									$row_line = isset( $fatal_row['line'] ) ? (int) $fatal_row['line'] : 0;
+									?>
+									<tr>
+										<td class="gdc-mono gdc-fs-2xs gdc-nowrap"><?php echo esc_html( gmdate( 'Y-m-d H:i:s', (int) ( $fatal_row['ts'] ?? 0 ) ) ); ?></td>
+										<td class="gdc-mono gdc-fs-2xs"><?php echo esc_html( (string) ( $fatal_row['message'] ?? '' ) ); ?></td>
+										<td class="gdc-mono gdc-fs-2xs"><?php echo '' !== $row_file ? esc_html( $row_file . ':' . $row_line ) : '&mdash;'; ?></td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+				</details>
 			<?php endif; ?>
 
 			<div class="gdc-modal-overlay" id="gdc-context-modal" hidden>

@@ -156,7 +156,7 @@ When you need to check what debug, performance, or security constants are active
 
 == Screenshots ==
 
-1. Overview - health score, KPIs, cron load and autoload weight on one screen.
+1. Overview - debug readiness score, quick actions, system information, KPIs, cron load and autoload weight on one screen.
 2. Settings - stop drowning in debug noise: PHP error types, display mode, log file, live tail and fatal email alerts.
 3. WP_DEBUG - toggle eight debug, recovery and hardening constants without editing files.
 4. Error Log - color-coded debug.log with search, severity and date filters, grouped repeats, fatal history, source context and CSV export.

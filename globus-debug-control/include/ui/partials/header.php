@@ -23,10 +23,7 @@ $gdc_wp_debug_on = ! empty( $gdc_wp_debug_on );
 			<span class="gdc-logo-text"><?php esc_html_e( 'GLOBUS Debug Control', 'globus-debug-control' ); ?></span>
 		</a>
 		<span class="gdc-chip gdc-chip--kbd">v<?php echo esc_html( $gdc_version ); ?></span>
-		<span class="gdc-chip <?php echo $gdc_wp_debug_on ? 'gdc-chip--red' : 'gdc-chip--green'; ?>" title="<?php esc_attr_e( 'Current WP_DEBUG state', 'globus-debug-control' ); ?>">
-			<span class="gdc-dot <?php echo $gdc_wp_debug_on ? 'gdc-dot--red' : ''; ?>"></span>
-			WP_DEBUG <?php echo $gdc_wp_debug_on ? 'ON' : 'OFF'; ?>
-		</span>
+		<?php echo GDC_UI::wp_debug_chip( $gdc_wp_debug_on, GDC_UI::module_url( 'wpcfg' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
 	</div>
 
 	<button type="button" class="gdc-search" id="gdc-search" aria-label="<?php esc_attr_e( 'Open plugin search', 'globus-debug-control' ); ?>">

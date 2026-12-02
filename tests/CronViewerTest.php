@@ -1619,10 +1619,32 @@ final class CronViewerTest extends WordPressTestCase {
 		$this->assertStringContainsString('_wpnonce=', $url);
 	}
 
-	public function testRenderShowsCsvExportButton(): void {
+	public function testRenderShowsCsvExportButtonInPageHeader(): void {
 		$GLOBALS['gdc_test_state']['cron_array'] = [
 			time() + 3600 => [
 				'gdc_csv_hook' => [
+					'hash' => [ 'schedule' => 'hourly', 'interval' => 3600, 'args' => [] ],
+				],
+			],
+		];
+
+		$actions = \GDC_Cron_Viewer::page_actions();
+
+		$this->assertStringContainsString('cron_csv=1', $actions);
+		$this->assertStringContainsString('Export CSV', $actions);
+
+		ob_start();
+		\GDC_Cron_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('scheduled event', $html);
+		$this->assertStringNotContainsString('Export CSV', $html, 'Export belongs in the shared page header.');
+	}
+
+	public function testSummaryOmitsTheLeastUsefulCard(): void {
+		$GLOBALS['gdc_test_state']['cron_array'] = [
+			time() + 3600 => [
+				'gdc_summary_hook' => [
 					'hash' => [ 'schedule' => 'hourly', 'interval' => 3600, 'args' => [] ],
 				],
 			],
@@ -1632,8 +1654,15 @@ final class CronViewerTest extends WordPressTestCase {
 		\GDC_Cron_Viewer::render();
 		$html = ob_get_clean();
 
-		$this->assertStringContainsString('cron_csv=1', $html);
-		$this->assertStringContainsString('Export CSV', $html);
-		$this->assertStringContainsString('scheduled event', $html);
+		$this->assertStringContainsString( 'WP-Cron', $html );
+		$this->assertStringContainsString( 'Scheduled', $html );
+		$this->assertStringNotContainsString( 'Unique hooks', $html );
+		$this->assertStringNotContainsString( 'Distinct hooks', $html );
+	}
+
+	public function testPageActionsAreEmptyWithoutEvents(): void {
+		$GLOBALS['gdc_test_state']['cron_array'] = [];
+
+		$this->assertSame('', \GDC_Cron_Viewer::page_actions());
 	}
 }

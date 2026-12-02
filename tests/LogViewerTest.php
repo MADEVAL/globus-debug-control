@@ -188,10 +188,13 @@ final class LogViewerTest extends WordPressTestCase {
 		\GDC_Log_Viewer::render();
 		$html = ob_get_clean();
 
-		$this->assertStringContainsString('gdc-log-toolbar', $html);
+		$this->assertStringContainsString('gdc-log-workbench', $html);
+		$this->assertStringContainsString('gdc-filterbar', $html);
+		$this->assertStringContainsString('gdc-log-tools', $html);
 		$this->assertStringContainsString('gdc-generate-error', $html);
 		$this->assertStringContainsString('gdc-live-toggle', $html);
 		$this->assertStringContainsString('gdc-error-type', $html);
+		$this->assertStringNotContainsString('gdc-log-toolbar', $html);
 	}
 
 	public function testRenderEmbedsConfiguredRefreshInterval(): void {
@@ -236,7 +239,7 @@ final class LogViewerTest extends WordPressTestCase {
 		\GDC_Log_Viewer::render();
 		$html = ob_get_clean();
 
-		$this->assertStringContainsString('gdc-log-toolbar', $html);
+		$this->assertStringContainsString('gdc-log-workbench', $html);
 		$this->assertStringContainsString('gdc-generate-error', $html);
 		$this->assertStringContainsString('gdc-log-empty-state', $html);
 	}
@@ -1568,17 +1571,19 @@ final class LogViewerTest extends WordPressTestCase {
 		$this->assertStringContainsString('_wpnonce=', $url);
 	}
 
-	public function testRenderShowsCsvExportButtonWhenLogHasLines(): void {
-		$html = $this->write_log_and_render("[12-Apr-2026] PHP Warning: boom\n");
+	public function testPageActionsShowCsvExportButtonWhenLogHasLines(): void {
+		$this->write_log_and_render("[12-Apr-2026] PHP Warning: boom\n");
 
-		$this->assertStringContainsString('log_csv=1', $html);
-		$this->assertStringContainsString('Export CSV', $html);
+		$actions = \GDC_Log_Viewer::page_actions();
+
+		$this->assertStringContainsString('log_csv=1', $actions);
+		$this->assertStringContainsString('Export CSV', $actions);
 	}
 
-	public function testRenderHidesCsvExportButtonWhenLogIsEmpty(): void {
-		$html = $this->write_log_and_render('');
+	public function testPageActionsHideCsvExportButtonWhenLogIsEmpty(): void {
+		$this->write_log_and_render('');
 
-		$this->assertStringNotContainsString('log_csv=1', $html);
+		$this->assertSame('', \GDC_Log_Viewer::page_actions());
 	}
 
 	// -------------------------------------------------------------------------
@@ -1637,6 +1642,27 @@ final class LogViewerTest extends WordPressTestCase {
 
 		$this->assertStringNotContainsString('hunter2', $csv);
 		$this->assertStringContainsString('***', $csv);
+	}
+
+	public function testFatalHistoryRendersAfterTheLogConsole(): void {
+		$GLOBALS['gdc_test_state']['options']['gdc_fatal_history'] = [
+			[
+				'ts'      => time(),
+				'message' => 'Uncaught Error: demo',
+				'file'    => '/var/www/html/wp-content/a.php',
+				'line'    => 12,
+			],
+		];
+
+		$html = $this->write_log_and_render("[12-Apr-2026] PHP Warning: boom\n");
+
+		$console = strpos($html, 'id="gdc-log-wrap"');
+		$history = strpos($html, 'gdc-fatal-history');
+
+		$this->assertNotFalse($console);
+		$this->assertNotFalse($history);
+		$this->assertGreaterThan($console, $history, 'Fatal history belongs at the end of the screen.');
+		$this->assertStringContainsString('gdc-fatal-history gdc-mt-3h', $html);
 	}
 
 	private function attribute_value(string $html, string $attribute): string {

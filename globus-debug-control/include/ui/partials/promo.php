@@ -15,7 +15,7 @@ $gdc_promo_url  = 'https://wordpress.org/plugins/botblocker-security/';
 $gdc_promo_logo = GDC_ASSETS_URL . 'img/botblocker-security.webp';
 ?>
 <div class="gdc-promo">
-	<div class="gdc-promo-eyebrow"><?php esc_html_e( 'Also from BotBlocker', 'globus-debug-control' ); ?></div>
+	<div class="gdc-promo-eyebrow"><?php esc_html_e( 'Also from GLOBUS.studio', 'globus-debug-control' ); ?></div>
 	<a class="gdc-promo-logo" href="<?php echo esc_url( $gdc_promo_url ); ?>" target="_blank" rel="noopener noreferrer">
 		<img src="<?php echo esc_url( $gdc_promo_logo ); ?>" width="360" height="100" alt="<?php esc_attr_e( 'BotBlocker Security', 'globus-debug-control' ); ?>" loading="lazy" decoding="async" />
 	</a>

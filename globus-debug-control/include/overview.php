@@ -83,10 +83,21 @@ final class GDC_Overview {
 				'version'   => $mu_version,
 			),
 			'wp_config'  => array(
-				'path'         => $config_path,
-				'writable'     => $wp_config_writable,
-				'wp_debug'     => GDC_WpConfig_Debug::is_wp_debug_on(),
-				'wp_debug_log' => GDC_WpConfig_Debug::is_wp_debug_log_on(),
+				'path'             => $config_path,
+				'writable'         => $wp_config_writable,
+				'wp_debug'         => GDC_WpConfig_Debug::is_wp_debug_on(),
+				'wp_debug_log'     => GDC_WpConfig_Debug::is_wp_debug_log_on(),
+				'wp_debug_display' => defined( 'WP_DEBUG_DISPLAY' ) ? (bool) WP_DEBUG_DISPLAY : null,
+			),
+			'is_api'     => self::is_api_request(),
+			'system'     => array(
+				'server_software'    => isset( $_SERVER['SERVER_SOFTWARE'] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER['SERVER_SOFTWARE'] ) ) : '',
+				'memory_limit'       => (string) ini_get( 'memory_limit' ),
+				'max_execution_time' => (string) ini_get( 'max_execution_time' ),
+				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,PluginCheck.CodeAnalysis.PHPErrorReporting.DirectErrorReportingCall -- Read-only diagnostic display, not a runtime change.
+				'error_reporting'    => (string) error_reporting(),
+				'display_errors'     => (string) ini_get( 'display_errors' ),
+				'log_errors'         => (string) ini_get( 'log_errors' ),
 			),
 			'last_fatal' => get_option( 'gdc_last_fatal', null ),
 			'suppressed' => count( GDC_Log_Viewer::get_suppressed_types() ),
@@ -101,6 +112,27 @@ final class GDC_Overview {
 		);
 
 		return $data;
+	}
+
+	/**
+	 * Returns true when the current request is an API or CLI context.
+	 *
+	 * @return bool
+	 */
+	public static function is_api_request(): bool {
+		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+			return true;
+		}
+
+		if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+			return true;
+		}
+
+		if ( defined( 'DOING_CRON' ) && DOING_CRON ) {
+			return true;
+		}
+
+		return defined( 'WP_CLI' ) && WP_CLI;
 	}
 
 	/**
@@ -271,8 +303,8 @@ final class GDC_Overview {
 				'items' => array(
 					self::item(
 						! empty( $options['enabled'] ),
-						__( 'Debug control enabled', 'globus-debug-control' ),
-						__( 'Master switch is off.', 'globus-debug-control' ),
+						__( 'GLOBUS error handling', 'globus-debug-control' ),
+						__( 'WordPress default handling is active.', 'globus-debug-control' ),
 						array( 'tab' => 'settings' )
 					),
 					self::item(
