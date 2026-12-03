@@ -21,12 +21,15 @@ if ( ! function_exists( 'globus_debug_control_uninstall_site' ) ) {
 		delete_option( 'gdc_options' ); // Legacy key - remove if present.
 		delete_option( 'gdc_http_log_capturing' );
 		delete_option( 'gdc_http_log_lock' );
+		delete_option( 'gdc_cron_log_capturing' );
+		delete_option( 'gdc_cron_log_lock' );
 		delete_option( 'gdc_last_fatal' );
 		delete_option( 'gdc_fatal_history' );
 		delete_option( 'gdc_fatal_mail_failures' );
 		delete_option( 'gdc_fatal_mail_circuit' );
 		delete_option( 'gdc_mu_dropin_version' );
 		delete_transient( 'gdc_http_log' );
+		delete_transient( 'gdc_cron_log' );
 		delete_metadata( 'user', 0, 'gdc_log_seen_size', '', true );
 
 		global $wpdb;

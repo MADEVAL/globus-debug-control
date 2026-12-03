@@ -47,6 +47,7 @@ trait GDC_Error_Control {
 			GDC_Cron_Viewer::register_ajax_hooks();
 			GDC_Transient_Viewer::register_ajax_hooks();
 			GDC_Http_Log::register_ajax_hooks();
+			GDC_Cron_Log::register_ajax_hooks();
 		}
 
 		$opts = $this->get_options();
@@ -360,6 +361,10 @@ trait GDC_Error_Control {
 	public function reset_options(): array {
 		if ( class_exists( 'GDC_Http_Log' ) ) {
 			GDC_Http_Log::set_capturing( false );
+		}
+
+		if ( class_exists( 'GDC_Cron_Log' ) ) {
+			GDC_Cron_Log::set_capturing( false );
 		}
 
 		$current  = $this->get_options( true );

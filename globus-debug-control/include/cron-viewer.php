@@ -129,9 +129,10 @@ final class GDC_Cron_Viewer {
 	 * Outputs the complete cron-viewer HTML: summary, notices, and events table.
 	 */
 	public static function render(): void {
-		$crons   = self::get_cron_events();
-		$summary = self::get_cron_summary();
-		$notices = self::get_cron_notices( $crons, $summary );
+		$crons        = self::get_cron_events();
+		$summary      = self::get_cron_summary();
+		$notices      = self::get_cron_notices( $crons, $summary );
+		$runs_by_hook = GDC_Cron_Log::last_run_by_hook();
 		?>
 		<div class="gdc-cron-viewer">
 
@@ -236,6 +237,11 @@ final class GDC_Cron_Viewer {
 											<?php if ( $event['overdue'] ) : ?>
 												<span class="gdc-chip gdc-chip--amber"><?php esc_html_e( 'overdue', 'globus-debug-control' ); ?></span>
 											<?php endif; ?>
+											<?php
+											if ( isset( $runs_by_hook[ $event['hook'] ] ) ) {
+												echo self::last_run_badge( $runs_by_hook[ $event['hook'] ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+											}
+											?>
 										</td>
 										<td class="gdc-col-hook">
 											<div class="gdc-row gdc-g-1h gdc-row--wrap">
@@ -314,8 +320,175 @@ final class GDC_Cron_Viewer {
 					</div>
 				</div>
 			<?php endif; ?>
+
+			<?php self::render_run_log(); ?>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Renders the last-run badge shown under a scheduled event's due time.
+	 *
+	 * @param array<string, mixed> $entry Most recent run log entry for the hook.
+	 * @return string Escaped HTML.
+	 */
+	private static function last_run_badge( array $entry ): string {
+		$status = (string) ( $entry['status'] ?? 'ok' );
+		$tone   = 'ok' === $status ? 'green' : ( 'fatal' === $status ? 'red' : 'amber' );
+		$ago    = human_time_diff( (int) ( $entry['ts'] ?? time() ), time() );
+
+		return '<span class="gdc-chip gdc-chip--' . esc_attr( $tone ) . ' gdc-run-badge" title="'
+			. esc_attr__( 'Last recorded run', 'globus-debug-control' ) . '">'
+			. esc_html(
+				sprintf(
+					/* translators: 1: human time difference, 2: run status */
+					__( 'ran %1$s ago · %2$s', 'globus-debug-control' ),
+					$ago,
+					$status
+				)
+			)
+			. '</span>';
+	}
+
+	/**
+	 * Renders the captured cron run log section.
+	 */
+	private static function render_run_log(): void {
+		$capturing = GDC_Cron_Log::is_capturing();
+		$log       = GDC_Cron_Log::get_log();
+		?>
+		<script>var gdcCronLog=
+		<?php
+		echo wp_json_encode(
+			array(
+				'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+				'nonceClear'   => wp_create_nonce( 'gdc_cron_log_clear' ),
+				'nonceToggle'  => wp_create_nonce( 'gdc_cron_log_toggle' ),
+				'confirmClear' => __( 'Clear the captured cron run log?', 'globus-debug-control' ),
+			)
+		);
+		?>
+		;</script>
+
+		<div class="gdc-cron-runs gdc-mt-3h">
+			<div class="gdc-card gdc-card-pad gdc-mb-3h gdc-workbench">
+				<div class="gdc-section-head gdc-mb-0">
+					<h2 class="gdc-section-title gdc-card-title"><?php esc_html_e( 'Cron run log', 'globus-debug-control' ); ?></h2>
+					<div class="gdc-workbench-actions">
+						<?php echo GDC_UI::status_chip( $capturing, __( 'Recording', 'globus-debug-control' ), __( 'Paused', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+						<button type="button" id="gdc-cron-log-toggle" class="gdc-btn <?php echo $capturing ? 'gdc-btn--surface' : 'gdc-btn--pri'; ?>" data-capturing="<?php echo $capturing ? '1' : '0'; ?>">
+							<?php echo GDC_UI::icon( $capturing ? 'stop' : 'play', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+							<?php echo $capturing ? esc_html__( 'Stop recording', 'globus-debug-control' ) : esc_html__( 'Start recording', 'globus-debug-control' ); ?>
+						</button>
+						<?php if ( ! empty( $log ) ) : ?>
+							<button type="button" id="gdc-cron-log-clear" class="gdc-btn gdc-btn--danger">
+								<?php echo GDC_UI::icon( 'trash', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+								<?php esc_html_e( 'Clear log', 'globus-debug-control' ); ?>
+							</button>
+						<?php endif; ?>
+					</div>
+				</div>
+				<p class="gdc-field-desc">
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: maximum number of runs kept */
+							__( 'Duration, fatal errors and the HTTP and mail calls of each event. Stored in a transient and capped at %s runs.', 'globus-debug-control' ),
+							number_format_i18n( GDC_Cron_Log::max_entries() )
+						)
+					);
+					?>
+				</p>
+			</div>
+
+			<?php if ( empty( $log ) ) : ?>
+				<div class="gdc-empty-state">
+					<?php
+					$gdc_empty = $capturing
+						? __( 'No cron runs recorded yet. Runs appear after the next WP-Cron execution, or when you trigger an event with the Run now button.', 'globus-debug-control' )
+						: __( 'Run logging is paused. Start recording to capture duration, errors, HTTP and mail for each event.', 'globus-debug-control' );
+
+					echo GDC_UI::empty_state( $gdc_empty, 'clock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+					?>
+				</div>
+			<?php else : ?>
+				<div class="gdc-card">
+					<div class="gdc-table-wrap">
+						<table class="gdc-table gdc-runs-table">
+							<thead>
+								<tr>
+									<th class="gdc-col-time"><?php esc_html_e( 'Time', 'globus-debug-control' ); ?></th>
+									<th><?php esc_html_e( 'Event', 'globus-debug-control' ); ?></th>
+									<th class="gdc-col-duration"><?php esc_html_e( 'Duration', 'globus-debug-control' ); ?></th>
+									<th class="gdc-col-count"><?php esc_html_e( 'HTTP', 'globus-debug-control' ); ?></th>
+									<th class="gdc-col-count"><?php esc_html_e( 'Mail', 'globus-debug-control' ); ?></th>
+									<th class="gdc-col-status"><?php esc_html_e( 'Status', 'globus-debug-control' ); ?></th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php foreach ( $log as $entry ) : ?>
+									<?php
+									$gdc_status = (string) ( $entry['status'] ?? 'ok' );
+									$gdc_failed = 'ok' !== $gdc_status;
+									?>
+									<tr class="<?php echo $gdc_failed ? 'gdc-run-failed' : ''; ?>">
+										<td class="gdc-mono gdc-fs-2xs gdc-nowrap" title="<?php echo esc_attr( gmdate( 'Y-m-d H:i:s', (int) ( $entry['ts'] ?? 0 ) ) ); ?>"><?php echo esc_html( gmdate( 'H:i:s', (int) ( $entry['ts'] ?? 0 ) ) ); ?></td>
+										<td>
+											<div class="gdc-row gdc-g-1h gdc-row--wrap">
+												<code class="gdc-fs-2xs"><?php echo esc_html( (string) ( $entry['hook'] ?? '' ) ); ?></code>
+												<?php if ( 'manual' === ( $entry['source'] ?? '' ) ) : ?>
+													<?php echo GDC_UI::chip( __( 'manual', 'globus-debug-control' ), 'blue' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+												<?php endif; ?>
+											</div>
+											<?php if ( $gdc_failed && ! empty( $entry['error'] ) ) : ?>
+												<div class="gdc-run-error gdc-mono gdc-fs-2xs gdc-tx-red"><?php echo esc_html( (string) $entry['error'] ); ?></div>
+											<?php endif; ?>
+										</td>
+										<td class="gdc-mono gdc-fs-2xs gdc-nowrap"><?php echo esc_html( number_format_i18n( (float) ( $entry['duration'] ?? 0 ), 3 ) . 's' ); ?></td>
+										<td class="gdc-mono gdc-fs-2xs"><?php echo self::run_count_cell( (int) ( $entry['http'] ?? 0 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?></td>
+										<td class="gdc-mono gdc-fs-2xs"><?php echo self::run_count_cell( (int) ( $entry['mail'] ?? 0 ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?></td>
+										<td><?php echo self::run_status_chip( $gdc_status ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?></td>
+									</tr>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Returns the status chip for a run log entry.
+	 *
+	 * @param string $status 'ok', 'fatal' or 'stopped'.
+	 * @return string Escaped HTML.
+	 */
+	private static function run_status_chip( string $status ): string {
+		if ( 'ok' === $status ) {
+			return GDC_UI::chip( __( 'ok', 'globus-debug-control' ), 'green' );
+		}
+
+		if ( 'fatal' === $status ) {
+			return GDC_UI::chip( __( 'fatal', 'globus-debug-control' ), 'red' );
+		}
+
+		return GDC_UI::chip( __( 'stopped', 'globus-debug-control' ), 'amber' );
+	}
+
+	/**
+	 * Returns a run log counter cell: the number, or a muted dash for zero.
+	 *
+	 * @param int $value Counter value.
+	 * @return string Escaped HTML.
+	 */
+	private static function run_count_cell( int $value ): string {
+		if ( $value < 1 ) {
+			return '<span class="gdc-dim">&mdash;</span>';
+		}
+
+		return esc_html( (string) $value );
 	}
 
 	/**
@@ -882,7 +1055,9 @@ final class GDC_Cron_Viewer {
 			define( 'DOING_CRON', true );
 		}
 
+		GDC_Cron_Log::begin_run( $hook, 'manual' );
 		do_action_ref_array( $hook, $args ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores
+		GDC_Cron_Log::end_run( $hook );
 
 		if ( self::is_one_off_event( $hook, $timestamp, $args ) ) {
 			wp_unschedule_event( $timestamp, $hook, $args );

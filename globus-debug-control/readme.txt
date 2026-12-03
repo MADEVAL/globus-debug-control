@@ -4,7 +4,7 @@ Tags: debug, error-log, cron, wp-config, transients
 Requires at least: 5.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.6.0
+Stable tag: 2.7.0
 License: MIT
 License URI: https://opensource.org/license/mit
 
@@ -136,7 +136,7 @@ Your debug.log file can grow to hundreds of megabytes without you noticing. This
 
 = Cron Tasks =
 
-WordPress cron runs silently. When events are overdue, hooks are orphaned, or schedules are duplicated, there is no built-in way to see it. This screen lists all scheduled cron events with hook name, next run time, recurrence interval, and arguments. Summary cards show total events, overdue count, orphaned hooks, and duplicates. Overdue events are highlighted. You can run any event immediately, delete orphaned hooks directly from the table, or export the event list to CSV.
+WordPress cron runs silently. When events are overdue, hooks are orphaned, or schedules are duplicated, there is no built-in way to see it. This screen lists all scheduled cron events with hook name, next run time, recurrence interval, and arguments. Summary cards show total events, overdue count, orphaned hooks, and duplicates. Overdue events are highlighted. You can run any event immediately, delete orphaned hooks directly from the table, or export the event list to CSV. Cron run logging records what actually happened during each run - duration, fatal errors, and the number of outgoing HTTP and mail calls - for both real WP-Cron executions and events triggered from this screen. Failed runs are highlighted with the captured error, and capture can be started or stopped at any time; entries are stored in a transient (50-2000, default 100, 6-hour TTL).
 
 = Transients =
 
@@ -219,6 +219,13 @@ Yes. Before the plugin writes a debug constant it creates a timestamped `wp-conf
 It is an admin-only tool on the **Error Log** screen. It requires `manage_options` and a valid nonce, and writes one sample line so you can confirm that logging works. It is not available on the front end and never runs automatically.
 
 == Changelog ==
+
+= 2.7.0 =
+* Added: Cron run log records duration, fatal errors and the HTTP and mail calls of each WP-Cron event, for real runs and for events triggered from the Cron Tasks screen
+* Added: failed runs are highlighted with the captured error, and every event row shows its last recorded run
+* Added: start/stop recording and clear controls on the Cron Tasks screen, plus a configurable retention limit (50-2000 runs)
+* Added: `cron_log_max_entries` plugin option, exposed through the settings form and the abilities API
+* Tests: 100% line coverage for the cron run log, plus live integration and browser checks
 
 = 2.6.0 =
 * Changed: Overview puts quick actions first, relabels the switch as "GLOBUS handling" and explains what it controls

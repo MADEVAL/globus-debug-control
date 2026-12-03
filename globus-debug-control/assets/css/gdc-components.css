@@ -561,6 +561,23 @@
 	white-space: normal;
 	line-height: 1.4;
 }
+
+/* ------------------------------------------------------------
+   Cron run log
+   ------------------------------------------------------------ */
+.gdc-runs-table .gdc-col-time { width: 96px; }
+.gdc-runs-table .gdc-col-duration { width: 110px; }
+.gdc-runs-table .gdc-col-count { width: 80px; }
+.gdc-runs-table .gdc-col-status { width: 110px; }
+.gdc-runs-table .gdc-col-time,
+.gdc-runs-table .gdc-col-duration,
+.gdc-runs-table .gdc-col-count,
+.gdc-runs-table .gdc-col-status { white-space: nowrap; }
+.gdc-runs-table code { overflow-wrap: anywhere; }
+.gdc-runs-table .gdc-run-error { margin-top: var(--gdc-sp-1); overflow-wrap: anywhere; }
+.gdc-runs-table .gdc-run-failed td { background: var(--gdc-red-dim); }
+.gdc-runs-table .gdc-run-failed:hover td { background: var(--gdc-red-dim); }
+.gdc-run-badge { margin-top: var(--gdc-sp-1); }
 /* ------------------------------------------------------------
    Constants
    ------------------------------------------------------------ */

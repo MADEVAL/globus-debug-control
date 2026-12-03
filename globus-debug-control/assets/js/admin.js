@@ -814,75 +814,94 @@
 	}
 
 	// -------------------------------------------------------------------------
-	// HTTP log: toggle capturing
+	// Capture logs: toggle recording and clear the stored log (HTTP, cron runs)
 	// -------------------------------------------------------------------------
 
-	var httpToggle = document.getElementById( 'gdc-http-toggle' );
-	if ( httpToggle && typeof gdcHttp !== 'undefined' ) {
-		httpToggle.addEventListener(
-			'click',
-			function () {
-				httpToggle.disabled = true;
-				var isCapturing     = httpToggle.dataset.capturing === '1';
+	function bindLogCaptureControls( config ) {
+		if ( ! config || ! config.data ) {
+			return;
+		}
 
-				var body = new FormData();
-				body.append( 'action', 'gdc_http_log_toggle' );
-				body.append( '_ajax_nonce', gdcHttp.nonceToggle );
-				body.append( 'enabled', isCapturing ? '0' : '1' );
+		var toggle = document.getElementById( config.toggleId );
+		var clear  = document.getElementById( config.clearId );
 
-				fetch( gdcHttp.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
-					.then( function ( r ) { return r.json(); } )
-					.then(
-						function ( resp ) {
-							if ( resp.success ) {
-								window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.saved ) || 'Saved.' );
-								window.location.reload();
-							} else {
-								httpToggle.disabled = false;
-								window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
-							}
-						}
-					)
-					.catch( function () { httpToggle.disabled = false; } );
-			}
-		);
-	}
-
-	// -------------------------------------------------------------------------
-	// HTTP log: clear log
-	// -------------------------------------------------------------------------
-
-	var httpClear = document.getElementById( 'gdc-http-clear' );
-	if ( httpClear && typeof gdcHttp !== 'undefined' ) {
-		httpClear.addEventListener(
-			'click',
-			function () {
-				var text = ( gdcUiData.i18n && gdcUiData.i18n.confirmClear ) || 'Clear the captured HTTP log?';
-				window.gdcConfirm( text, function () {
-					httpClear.disabled = true;
+		if ( toggle ) {
+			toggle.addEventListener(
+				'click',
+				function () {
+					toggle.disabled = true;
+					var isCapturing = toggle.dataset.capturing === '1';
 
 					var body = new FormData();
-					body.append( 'action', 'gdc_http_log_clear' );
-					body.append( '_ajax_nonce', gdcHttp.nonceClear );
+					body.append( 'action', config.toggleAction );
+					body.append( '_ajax_nonce', config.data.nonceToggle );
+					body.append( 'enabled', isCapturing ? '0' : '1' );
 
-					fetch( gdcHttp.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
+					fetch( config.data.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
 						.then( function ( r ) { return r.json(); } )
 						.then(
 							function ( resp ) {
 								if ( resp.success ) {
-									window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.cleared ) || 'Cleared.' );
+									window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.saved ) || 'Saved.' );
 									window.location.reload();
 								} else {
-									httpClear.disabled = false;
+									toggle.disabled = false;
 									window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
 								}
 							}
 						)
-						.catch( function () { httpClear.disabled = false; } );
-				} );
-			}
-		);
+						.catch( function () { toggle.disabled = false; } );
+				}
+			);
+		}
+
+		if ( clear ) {
+			clear.addEventListener(
+				'click',
+				function () {
+					var text = config.data.confirmClear || ( gdcUiData.i18n && gdcUiData.i18n.confirmClear ) || 'Clear the captured log?';
+					window.gdcConfirm( text, function () {
+						clear.disabled = true;
+
+						var body = new FormData();
+						body.append( 'action', config.clearAction );
+						body.append( '_ajax_nonce', config.data.nonceClear );
+
+						fetch( config.data.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
+							.then( function ( r ) { return r.json(); } )
+							.then(
+								function ( resp ) {
+									if ( resp.success ) {
+										window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.cleared ) || 'Cleared.' );
+										window.location.reload();
+									} else {
+										clear.disabled = false;
+										window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
+									}
+								}
+							)
+							.catch( function () { clear.disabled = false; } );
+					} );
+				}
+			);
+		}
 	}
+
+	bindLogCaptureControls( {
+		toggleId: 'gdc-http-toggle',
+		clearId: 'gdc-http-clear',
+		toggleAction: 'gdc_http_log_toggle',
+		clearAction: 'gdc_http_log_clear',
+		data: typeof gdcHttp !== 'undefined' ? gdcHttp : null
+	} );
+
+	bindLogCaptureControls( {
+		toggleId: 'gdc-cron-log-toggle',
+		clearId: 'gdc-cron-log-clear',
+		toggleAction: 'gdc_cron_log_toggle',
+		clearAction: 'gdc_cron_log_clear',
+		data: typeof gdcCronLog !== 'undefined' ? gdcCronLog : null
+	} );
 	// -------------------------------------------------------------------------
 	// Fatal email: send test
 	// -------------------------------------------------------------------------

@@ -198,7 +198,7 @@ gdc_itest_check( 'classify_line detects warning', 'gdc-log-warning' === GDC_Log_
 ob_start();
 GDC_Log_Viewer::render();
 $log_html = ob_get_clean();
-gdc_itest_check( 'log viewer renders toolbar', false !== strpos( $log_html, 'gdc-log-toolbar' ) );
+gdc_itest_check( 'log viewer renders toolbar', false !== strpos( $log_html, 'gdc-log-workbench' ) );
 gdc_itest_check( 'log viewer renders editor area', false !== strpos( $log_html, 'gdc-log-code' ) );
 
 // The "Clear Log" action (handle_clear_action) ends with exit() and is
@@ -356,6 +356,70 @@ gdc_itest_check( 'transport class recorded', ! empty( $http_entry['transport'] )
 gdc_itest_check( 'duration recorded', isset( $http_entry['duration'] ) && $http_entry['duration'] >= 0 );
 
 // ---------------------------------------------------------------------------
+// J2. Cron run log on a real install
+// ---------------------------------------------------------------------------
+
+GDC_Cron_Log::reset();
+GDC_Cron_Log::set_capturing( true );
+
+$itest_run_hook = 'gdc_itest_run_log_hook';
+
+add_action(
+	$itest_run_hook,
+	static function () {
+		wp_mail( 'gdc-itest@example.test', 'GDC run log', 'body' );
+	}
+);
+// Keep the live check offline: the counter filter runs on pre_wp_mail too.
+add_filter( 'pre_wp_mail', '__return_false', 5 );
+
+GDC_Cron_Log::begin_run( $itest_run_hook, 'manual' );
+do_action( $itest_run_hook );
+GDC_Cron_Log::end_run();
+
+remove_filter( 'pre_wp_mail', '__return_false', 5 );
+
+$itest_runs = GDC_Cron_Log::get_log();
+$itest_run  = $itest_runs[0] ?? array();
+
+gdc_itest_check(
+	'cron run log records a manual run',
+	! empty( $itest_run ) && $itest_run_hook === ( $itest_run['hook'] ?? '' ) && 'manual' === ( $itest_run['source'] ?? '' )
+);
+gdc_itest_check( 'cron run log records duration', isset( $itest_run['duration'] ) && $itest_run['duration'] >= 0 );
+gdc_itest_check( 'cron run log counts mail calls', 1 === (int) ( $itest_run['mail'] ?? -1 ), (string) ( $itest_run['mail'] ?? 'missing' ) );
+gdc_itest_check( 'cron run log marks a clean run as ok', 'ok' === ( $itest_run['status'] ?? '' ) );
+
+GDC_Cron_Log::begin_run( $itest_run_hook, 'cron' );
+GDC_Cron_Log::flush_incomplete(
+	array(
+		'type'    => E_ERROR,
+		'message' => 'GDC_ITEST_RUN_FATAL',
+	)
+);
+
+$itest_fatal_run = GDC_Cron_Log::get_log()[0] ?? array();
+
+gdc_itest_check(
+	'cron run log flags an unfinished run as fatal',
+	'fatal' === ( $itest_fatal_run['status'] ?? '' ) && false !== strpos( (string) ( $itest_fatal_run['error'] ?? '' ), 'GDC_ITEST_RUN_FATAL' )
+);
+
+ob_start();
+GDC_Cron_Viewer::render();
+$cron_html = ob_get_clean();
+
+gdc_itest_check(
+	'cron viewer renders the run log',
+	false !== strpos( $cron_html, 'gdc-cron-log-toggle' ) && false !== strpos( $cron_html, 'gdc-runs-table' )
+);
+gdc_itest_check( 'cron viewer marks failed runs', false !== strpos( $cron_html, 'gdc-run-failed' ) );
+
+GDC_Cron_Log::clear();
+GDC_Cron_Log::set_capturing( false );
+gdc_itest_check( 'cron run log cleared', array() === GDC_Cron_Log::get_log() );
+
+// ---------------------------------------------------------------------------
 // K. Capability filter + body class on a real install
 // ---------------------------------------------------------------------------
 
@@ -416,8 +480,8 @@ gdc_itest_check( 'gdc abilities exposed to MCP', ! empty( $schema_meta['mcp']['p
 
 $schema = $schema_ability ? $schema_ability->execute( array() ) : null;
 gdc_itest_check(
-	'MCP schema exposes all 12 options',
-	is_array( $schema ) && 12 === count( $schema['options'] ) && isset( $schema['options']['log_enabled'] ),
+	'MCP schema exposes all 19 options',
+	is_array( $schema ) && 19 === count( $schema['options'] ) && isset( $schema['options']['log_enabled'] ),
 	is_array( $schema ) ? (string) count( $schema['options'] ) : 'not array'
 );
 

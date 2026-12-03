@@ -3,7 +3,7 @@
  * Plugin Name: GLOBUS Debug Control
  * Plugin URI: https://globus.studio
  * Description: Full WordPress debug mode control: error type filtering, display and logging management, php-error body class removal.
- * Version: 2.6.0
+ * Version: 2.7.0
  * Author: Yevhen Leonidov
  * Author URI: https://leonidov.dev
  * Requires at least: 5.2
@@ -46,6 +46,7 @@ spl_autoload_register(
 			'GDC_Options_Viewer'   => 'options-viewer.php',
 			'GDC_Overview'         => 'overview.php',
 			'GDC_Http_Log'         => 'http-log.php',
+			'GDC_Cron_Log'         => 'cron-log.php',
 			'GDC_Constants_Viewer' => 'constants-viewer.php',
 			'GDC_Abilities'        => 'abilities.php',
 			'GDC_Site_Health'      => 'site-health.php',
@@ -74,7 +75,7 @@ final class Globus_Debug_Control {
 	use GDC_Admin_Page;
 
 	private const OPT            = 'globus_debug_control_options';
-	private const VERSION        = '2.6.0';
+	private const VERSION        = '2.7.0';
 	private const MU_FILE        = 'gdc-early-loader.php';
 	private const MU_VERSION_OPT = 'gdc_mu_dropin_version';
 
@@ -144,6 +145,11 @@ final class Globus_Debug_Control {
 		if ( get_option( 'gdc_http_log_capturing', false ) ) {
 			add_action( 'http_api_debug', array( 'GDC_Http_Log', 'on_request' ), 10, 5 );
 			add_filter( 'pre_http_request', array( 'GDC_Http_Log', 'record_start_time' ), 10, 3 );
+		}
+
+		if ( get_option( 'gdc_cron_log_capturing', false ) ) {
+			// Runs before WP-Cron dispatches its due events, so the boundaries are in place.
+			add_action( 'init', array( 'GDC_Cron_Log', 'maybe_trace' ), 1 );
 		}
 
 		add_filter( 'body_class', array( $this, 'filter_body_class' ), PHP_INT_MAX );

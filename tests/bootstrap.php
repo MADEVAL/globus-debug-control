@@ -85,6 +85,7 @@ function gdc_test_default_state(): array {
 		'filter_overrides' => [],
 		'admin_page_title' => 'GLOBUS Debug Control',
 		'doing_ajax' => false,
+		'doing_cron' => false,
 		'json_request' => false,
 		'json_status' => 0,
 		'is_multisite' => false,
@@ -664,6 +665,12 @@ if (! function_exists('wp_add_inline_script')) {
 if (! function_exists('wp_doing_ajax')) {
 	function wp_doing_ajax(): bool {
 		return (bool) $GLOBALS['gdc_test_state']['doing_ajax'];
+	}
+}
+
+if (! function_exists('wp_doing_cron')) {
+	function wp_doing_cron(): bool {
+		return (bool) $GLOBALS['gdc_test_state']['doing_cron'];
 	}
 }
 

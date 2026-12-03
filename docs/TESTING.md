@@ -128,9 +128,10 @@ node tests/e2e/admin-smoke.mjs
 ```
 
 It checks all nine screens, the command palette (focus trap included), the
-constants filter, the AJAX master switch, the settings save round-trip and the
-dashboard widget. Every changed setting is restored. Without credentials the
-script prints `SKIP` and exits 0. See `tests/e2e/README.md`.
+constants filter, the AJAX master switch, the Cron Tasks run log (record, clear
+and stop), the settings save round-trip and the dashboard widget. Every changed
+setting is restored. Without credentials the script prints `SKIP` and exits 0.
+See `tests/e2e/README.md`.
 
 Manual spot checks that need real site state:
 
@@ -143,6 +144,8 @@ Manual spot checks that need real site state:
 - Transients: `.gdc-transient-table` lists rows, or the empty state plus
   `.gdc-transient-cache-notice` appears with an external object cache.
 - Constants: groups contain `Plugin & Theme` and secrets show `*** (masked)`.
+- Cron Tasks with recording off: the run log section shows the paused empty state,
+  and the toggle starts recording without a page reload error.
 
 Keep temporary Playwright scripts out of commits.
 

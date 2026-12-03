@@ -108,6 +108,12 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->assertSame(250, $this->plugin()->sanitize_options(['http_log_max_entries' => 250])['http_log_max_entries']);
 	}
 
+	public function testSanitizeOptionsClampsCronLogLimit(): void {
+		$this->assertSame(50, $this->plugin()->sanitize_options(['cron_log_max_entries' => 10])['cron_log_max_entries']);
+		$this->assertSame(2000, $this->plugin()->sanitize_options(['cron_log_max_entries' => 5000])['cron_log_max_entries']);
+		$this->assertSame(250, $this->plugin()->sanitize_options(['cron_log_max_entries' => 250])['cron_log_max_entries']);
+	}
+
 	public function testSanitizeOptionsClampsFatalHistoryDays(): void {
 		$this->assertSame(0, $this->plugin()->sanitize_options(['fatal_history_days' => -5])['fatal_history_days']);
 		$this->assertSame(3650, $this->plugin()->sanitize_options(['fatal_history_days' => 5000])['fatal_history_days']);
@@ -390,7 +396,7 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 
 		$actions = array_column($this->state('actions'), 'hook');
 
-		foreach (['wp_ajax_gdc_log_status', 'wp_ajax_gdc_cron_sources', 'wp_ajax_gdc_transient_delete', 'wp_ajax_gdc_http_log_clear'] as $hook) {
+		foreach (['wp_ajax_gdc_log_status', 'wp_ajax_gdc_cron_sources', 'wp_ajax_gdc_transient_delete', 'wp_ajax_gdc_http_log_clear', 'wp_ajax_gdc_cron_log_clear'] as $hook) {
 			$this->assertContains($hook, $actions);
 		}
 	}
@@ -1073,6 +1079,36 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->plugin()->reset_options();
 
 		$this->assertFalse(\GDC_Http_Log::is_capturing());
+	}
+
+	public function testResetOptionsDisablesCronRunCapture(): void {
+		\GDC_Cron_Log::set_capturing(true);
+
+		$this->plugin()->reset_options();
+
+		$this->assertFalse(\GDC_Cron_Log::is_capturing());
+	}
+
+	public function testCronRunCaptureRegistersTheCronTracer(): void {
+		$this->refreshOptions(['enabled' => 1]);
+		$GLOBALS['gdc_test_state']['options']['gdc_cron_log_capturing'] = 1;
+
+		$class       = new \ReflectionClass(\Globus_Debug_Control::class);
+		$instance    = $class->newInstanceWithoutConstructor();
+		$constructor = $class->getConstructor();
+		$constructor->invoke($instance);
+
+		$initCallbacks = array_column(
+			array_filter(
+				$this->state('actions'),
+				static function (array $action): bool {
+					return 'init' === $action['hook'];
+				}
+			),
+			'callback'
+		);
+
+		$this->assertContains([\GDC_Cron_Log::class, 'maybe_trace'], $initCallbacks);
 	}
 
 	public function testResetOptionsKeepsPluginDisabled(): void {

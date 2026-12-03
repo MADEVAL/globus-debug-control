@@ -230,6 +230,14 @@ $gdc_field   = $gdc_opt . '[';
 							</span>
 						</label>
 
+						<label class="gdc-field" for="gdc-opt-cron-limit" id="gdc-setting-cronlimit">
+							<?php echo GDC_UI::field_label( __( 'Cron run log limit', 'globus-debug-control' ), __( 'How many WP-Cron runs the Cron run log keeps before dropping the oldest.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
+							<span class="gdc-field-box">
+								<input class="gdc-input" type="number" id="gdc-opt-cron-limit" name="<?php echo esc_attr( $gdc_field . 'cron_log_max_entries]' ); ?>" value="<?php echo esc_attr( (string) $gdc_opts['cron_log_max_entries'] ); ?>" min="50" max="2000" step="1" />
+								<span class="gdc-field-suffix"><?php esc_html_e( 'runs', 'globus-debug-control' ); ?></span>
+							</span>
+						</label>
+
 						<label class="gdc-field" for="gdc-opt-fatal-days" id="gdc-setting-fataldays">
 							<?php echo GDC_UI::field_label( __( 'Fatal history retention', 'globus-debug-control' ), __( 'Days of fatal errors kept on the Error Log screen. Zero keeps entries until the 50-row cap.', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output. ?>
 							<span class="gdc-field-box">

@@ -27,6 +27,7 @@ Checks:
 - `Ctrl+K` opens the palette, focuses the input, traps Tab and closes on Escape;
 - the constants filter narrows the table;
 - the Overview master switch flips over AJAX and restores;
+- the Cron Tasks run log starts recording, captures a triggered run, clears with confirmation and stops recording;
 - the Settings form saves, shows the success alert and persists the value;
 - the dashboard widget renders;
 - no uncaught page errors.

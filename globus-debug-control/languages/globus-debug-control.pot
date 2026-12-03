@@ -2,14 +2,14 @@
 # This file is distributed under the MIT.
 msgid ""
 msgstr ""
-"Project-Id-Version: GLOBUS Debug Control 2.6.0\n"
+"Project-Id-Version: GLOBUS Debug Control 2.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/globus-debug-control\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T22:46:01+00:00\n"
+"POT-Creation-Date: 2026-12-03T13:10:14+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: globus-debug-control\n"
@@ -40,7 +40,7 @@ msgstr ""
 msgid "https://leonidov.dev"
 msgstr ""
 
-#: globus-debug-control.php:204
+#: globus-debug-control.php:210
 msgid "Dashboard"
 msgstr ""
 
@@ -310,6 +310,7 @@ msgid "Download log"
 msgstr ""
 
 #: include/admin-bar.php:93
+#: include/cron-viewer.php:386
 #: include/http-log.php:685
 #: include/log-viewer.php:974
 msgid "Clear log"
@@ -360,30 +361,34 @@ msgid "Maximum number of outgoing HTTP requests kept in the HTTP log."
 msgstr ""
 
 #: include/class-gdc-options-schema.php:96
+msgid "Maximum number of WP-Cron runs kept in the cron run log."
+msgstr ""
+
+#: include/class-gdc-options-schema.php:103
 msgid "How many days of fatal errors to keep in the fatal history. Zero keeps entries until the 50-row cap."
 msgstr ""
 
-#: include/class-gdc-options-schema.php:101
+#: include/class-gdc-options-schema.php:108
 msgid "Send an email when a fatal error is recorded."
 msgstr ""
 
-#: include/class-gdc-options-schema.php:106
+#: include/class-gdc-options-schema.php:113
 msgid "Fatal alert recipient. Empty uses the site administrator email."
 msgstr ""
 
-#: include/class-gdc-options-schema.php:113
+#: include/class-gdc-options-schema.php:120
 msgid "Maximum fatal alert emails sent per hour."
 msgstr ""
 
-#: include/class-gdc-options-schema.php:118
+#: include/class-gdc-options-schema.php:125
 msgid "Remove the php-error CSS class from body."
 msgstr ""
 
-#: include/class-gdc-options-schema.php:123
+#: include/class-gdc-options-schema.php:130
 msgid "Keep error display enabled in AJAX, REST, cron and CLI contexts."
 msgstr ""
 
-#: include/class-gdc-options-schema.php:128
+#: include/class-gdc-options-schema.php:135
 msgid "Install the early-loader mu-plugin dropin so settings apply before regular plugins load."
 msgstr ""
 
@@ -474,191 +479,285 @@ msgstr ""
 msgid "Insufficient permissions."
 msgstr ""
 
-#: include/cron-viewer.php:161
+#: include/cron-viewer.php:162
 msgid "No scheduled cron events found."
 msgstr ""
 
-#: include/cron-viewer.php:173
+#: include/cron-viewer.php:174
 msgid "Running…"
 msgstr ""
 
-#: include/cron-viewer.php:174
+#: include/cron-viewer.php:175
 msgid "Deleting…"
 msgstr ""
 
-#: include/cron-viewer.php:175
+#: include/cron-viewer.php:176
 msgid "Deleted"
 msgstr ""
 
-#: include/cron-viewer.php:176
+#: include/cron-viewer.php:177
 msgid "Triggered"
 msgstr ""
 
-#: include/cron-viewer.php:177
+#: include/cron-viewer.php:178
 #: include/http-log.php:782
 msgid "Error"
 msgstr ""
 
-#: include/cron-viewer.php:178
+#: include/cron-viewer.php:179
 msgid "Delete this scheduled event?"
 msgstr ""
 
-#: include/cron-viewer.php:179
+#: include/cron-viewer.php:180
 msgid "Delete all orphaned scheduled events?"
 msgstr ""
 
-#: include/cron-viewer.php:190
+#: include/cron-viewer.php:191
 msgid "orphaned hooks have no callback."
 msgstr ""
 
-#: include/cron-viewer.php:193
+#: include/cron-viewer.php:194
 msgid "Delete orphaned"
 msgstr ""
 
 #. translators: %s: number of scheduled cron events
-#: include/cron-viewer.php:203
+#: include/cron-viewer.php:204
 #, php-format
 msgid "%s scheduled event"
 msgid_plural "%s scheduled events"
 msgstr[0] ""
 msgstr[1] ""
 
-#: include/cron-viewer.php:215
+#: include/cron-viewer.php:216
 msgid "Due"
 msgstr ""
 
-#: include/cron-viewer.php:216
+#: include/cron-viewer.php:217
 msgid "Hook / Source"
 msgstr ""
 
-#: include/cron-viewer.php:217
+#: include/cron-viewer.php:218
 msgid "Schedule"
 msgstr ""
 
-#: include/cron-viewer.php:218
+#: include/cron-viewer.php:219
 msgid "Actions"
 msgstr ""
 
-#: include/cron-viewer.php:237
+#: include/cron-viewer.php:238
 msgid "overdue"
 msgstr ""
 
-#: include/cron-viewer.php:244
+#: include/cron-viewer.php:250
 msgid "No callback registered and hook not found in plugin files"
 msgstr ""
 
-#: include/cron-viewer.php:245
+#: include/cron-viewer.php:251
 msgid "orphan"
 msgstr ""
 
-#: include/cron-viewer.php:249
+#: include/cron-viewer.php:255
 msgid "Multiple scheduled instances of this hook"
 msgstr ""
 
-#: include/cron-viewer.php:255
+#: include/cron-viewer.php:261
 msgid "args"
 msgstr ""
 
-#: include/cron-viewer.php:259
-#: include/cron-viewer.php:261
+#: include/cron-viewer.php:265
+#: include/cron-viewer.php:267
 msgid "Show callbacks"
 msgstr ""
 
-#: include/cron-viewer.php:287
+#: include/cron-viewer.php:293
 msgid "one-time"
 msgstr ""
 
 #. translators: %s: cron hook name
-#: include/cron-viewer.php:293
-#: include/cron-viewer.php:294
+#: include/cron-viewer.php:299
+#: include/cron-viewer.php:300
 #, php-format
 msgid "Trigger now: %s"
 msgstr ""
 
 #. translators: %s: cron hook name
-#: include/cron-viewer.php:302
-#: include/cron-viewer.php:303
+#: include/cron-viewer.php:308
+#: include/cron-viewer.php:309
 #, php-format
 msgid "Delete event: %s"
 msgstr ""
 
-#: include/cron-viewer.php:333
+#: include/cron-viewer.php:341
+msgid "Last recorded run"
+msgstr ""
+
+#. translators: 1: human time difference, 2: run status
+#: include/cron-viewer.php:345
+#, php-format
+msgid "ran %1$s ago · %2$s"
+msgstr ""
+
+#: include/cron-viewer.php:367
+msgid "Clear the captured cron run log?"
+msgstr ""
+
+#: include/cron-viewer.php:376
+msgid "Cron run log"
+msgstr ""
+
+#: include/cron-viewer.php:378
+msgid "Recording"
+msgstr ""
+
+#: include/cron-viewer.php:378
+#: include/http-log.php:632
+msgid "Paused"
+msgstr ""
+
+#: include/cron-viewer.php:381
+msgid "Stop recording"
+msgstr ""
+
+#: include/cron-viewer.php:381
+msgid "Start recording"
+msgstr ""
+
+#. translators: %s: maximum number of runs kept
+#: include/cron-viewer.php:396
+#, php-format
+msgid "Duration, fatal errors and the HTTP and mail calls of each event. Stored in a transient and capped at %s runs."
+msgstr ""
+
+#: include/cron-viewer.php:408
+msgid "No cron runs recorded yet. Runs appear after the next WP-Cron execution, or when you trigger an event with the Run now button."
+msgstr ""
+
+#: include/cron-viewer.php:409
+msgid "Run logging is paused. Start recording to capture duration, errors, HTTP and mail for each event."
+msgstr ""
+
+#: include/cron-viewer.php:420
+#: include/http-log.php:777
+#: include/log-viewer.php:1233
+msgid "Time"
+msgstr ""
+
+#: include/cron-viewer.php:421
+msgid "Event"
+msgstr ""
+
+#: include/cron-viewer.php:422
+#: include/http-log.php:780
+msgid "Duration"
+msgstr ""
+
+#: include/cron-viewer.php:423
+msgid "HTTP"
+msgstr ""
+
+#: include/cron-viewer.php:424
+msgid "Mail"
+msgstr ""
+
+#: include/cron-viewer.php:425
+#: include/http-log.php:708
+#: include/http-log.php:779
+msgid "Status"
+msgstr ""
+
+#: include/cron-viewer.php:440
+msgid "manual"
+msgstr ""
+
+#: include/cron-viewer.php:470
+msgid "ok"
+msgstr ""
+
+#: include/cron-viewer.php:474
+msgid "fatal"
+msgstr ""
+
+#: include/cron-viewer.php:477
+msgid "stopped"
+msgstr ""
+
+#: include/cron-viewer.php:506
 #: include/ui/class-gdc-ui.php:535
 msgid "Disabled"
 msgstr ""
 
-#: include/cron-viewer.php:334
+#: include/cron-viewer.php:507
 msgid "Alternate"
 msgstr ""
 
-#: include/cron-viewer.php:334
+#: include/cron-viewer.php:507
 #: include/ui/class-gdc-ui.php:535
 msgid "Enabled"
 msgstr ""
 
-#: include/cron-viewer.php:335
+#: include/cron-viewer.php:508
 msgid "Scheduler"
 msgstr ""
 
-#: include/cron-viewer.php:341
+#: include/cron-viewer.php:514
 #: include/ui/partials/overview-tab.php:214
 msgid "Events"
 msgstr ""
 
-#: include/cron-viewer.php:343
+#: include/cron-viewer.php:516
 msgid "Scheduled"
 msgstr ""
 
-#: include/cron-viewer.php:350
+#: include/cron-viewer.php:523
 msgid "Overdue"
 msgstr ""
 
-#: include/cron-viewer.php:352
+#: include/cron-viewer.php:525
 msgid "Late events"
 msgstr ""
 
-#: include/cron-viewer.php:360
+#: include/cron-viewer.php:533
 msgid "Orphaned"
 msgstr ""
 
-#: include/cron-viewer.php:362
+#: include/cron-viewer.php:535
 msgid "No callback"
 msgstr ""
 
-#: include/cron-viewer.php:370
+#: include/cron-viewer.php:543
 msgid "Cron lock"
 msgstr ""
 
-#: include/cron-viewer.php:371
+#: include/cron-viewer.php:544
 msgid "Stuck"
 msgstr ""
 
-#: include/cron-viewer.php:372
+#: include/cron-viewer.php:545
 msgid "A cron run is in progress"
 msgstr ""
 
-#: include/cron-viewer.php:383
+#: include/cron-viewer.php:556
 msgid "Oldest overdue"
 msgstr ""
 
-#: include/cron-viewer.php:383
+#: include/cron-viewer.php:556
 msgid "Next run"
 msgstr ""
 
-#: include/cron-viewer.php:573
+#: include/cron-viewer.php:746
 msgid "DISABLE_WP_CRON is true - WP-Cron will not fire automatically on page load. Make sure a real system cron job is configured."
 msgstr ""
 
-#: include/cron-viewer.php:581
+#: include/cron-viewer.php:754
 msgid "ALTERNATE_WP_CRON is true - cron runs via a redirect instead of a non-blocking HTTP call."
 msgstr ""
 
-#: include/cron-viewer.php:589
+#: include/cron-viewer.php:762
 msgid "The doing_cron transient is older than 10 minutes - WP-Cron appears to be stuck. Consider clearing it."
 msgstr ""
 
 #. translators: %d: number of orphaned hooks
-#: include/cron-viewer.php:599
+#: include/cron-viewer.php:772
 #, php-format
 msgid "%d orphaned cron hook found - its plugin may have been deactivated without cleaning up."
 msgid_plural "%d orphaned cron hooks found - their plugins may have been deactivated without cleaning up."
@@ -666,7 +765,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of duplicated hooks
-#: include/cron-viewer.php:616
+#: include/cron-viewer.php:789
 #, php-format
 msgid "%d hook has multiple scheduled instances."
 msgid_plural "%d hooks have multiple scheduled instances."
@@ -674,16 +773,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: hook name
-#: include/cron-viewer.php:635
+#: include/cron-viewer.php:808
 #, php-format
 msgid "\"%s\" is scheduled with an interval shorter than 1 minute."
 msgstr ""
 
-#: include/cron-viewer.php:1468
+#: include/cron-viewer.php:1643
 msgid "ago"
 msgstr ""
 
-#: include/cron-viewer.php:1471
+#: include/cron-viewer.php:1646
 msgid "in"
 msgstr ""
 
@@ -733,10 +832,6 @@ msgstr ""
 msgid "Capturing"
 msgstr ""
 
-#: include/http-log.php:632
-msgid "Paused"
-msgstr ""
-
 #: include/http-log.php:633
 msgid "Outgoing API requests"
 msgstr ""
@@ -775,11 +870,6 @@ msgstr ""
 
 #: include/http-log.php:704
 msgid "Search requests"
-msgstr ""
-
-#: include/http-log.php:708
-#: include/http-log.php:779
-msgid "Status"
 msgstr ""
 
 #: include/http-log.php:711
@@ -853,17 +943,8 @@ msgstr ""
 msgid "Reset filters"
 msgstr ""
 
-#: include/http-log.php:777
-#: include/log-viewer.php:1233
-msgid "Time"
-msgstr ""
-
 #: include/http-log.php:778
 msgid "Request"
-msgstr ""
-
-#: include/http-log.php:780
-msgid "Duration"
 msgstr ""
 
 #: include/http-log.php:781
@@ -2061,12 +2142,12 @@ msgid "MU dropin"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:331
-#: include/ui/partials/settings-tab.php:298
+#: include/ui/partials/settings-tab.php:306
 msgid "Installed"
 msgstr ""
 
 #: include/ui/partials/overview-tab.php:331
-#: include/ui/partials/settings-tab.php:298
+#: include/ui/partials/settings-tab.php:306
 msgid "Not installed"
 msgstr ""
 
@@ -2301,104 +2382,116 @@ msgid "entries"
 msgstr ""
 
 #: include/ui/partials/settings-tab.php:234
-msgid "Fatal history retention"
+msgid "Cron run log limit"
 msgstr ""
 
 #: include/ui/partials/settings-tab.php:234
-msgid "Days of fatal errors kept on the Error Log screen. Zero keeps entries until the 50-row cap."
+msgid "How many WP-Cron runs the Cron run log keeps before dropping the oldest."
 msgstr ""
 
 #: include/ui/partials/settings-tab.php:237
+msgid "runs"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:242
+msgid "Fatal history retention"
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:242
+msgid "Days of fatal errors kept on the Error Log screen. Zero keeps entries until the 50-row cap."
+msgstr ""
+
+#: include/ui/partials/settings-tab.php:245
 msgid "days"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:243
+#: include/ui/partials/settings-tab.php:251
 msgid "Fatal email alerts"
 msgstr ""
 
 #. translators: %s: date and time
-#: include/ui/partials/settings-tab.php:255
+#: include/ui/partials/settings-tab.php:263
 #, php-format
 msgid "Alerts were disabled after three consecutive send failures on %s. Fix the mail configuration, then enable alerts again."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:267
+#: include/ui/partials/settings-tab.php:275
 msgid "Email me on fatal errors"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:268
+#: include/ui/partials/settings-tab.php:276
 msgid "One email per unique fatal error, limited per hour."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:274
+#: include/ui/partials/settings-tab.php:282
 msgid "Recipient"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:274
+#: include/ui/partials/settings-tab.php:282
 msgid "Leave empty to use the site administrator email."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:279
+#: include/ui/partials/settings-tab.php:287
 msgid "Maximum alerts per hour"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:279
+#: include/ui/partials/settings-tab.php:287
 msgid "Stops an error loop from flooding the inbox."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:282
+#: include/ui/partials/settings-tab.php:290
 msgid "per hour"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:289
+#: include/ui/partials/settings-tab.php:297
 msgid "Send test email"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:291
+#: include/ui/partials/settings-tab.php:299
 msgid "Uses the saved recipient, so save changes first."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:297
+#: include/ui/partials/settings-tab.php:305
 msgid "Early interception"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:305
+#: include/ui/partials/settings-tab.php:313
 msgid "Install the mu-plugin dropin"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:306
+#: include/ui/partials/settings-tab.php:314
 msgid "Loads the error filter before regular plugins, so errors from plugins loaded earlier are intercepted too."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:314
+#: include/ui/partials/settings-tab.php:322
 msgid "Dropin file"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:320
+#: include/ui/partials/settings-tab.php:328
 msgid "Unsaved changes"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:321
+#: include/ui/partials/settings-tab.php:329
 msgid "Changes are stored in a single option and sanitized on save."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:324
+#: include/ui/partials/settings-tab.php:332
 msgid "Save changes"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:330
+#: include/ui/partials/settings-tab.php:338
 msgid "Export and import"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:331
+#: include/ui/partials/settings-tab.php:339
 msgid "Move these settings to another site as a JSON file. Import only applies options that exist in the current plugin version."
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:336
+#: include/ui/partials/settings-tab.php:344
 msgid "Download JSON"
 msgstr ""
 
-#: include/ui/partials/settings-tab.php:345
+#: include/ui/partials/settings-tab.php:353
 msgid "Import JSON"
 msgstr ""
 

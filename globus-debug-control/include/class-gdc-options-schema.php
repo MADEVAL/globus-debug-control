@@ -88,6 +88,13 @@ final class GDC_Options_Schema {
 				'maximum'     => 2000,
 				'description' => __( 'Maximum number of outgoing HTTP requests kept in the HTTP log.', 'globus-debug-control' ),
 			),
+			'cron_log_max_entries'       => array(
+				'type'        => 'integer',
+				'default'     => 100,
+				'minimum'     => 50,
+				'maximum'     => 2000,
+				'description' => __( 'Maximum number of WP-Cron runs kept in the cron run log.', 'globus-debug-control' ),
+			),
 			'fatal_history_days'         => array(
 				'type'        => 'integer',
 				'default'     => 30,

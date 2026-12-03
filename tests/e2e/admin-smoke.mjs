@@ -314,6 +314,54 @@ try {
 		console.log( '  skip cron CSV export - no scheduled events' );
 	}
 
+	console.log( '\nCron run log' );
+
+	await gotoPage( page, 'cron' );
+	const cronLogToggle = page.locator( '#gdc-cron-log-toggle' );
+
+	check( 'run log toggle renders', ( await cronLogToggle.count() ) === 1 );
+
+	const wasRecording = ( await cronLogToggle.getAttribute( 'data-capturing' ) ) === '1';
+
+	if ( ! wasRecording ) {
+		await cronLogToggle.click();
+		await page.waitForTimeout( 1800 );
+		await gotoPage( page, 'cron' );
+	}
+
+	check( 'run log reports recording', ( await page.locator( '#gdc-cron-log-toggle[data-capturing="1"]' ).count() ) === 1 );
+
+	if ( ( await page.locator( '.gdc-cron-run' ).count() ) > 0 ) {
+		await page.locator( '.gdc-cron-run' ).first().click();
+		await page.waitForTimeout( 1500 );
+		await gotoPage( page, 'cron' );
+
+		check( 'run log row appears', ( await page.locator( '.gdc-runs-table tbody tr' ).count() ) >= 1 );
+		check( 'run log clear control renders', ( await page.locator( '#gdc-cron-log-clear' ).count() ) === 1 );
+	} else {
+		console.log( '  skip run log row - no scheduled events to trigger' );
+	}
+
+	if ( ( await page.locator( '#gdc-cron-log-clear' ).count() ) > 0 ) {
+		await page.locator( '#gdc-cron-log-clear' ).click();
+		await page.waitForTimeout( 250 );
+		check( 'run log clear asks for confirmation', ( await page.locator( '#gdc-runtime-confirm' ).count() ) === 1 );
+
+		await page.locator( '#gdc-runtime-confirm [data-gdc-ok]' ).click();
+		await page.waitForTimeout( 1800 );
+		await gotoPage( page, 'cron' );
+
+		check( 'run log cleared', ( await page.locator( '.gdc-runs-table' ).count() ) === 0 );
+	}
+
+	if ( ! wasRecording ) {
+		await page.locator( '#gdc-cron-log-toggle' ).click();
+		await page.waitForTimeout( 1800 );
+		await gotoPage( page, 'cron' );
+
+		check( 'run log stopped', ( await page.locator( '#gdc-cron-log-toggle[data-capturing="0"]' ).count() ) === 1 );
+	}
+
 	console.log( '\nPlugin switch' );
 
 	await gotoPage( page, 'overview' );
