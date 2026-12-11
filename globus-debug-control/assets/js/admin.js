@@ -261,34 +261,41 @@
 			);
 		}
 
-		// Log Viewer: Generate test error
-		var genBtn = document.getElementById( 'gdc-generate-error' );
-		if ( genBtn && typeof gdcLog !== 'undefined' ) {
-			genBtn.addEventListener(
-				'click',
-				function () {
-					var type = document.getElementById( 'gdc-error-type' ).value;
-					var body = new FormData();
-					body.append( 'action', 'gdc_generate_error' );
-					body.append( 'type', type );
-					body.append( '_ajax_nonce', gdcLog.nonce );
-					genBtn.disabled = true;
-					fetch( gdcLog.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
-						.then( function ( r ) { return r.json(); } )
-						.then(
-							function ( resp ) {
-								if ( resp && resp.success ) {
-									window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.generated ) || 'Test error generated.' );
-									window.location.reload();
-									return;
+		// Log Viewer and setup card: Generate test error
+		var genConfig = ( 'undefined' !== typeof gdcLog && gdcLog.nonce )
+			? { ajaxUrl: gdcLog.ajaxUrl, nonce: gdcLog.nonce }
+			: ( window.gdcUiData && gdcUiData.generate ? gdcUiData.generate : null );
+		var genButtons = document.querySelectorAll( '.gdc-generate-error' );
+
+		if ( genConfig && genButtons.length ) {
+			genButtons.forEach( function ( genBtn ) {
+				genBtn.addEventListener(
+					'click',
+					function () {
+						var typeSelect = document.getElementById( 'gdc-error-type' );
+						var type = genBtn.getAttribute( 'data-type' ) || ( typeSelect ? typeSelect.value : 'notice' );
+						var body = new FormData();
+						body.append( 'action', 'gdc_generate_error' );
+						body.append( 'type', type );
+						body.append( '_ajax_nonce', genConfig.nonce );
+						genBtn.disabled = true;
+						fetch( genConfig.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
+							.then( function ( r ) { return r.json(); } )
+							.then(
+								function ( resp ) {
+									if ( resp && resp.success ) {
+										window.gdcToastNext( 'success', ( gdcUiData.i18n && gdcUiData.i18n.generated ) || 'Test error generated.' );
+										window.location.reload();
+										return;
+									}
+									genBtn.disabled = false;
+									window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
 								}
-								genBtn.disabled = false;
-								window.gdcToast( 'error', ( gdcUiData.i18n && gdcUiData.i18n.error ) || 'Request failed.' );
-							}
-						)
-						.catch( function () { genBtn.disabled = false; } );
-				}
-			);
+							)
+							.catch( function () { genBtn.disabled = false; } );
+					}
+				);
+			} );
 		}
 
 		// Log Viewer: Live auto-refresh (polls file mtime at the configured interval; state persists across tab switches)

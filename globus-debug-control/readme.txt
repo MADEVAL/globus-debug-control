@@ -2,7 +2,7 @@
 Contributors: globusstudio
 Tags: debug, error-log, cron, wp-config, transients
 Requires at least: 5.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 2.7.0
 License: MIT
@@ -165,6 +165,7 @@ When you need to check what debug, performance, or security constants are active
 7. Autoloaded Options - the heaviest autoloaded options, sorted by size, with warning thresholds.
 8. HTTP Log - outgoing WordPress HTTP API calls with filters, status, transport, duration and CSV export.
 9. Constants - every runtime constant, including plugin and theme constants, with secrets masked.
+10. First run - three one-click steps enable logging, send a test error and prove the log works.
 
 == Installation ==
 
@@ -225,7 +226,13 @@ It is an admin-only tool on the **Error Log** screen. It requires `manage_option
 * Added: failed runs are highlighted with the captured error, and every event row shows its last recorded run
 * Added: start/stop recording and clear controls on the Cron Tasks screen, plus a configurable retention limit (50-2000 runs)
 * Added: `cron_log_max_entries` plugin option, exposed through the settings form and the abilities API
+* Added: first-run setup card on Overview with three one-click steps: enable logging, send a test error, open the log
+* Added: Overview, the dashboard widget and the empty error log now say plainly when WP_DEBUG is off and offer a one-click fix
+* Added: dashboard widget shows how many new log lines arrived since the log was last opened
+* Changed: the WP_DEBUG quick-enable form returns to the screen it was opened from
+* Fixed: option descriptions are translated lazily, so WordPress 6.7+ no longer logs an early textdomain loading notice
 * Tests: 100% line coverage for the cron run log, plus live integration and browser checks
+* Compatibility: tested on WordPress 7.2; passes Plugin Check 2.2 with no errors
 
 = 2.6.0 =
 * Changed: Overview puts quick actions first, relabels the switch as "GLOBUS handling" and explains what it controls

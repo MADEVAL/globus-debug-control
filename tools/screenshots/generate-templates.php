@@ -24,6 +24,7 @@ $pages = array(
 	'autoloaded' => array( 'gdc-autoloaded', '07-autoloaded.html' ),
 	'http-log'   => array( 'gdc-http', '08-http-log.html' ),
 	'constants'  => array( 'gdc-constants', '09-constants.html' ),
+	'onboarding' => array( 'globus-debug-control', '10-onboarding.html' ),
 );
 
 $plugin = Globus_Debug_Control::instance();
@@ -42,6 +43,17 @@ copy( $fixture_log, $demo_log );
 
 $original_options = get_option( 'globus_debug_control_options' );
 $demo_options     = is_array( $original_options ) ? $original_options : array();
+
+$onboarding_flags = array( 'gdc_onboarding_dismissed', 'gdc_onboarding_test_done', 'gdc_onboarding_log_viewed' );
+$original_onboarding = array();
+
+foreach ( $onboarding_flags as $flag ) {
+	$original_onboarding[ $flag ] = get_option( $flag, null );
+}
+
+// The regular screenshots show the working dashboard, not the first-run card.
+delete_option( 'gdc_onboarding_dismissed' );
+GDC_Overview::set_onboarding_flag( 'gdc_onboarding_dismissed' );
 
 $demo_options['enabled']      = 1;
 $demo_options['log_enabled']  = 1;
@@ -210,6 +222,14 @@ $replacements = array(
 foreach ( $pages as $slug => $config ) {
 	list( $page, $file ) = $config;
 
+	// The last screen showcases the first-run card: capture is on, the test
+	// error has just been sent, the log has not been opened yet.
+	if ( 'onboarding' === $slug ) {
+		delete_option( 'gdc_onboarding_dismissed' );
+		delete_option( 'gdc_onboarding_log_viewed' );
+		GDC_Overview::set_onboarding_flag( 'gdc_onboarding_test_done' );
+	}
+
 	$_GET['page'] = $page;
 
 	ob_start();
@@ -300,6 +320,14 @@ if ( null === $original_fatal_history ) {
 	delete_option( 'gdc_fatal_history' );
 } else {
 	update_option( 'gdc_fatal_history', $original_fatal_history, false );
+}
+
+foreach ( $onboarding_flags as $flag ) {
+	delete_option( $flag );
+
+	if ( null !== $original_onboarding[ $flag ] ) {
+		update_option( $flag, $original_onboarding[ $flag ] );
+	}
 }
 
 delete_transient( 'acme_forms_export_cache' );

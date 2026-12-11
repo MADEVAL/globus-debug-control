@@ -2171,3 +2171,70 @@ body.wp-admin #wpbody-content .gdc-snav.has-search .gdc-snav-search-clear { disp
 		background-color: transparent;
 	}
 }
+
+/* ============================================================
+   First-run setup card
+   ============================================================ */
+
+.gdc-onboarding .gdc-section-head { align-items: flex-start; }
+
+.gdc-onboarding-steps {
+	display: grid;
+	gap: var(--gdc-sp-2);
+	margin: var(--gdc-sp-4) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.gdc-onboarding-step {
+	display: flex;
+	align-items: center;
+	gap: var(--gdc-sp-3);
+	padding: var(--gdc-sp-3) var(--gdc-sp-4);
+	border: 1px solid var(--gdc-line);
+	border-radius: var(--gdc-r-lg);
+	background: var(--gdc-s1);
+}
+
+.gdc-onboarding-step.is-done {
+	background: var(--gdc-green-dim);
+	border-color: var(--gdc-green-border);
+}
+
+.gdc-onboarding-num {
+	display: inline-flex;
+	flex: 0 0 26px;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	border-radius: var(--gdc-r-pill);
+	background: var(--gdc-s3);
+	color: var(--gdc-tx2);
+	font-size: var(--gdc-fs-xs);
+	font-weight: var(--gdc-fw-semibold);
+}
+
+.gdc-onboarding-step.is-done .gdc-onboarding-num {
+	background: var(--gdc-green);
+	color: #fff;
+}
+
+.gdc-onboarding-action {
+	flex: 0 0 auto;
+	margin-left: auto;
+}
+
+.gdc-onboarding-action .gdc-quick-debug-form { margin: 0; }
+
+.gdc-onboarding-dismiss {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: var(--gdc-sp-3);
+}
+
+@media (max-width: 782px) {
+	.gdc-onboarding-step { flex-wrap: wrap; }
+	.gdc-onboarding-action { width: 100%; margin-left: 0; }
+	.gdc-onboarding-action .gdc-btn { width: 100%; justify-content: center; }
+}

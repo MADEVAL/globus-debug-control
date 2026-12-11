@@ -518,6 +518,52 @@ final class WpConfigDebugTest extends WordPressTestCase {
 		$this->assertStringContainsString('gdc_return_tab', $html);
 	}
 
+	public function testRenderQuickEnableFormUsesOverviewReturnTab(): void {
+		ob_start();
+		\GDC_WpConfig_Debug::render_quick_enable_form( 'overview' );
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('gdc-quick-debug-form', $html);
+		$this->assertStringContainsString('name="gdc_quick_debug"', $html);
+		$this->assertStringContainsString('name="gdc_return_tab" value="overview"', $html);
+		$this->assertStringContainsString('Enable WP_DEBUG_LOG', $html);
+	}
+
+	public function testRenderQuickEnableFormUsesCustomLabel(): void {
+		ob_start();
+		\GDC_WpConfig_Debug::render_quick_enable_form( 'overview', 'Turn it on' );
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('Turn it on', $html);
+		$this->assertStringNotContainsString('Enable WP_DEBUG', $html);
+	}
+
+	public function testRenderQuickEnableFormOffersDebugAndLogWhenDebugIsOff(): void {
+		$GLOBALS['gdc_test_state']['filter_overrides']['gdc_wp_debug_on'] = false;
+
+		ob_start();
+		\GDC_WpConfig_Debug::render_quick_enable_form( 'overview' );
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('Enable WP_DEBUG + WP_DEBUG_LOG', $html);
+	}
+
+	public function testHandleQuickEnableActionAllowsOverviewReturnTab(): void {
+		$this->writeConfig("<?php\ndefine( 'WP_DEBUG', false );\n");
+
+		$_POST['gdc_quick_debug'] = '1';
+		$_POST['gdc_return_tab']  = 'overview';
+		$_POST['_wpnonce']        = 'test_nonce';
+
+		try {
+			\GDC_WpConfig_Debug::handle_quick_enable_action();
+		} catch (\GDC_Test_RedirectException $e) {
+			$this->assertStringContainsString('page=globus-debug-control', $e->location);
+			$this->assertStringContainsString('gdc_debug_enabled=1', $e->location);
+			$this->assertStringNotContainsString('tab=wpcfg', $e->location);
+		}
+	}
+
 	public function testParseRawValueReturnsUnquotedString(): void {
 		$this->assertSame('/custom/path/debug.log', \GDC_WpConfig_Debug::parse_raw_value("'/custom/path/debug.log'"));
 		$this->assertSame('C:/logs/debug.log', \GDC_WpConfig_Debug::parse_raw_value('"C:/logs/debug.log"'));

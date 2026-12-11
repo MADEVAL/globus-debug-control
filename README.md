@@ -39,9 +39,9 @@ then switch debug off again. All from **Settings - GLOBUS Debug Control**.
 | --- | --- |
 | ![Autoloaded tab](docs/screenshots/screenshot-7.jpg) | ![HTTP Log tab](docs/screenshots/screenshot-8.jpg) |
 
-| Runtime constants, secrets masked |
-| --- |
-| ![Constants tab](docs/screenshots/screenshot-9.jpg) |
+| Runtime constants, secrets masked | First-run setup with a proven test error |
+| --- | --- |
+| ![Constants tab](docs/screenshots/screenshot-9.jpg) | ![First-run setup](docs/screenshots/screenshot-10.jpg) |
 
 ## Why this plugin exists
 

@@ -298,4 +298,88 @@ final class OverviewTest extends WordPressTestCase {
 		$this->assertSame( 1200000, $data['autoload']['total_size'] );
 		$this->assertTrue( $data['autoload']['complete'] );
 	}
+
+	public function testGetDataIncludesOnboardingState(): void {
+		$this->refreshOptions( array( 'enabled' => 1, 'log_enabled' => 1 ) );
+
+		$data = GDC_Overview::get_data();
+
+		$this->assertArrayHasKey( 'onboarding', $data );
+		$this->assertTrue( $data['onboarding']['visible'] );
+		$this->assertTrue( $data['onboarding']['capture_done'] );
+		$this->assertFalse( $data['onboarding']['test_done'] );
+		$this->assertFalse( $data['onboarding']['log_viewed'] );
+	}
+
+	public function testGetDataReflectsStoredOnboardingFlags(): void {
+		$this->refreshOptions( array( 'enabled' => 1, 'log_enabled' => 1 ) );
+		$GLOBALS['gdc_test_state']['options']['gdc_onboarding_dismissed']  = 1;
+		$GLOBALS['gdc_test_state']['options']['gdc_onboarding_test_done']  = 1;
+		$GLOBALS['gdc_test_state']['options']['gdc_onboarding_log_viewed'] = 1;
+
+		$data = GDC_Overview::get_data();
+
+		$this->assertFalse( $data['onboarding']['visible'] );
+		$this->assertTrue( $data['onboarding']['test_done'] );
+		$this->assertTrue( $data['onboarding']['log_viewed'] );
+	}
+
+	public function testHandleDismissActionSkipsWithoutPOSTFlag(): void {
+		GDC_Overview::handle_dismiss_action();
+
+		$this->assertFalse( get_option( 'gdc_onboarding_dismissed', false ) );
+	}
+
+	public function testHandleDismissActionStoresFlagAndRedirects(): void {
+		$_POST['gdc_onboarding_dismiss'] = '1';
+
+		try {
+			GDC_Overview::handle_dismiss_action();
+		} catch ( \GDC_Test_RedirectException $e ) {
+			$this->assertStringContainsString( 'page=globus-debug-control', $e->location );
+			$this->assertStringContainsString( 'gdc_onboarding_hidden=1', $e->location );
+		}
+
+		$this->assertSame( 1, get_option( 'gdc_onboarding_dismissed' ) );
+	}
+
+	public function testHandleDismissActionRequiresNonce(): void {
+		$GLOBALS['gdc_test_state']['referer_fails'] = true;
+		$_POST['gdc_onboarding_dismiss']            = '1';
+
+		$this->expectException( \GDC_Test_WpDieException::class );
+		GDC_Overview::handle_dismiss_action();
+	}
+
+	public function testHandleDismissActionRequiresCapability(): void {
+		$GLOBALS['gdc_test_state']['current_user_can'] = false;
+		$_POST['gdc_onboarding_dismiss']               = '1';
+
+		GDC_Overview::handle_dismiss_action();
+
+		$this->assertFalse( get_option( 'gdc_onboarding_dismissed', false ) );
+	}
+
+	public function testSetOnboardingFlagCreatesNonAutoloadedOption(): void {
+		GDC_Overview::set_onboarding_flag( 'gdc_onboarding_test_done' );
+
+		$this->assertSame( 1, get_option( 'gdc_onboarding_test_done' ) );
+		$this->assertSame( 'no', $this->state( 'option_autoload' )['gdc_onboarding_test_done'] );
+	}
+
+	public function testSetOnboardingFlagUpdatesExistingOption(): void {
+		$GLOBALS['gdc_test_state']['options']['gdc_onboarding_log_viewed'] = 0;
+
+		GDC_Overview::set_onboarding_flag( 'gdc_onboarding_log_viewed' );
+
+		$this->assertSame( 1, get_option( 'gdc_onboarding_log_viewed' ) );
+		$this->assertArrayHasKey( 'gdc_onboarding_log_viewed', $this->state( 'updated_options' ) );
+	}
+
+	public function testSetOnboardingFlagIgnoresUnknownOption(): void {
+		GDC_Overview::set_onboarding_flag( 'gdc_some_other_option' );
+
+		$this->assertFalse( get_option( 'gdc_some_other_option', false ) );
+		$this->assertSame( [], $this->state( 'added_options' ) );
+	}
 }

@@ -1,0 +1,425 @@
+<div class="gdc-app">
+			<div class="gdc-plughead">
+	<div class="gdc-plughead-left">
+		<a class="gdc-logo" href="https://example.com/wp-admin/admin.php?page=globus-debug-control">
+			<img class="gdc-logo-img" src="https://example.com/wp-content/plugins/globus-debug-control/assets/img/logo.png" alt="" />
+			<span class="gdc-logo-text">GLOBUS Debug Control</span>
+		</a>
+		<span class="gdc-chip gdc-chip--kbd">v2.7.0</span>
+		<a class="gdc-chip gdc-chip--green gdc-chip--link" title="WP_DEBUG is on: PHP reports errors. Open the WP_DEBUG screen." href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=wpcfg"><span class="gdc-dot "></span>WP_DEBUG ON</a>	</div>
+
+	<button type="button" class="gdc-search" id="gdc-search" aria-label="Open plugin search">
+		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>		<span class="gdc-search-label">Find a setting or screen...</span>
+		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
+	</button>
+
+	<div class="gdc-plughead-right">
+		<a class="gdc-btn gdc-btn--ghost gdc-btn--icon" href="https://wordpress.org/plugins/globus-debug-control/" target="_blank" rel="noopener noreferrer" title="Plugin page and documentation" aria-label="Plugin page and documentation">
+			<svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-support"></use></svg>		</a>
+		<button type="button" class="gdc-btn gdc-btn--ghost gdc-btn--icon gdc-search-mob" id="gdc-search-mob" aria-label="Search">
+			<svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>		</button>
+	</div>
+</div>
+
+			<div class="gdc-content">
+				<div class="gdc-wrap">
+					<div class="gdc-page" data-page="overview">
+	<div class="gdc-pagehead">
+		<div>
+			<h1 class="gdc-pagehead-title">Overview</h1>
+			<div class="gdc-pagehead-sub">Debug readiness, error log and diagnostics in one place.</div>
+		</div>
+		<div class="gdc-pagehead-actions">
+			<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings">
+				<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-gear"></use></svg>				Settings			</a>
+			<a class="gdc-btn gdc-btn--pri" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log">
+				<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-code"></use></svg>				Open error log			</a>
+		</div>
+	</div>
+
+	<div class="gdc-settings-layout">
+		<div class="gdc-settings-side">
+<nav id="gdc-snav" class="gdc-snav" aria-label="Plugin sections">
+	<button type="button" class="gdc-snav-toggle" aria-expanded="false">
+		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-grid"></use></svg>		<span class="gdc-snav-toggle-label">Overview</span>
+		<svg class="gdc-ico gdc-ico--sm gdc-snav-toggle-chevron" aria-hidden="true" focusable="false"><use href="#gdc-i-chevron"></use></svg>	</button>
+
+	<div class="gdc-snav-header">
+		<div class="gdc-snav-search">
+			<div class="gdc-snav-search-field">
+				<svg class="gdc-ico gdc-snav-search-icon" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>				<input type="text" class="gdc-snav-search-input" placeholder="Filter screens..." aria-label="Filter screens" autocomplete="off" />
+				<button type="button" class="gdc-snav-search-clear" aria-label="Clear search">
+					<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-x"></use></svg>				</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="gdc-snav-groups">
+					<div class="gdc-snav-group">
+													<a
+						class="gdc-snav-item is-active"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control"
+						data-snav-label="Overview"
+						 aria-current="page"					>
+						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-gauge"></use></svg>						<span class="gdc-snav-label">Overview</span>
+					</a>
+							</div>
+					<div class="gdc-snav-group">
+									<div class="gdc-snav-group-head">
+						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-list"></use></svg>						<span>Control</span>
+					</div>
+													<a
+						class="gdc-snav-item"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings"
+						data-snav-label="Settings"
+											>
+						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-gear"></use></svg>						<span class="gdc-snav-label">Settings</span>
+					</a>
+									<a
+						class="gdc-snav-item"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=wpcfg"
+						data-snav-label="WP_DEBUG"
+											>
+						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-debug"></use></svg>						<span class="gdc-snav-label">WP_DEBUG</span>
+					</a>
+							</div>
+					<div class="gdc-snav-group">
+									<div class="gdc-snav-group-head">
+						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-list"></use></svg>						<span>Diagnostics</span>
+					</div>
+													<a
+						class="gdc-snav-item"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log"
+						data-snav-label="Error Log"
+											>
+						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-code"></use></svg>						<span class="gdc-snav-label">Error Log</span>
+					</a>
+									<a
+						class="gdc-snav-item"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=cron"
+						data-snav-label="Cron Tasks"
+											>
+						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-clock"></use></svg>						<span class="gdc-snav-label">Cron Tasks</span>
+					</a>
+									<a
+						class="gdc-snav-item"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=transients"
+						data-snav-label="Transients"
+											>
+						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-transient"></use></svg>						<span class="gdc-snav-label">Transients</span>
+					</a>
+									<a
+						class="gdc-snav-item"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=autoloaded"
+						data-snav-label="Autoloaded Options"
+											>
+						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-database"></use></svg>						<span class="gdc-snav-label">Autoloaded Options</span>
+					</a>
+									<a
+						class="gdc-snav-item"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=http"
+						data-snav-label="HTTP Log"
+											>
+						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-globe"></use></svg>						<span class="gdc-snav-label">HTTP Log</span>
+					</a>
+									<a
+						class="gdc-snav-item"
+						href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=constants"
+						data-snav-label="Constants"
+											>
+						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-list"></use></svg>						<span class="gdc-snav-label">Constants</span>
+					</a>
+							</div>
+			</div>
+
+	<div class="gdc-snav-foot gdc-dim gdc-fs-2xs">
+		<span class="gdc-snav-foot-label">
+			<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>			Quick search		</span>
+		<span class="gdc-chip gdc-chip--kbd" data-gdc-shortcut>Ctrl K</span>
+	</div>
+</nav>
+	<div class="gdc-settings-promo">
+		<div class="gdc-promo">
+	<div class="gdc-promo-eyebrow">Also from GLOBUS.studio</div>
+	<a class="gdc-promo-logo" href="https://wordpress.org/plugins/botblocker-security/" target="_blank" rel="noopener noreferrer">
+		<img src="https://example.com/wp-content/plugins/globus-debug-control/assets/img/botblocker-security.webp" width="360" height="100" alt="BotBlocker Security" loading="lazy" decoding="async" />
+	</a>
+	<p class="gdc-promo-text">Complete security platform for WordPress.</p>
+	<a class="gdc-btn gdc-btn--pri gdc-btn--block gdc-promo-cta" href="https://wordpress.org/plugins/botblocker-security/" target="_blank" rel="noopener noreferrer">
+		<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-shieldCheck"></use></svg>		<span>Get BotBlocker Security</span>
+	</a>
+	<div class="gdc-promo-meta">Free on WordPress.org</div>
+</div>
+	</div>
+</div>
+
+		<div class="gdc-settings-content">
+
+			<div class="gdc-card gdc-hero gdc-mb-3h" data-gdc-capture="1">
+				<div class="gdc-hero-main">
+					<span class="gdc-tx-green" data-gdc-state-icon>
+						<svg class="gdc-ico gdc-ico--lg" aria-hidden="true" focusable="false"><use href="#gdc-i-shieldCheck"></use></svg>					</span>
+					<div class="gdc-fill">
+						<div
+							class="gdc-hero-title"
+							data-gdc-state-title
+							data-off-title="WordPress is handling PHP errors"
+							data-partial-title="GLOBUS is on, but errors are not captured"
+							data-active-title="GLOBUS is handling PHP errors"
+						>
+							GLOBUS is handling PHP errors						</div>
+						<div
+							class="gdc-hero-sub"
+							data-gdc-state-sub
+							data-off-sub="WordPress defaults apply: no filtering, no plugin log, no display override. wp-config.php is unchanged."
+							data-partial-sub="Logging is off, so errors are not written to the log yet. Turn logging on to start collecting them."
+							data-active-sub="Filtering, logging and display are active. 2 error types suppressed."
+						>
+							Filtering, logging and display are active. 2 error types suppressed.						</div>
+					</div>
+					<div class="gdc-hero-toggle">
+						<div class="gdc-col">
+							<span class="gdc-fs-sm gdc-fw-semibold">GLOBUS handling</span>
+							<span class="gdc-fs-2xs gdc-dim">Filtering, logging, display</span>
+						</div>
+						<span class="gdc-help"><button type="button" class="gdc-help-q" aria-label="Help" aria-describedby="gdc-help-tip-13">?</button><span class="gdc-help-tip" id="gdc-help-tip-13" role="tooltip">When off, WordPress defaults apply: no error filtering, no plugin log and no display_errors override. The plugin stays active in WordPress; wp-config.php is never edited.</span></span>						<button
+							type="button"
+							class="gdc-toggle is-on"
+							role="switch"
+							aria-checked="true"
+							aria-label="Enable GLOBUS Debug Control"
+							data-gdc-ajax-toggle
+							data-key="enabled"
+							data-value="1"
+						>
+							<span class="gdc-toggle-knob"></span>
+						</button>
+					</div>
+				</div>
+				<div class="gdc-hero-actions">
+					<a class="gdc-btn" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=wpcfg">
+						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-debug"></use></svg>						WP_DEBUG					</a>
+					<a class="gdc-btn" href="#gdc-systeminfo">
+						<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-system"></use></svg>						System info					</a>
+				</div>
+			</div>
+
+							<div class="gdc-card gdc-card-pad gdc-mb-3h gdc-onboarding" id="gdc-onboarding">
+					<div class="gdc-section-head">
+						<div class="gdc-fill">
+							<h2 class="gdc-section-title gdc-card-title">Set up error capture in three steps</h2>
+							<div class="gdc-fs-xs gdc-dim gdc-mt-xs">Each step is one click. The test error proves the log works before a real error happens.</div>
+						</div>
+						<span class="gdc-chip gdc-chip--blue">2 / 3</span>					</div>
+
+					<ol class="gdc-onboarding-steps">
+						<li class="gdc-onboarding-step is-done">
+							<span class="gdc-onboarding-num">1</span>
+							<div class="gdc-fill">
+								<div class="gdc-fw-semibold">Capture PHP errors</div>
+								<div class="gdc-fs-xs gdc-dim">WP_DEBUG and error logging are on.</div>
+							</div>
+							<div class="gdc-onboarding-action">
+																	<span class="gdc-chip gdc-chip--green">Done</span>															</div>
+						</li>
+
+						<li class="gdc-onboarding-step is-done">
+							<span class="gdc-onboarding-num">2</span>
+							<div class="gdc-fill">
+								<div class="gdc-fw-semibold">Send a test error</div>
+								<div class="gdc-fs-xs gdc-dim">One click writes a line to the log.</div>
+							</div>
+							<div class="gdc-onboarding-action">
+																	<span class="gdc-chip gdc-chip--green">Done</span>															</div>
+						</li>
+
+						<li class="gdc-onboarding-step">
+							<span class="gdc-onboarding-num">3</span>
+							<div class="gdc-fill">
+								<div class="gdc-fw-semibold">Open the error log</div>
+								<div class="gdc-fs-xs gdc-dim">See the test line and every later error.</div>
+							</div>
+							<div class="gdc-onboarding-action">
+																	<a class="gdc-btn gdc-btn--surface gdc-btn--sm" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log">
+										<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-code"></use></svg>										Open log									</a>
+															</div>
+						</li>
+					</ol>
+
+											<div class="gdc-alert gdc-alert--success gdc-mt-3">
+							<p class="gdc-fw-semibold">It works.</p>
+							<p class="gdc-fs-xs">The plugin captured a test error and wrote it to the log.</p>
+						</div>
+
+					<form method="post" class="gdc-onboarding-dismiss">
+						<input type="hidden" id="_wpnonce" name="_wpnonce" value="demo" /><input type="hidden" name="_wp_http_referer" value="demo" />						<input type="hidden" name="gdc_onboarding_dismiss" value="1">
+						<button type="submit" class="gdc-btn gdc-btn--ghost gdc-btn--sm">Hide this guide</button>
+					</form>
+				</div>
+
+			<div class="gdc-mb-3h">
+				<div class="gdc-quick-grid">
+					<a class="gdc-quick" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log"><span class="gdc-quick-ic"><svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-code"></use></svg></span><span class="gdc-quick-body"><span class="gdc-quick-title">Open error log</span><span class="gdc-quick-desc">Read, filter and export debug.log.</span></span><svg class="gdc-ico gdc-ico--xs gdc-quick-arrow" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a><a class="gdc-quick" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=wpcfg"><span class="gdc-quick-ic"><svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-debug"></use></svg></span><span class="gdc-quick-body"><span class="gdc-quick-title">Toggle wp-config</span><span class="gdc-quick-desc">Change WP_DEBUG constants safely.</span></span><svg class="gdc-ico gdc-ico--xs gdc-quick-arrow" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a><a class="gdc-quick" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=cron"><span class="gdc-quick-ic"><svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-clock"></use></svg></span><span class="gdc-quick-body"><span class="gdc-quick-title">Review cron tasks</span><span class="gdc-quick-desc">Find overdue and orphaned hooks.</span></span><svg class="gdc-ico gdc-ico--xs gdc-quick-arrow" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a><a class="gdc-quick" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=transients"><span class="gdc-quick-ic"><svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-transient"></use></svg></span><span class="gdc-quick-body"><span class="gdc-quick-title">Purge transients</span><span class="gdc-quick-desc">Clear expired rows in one click.</span></span><svg class="gdc-ico gdc-ico--xs gdc-quick-arrow" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a><a class="gdc-quick" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=http"><span class="gdc-quick-ic"><svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-globe"></use></svg></span><span class="gdc-quick-body"><span class="gdc-quick-title">Inspect HTTP requests</span><span class="gdc-quick-desc">See outgoing API calls and errors.</span></span><svg class="gdc-ico gdc-ico--xs gdc-quick-arrow" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a><a class="gdc-quick" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=constants"><span class="gdc-quick-ic"><svg class="gdc-ico gdc-ico--md" aria-hidden="true" focusable="false"><use href="#gdc-i-list"></use></svg></span><span class="gdc-quick-body"><span class="gdc-quick-title">Browse constants</span><span class="gdc-quick-desc">Read runtime constants with secrets masked.</span></span><svg class="gdc-ico gdc-ico--xs gdc-quick-arrow" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>				</div>
+			</div>
+
+			<div class="gdc-grid gdc-grid--4 gdc-mb-3h">
+				<a class="gdc-card gdc-kpi" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log">
+					<div class="gdc-kpi-label">Log size</div>
+					<div class="gdc-kpi-n"><span class="gdc-stat">3 KB</span></div>
+					<div class="gdc-kpi-sub">
+						18 lines					</div>
+				</a>
+
+				<a class="gdc-card gdc-kpi" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=cron">
+					<div class="gdc-kpi-label">Cron orphans</div>
+					<div class="gdc-kpi-n"><span class="gdc-stat ">0</span></div>
+					<div class="gdc-kpi-sub">
+						12 scheduled hooks					</div>
+				</a>
+
+				<a class="gdc-card gdc-kpi" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=transients">
+					<div class="gdc-kpi-label">Expired transients</div>
+					<div class="gdc-kpi-n"><span class="gdc-stat gdc-tx-amber">2</span></div>
+					<div class="gdc-kpi-sub">
+						of 9 stored transients					</div>
+				</a>
+
+				<a class="gdc-card gdc-kpi" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=autoloaded">
+					<div class="gdc-kpi-label">Autoload payload</div>
+					<div class="gdc-kpi-n"><span class="gdc-stat">42 KB</span></div>
+					<div class="gdc-kpi-sub">
+						122 autoloaded options					</div>
+				</a>
+			</div>
+
+			<div class="gdc-grid gdc-grid--2 gdc-mb-3h">
+				<div class="gdc-card gdc-card-pad">
+					<div class="gdc-section-head">
+						<div class="gdc-fill">
+							<h2 class="gdc-section-title gdc-card-title">Cron events, next 24 hours</h2>
+							<div class="gdc-fs-xs gdc-dim gdc-mt-xs">Scheduled events grouped in 3-hour buckets.</div>
+						</div>
+						<span class="gdc-chip gdc-chip--blue">0 events</span>					</div>
+											<div class="gdc-empty"><svg class="gdc-ico gdc-ico--lg" aria-hidden="true" focusable="false"><use href="#gdc-i-clock"></use></svg><span>Nothing scheduled in the next 24 hours.</span></div>									</div>
+
+				<div class="gdc-card gdc-card-pad">
+					<div class="gdc-section-head">
+						<div class="gdc-fill">
+							<h2 class="gdc-section-title gdc-card-title">Heaviest autoloaded options</h2>
+							<div class="gdc-fs-xs gdc-dim gdc-mt-xs">Top rows that load on every request, in KB.</div>
+						</div>
+						<span class="gdc-chip gdc-chip--blue">Top 8</span>					</div>
+											<div class="gdc-chart-box gdc-chart-box--wide">
+							<canvas
+								data-gdc-chart="bar"
+								data-horizontal="1"
+								data-label="KB"
+								data-labels="[&quot;_transient_wp_core_block_...&quot;,&quot;_transient_wp_styles_for_...&quot;,&quot;wp_user_roles&quot;,&quot;cron&quot;,&quot;widget_block&quot;,&quot;sidebars_widgets&quot;,&quot;active_plugins&quot;,&quot;_transient_jetpack_autolo...&quot;]"
+								data-values="[23.8,11.1,3.1,2,0.9,0.2,0.1,0]"></canvas>
+						</div>
+									</div>
+			</div>
+
+			<div class="gdc-card gdc-card-pad gdc-mb-3h" id="gdc-health">
+				<div class="gdc-status-head">
+					<div class="gdc-status-main">
+						<div class="gdc-gauge gdc-gauge--strong" style="background: conic-gradient(var(--gdc-gauge-color) 0 82%, var(--gdc-s3) 82% 100%);"><div class="gdc-gauge-inner"><span class="gdc-gauge-n">82%</span><span class="gdc-gauge-lbl">Almost ready</span></div></div>						<div class="gdc-fill">
+							<h2 class="gdc-section-title gdc-card-title gdc-fs-xl">Debug readiness</h2>
+							<div class="gdc-muted gdc-mt-2 gdc-fs-sm gdc-max-desc">Share of recommended debug settings already in place. Each check opens the screen where it can be fixed.</div>
+						</div>
+					</div>
+					<div class="gdc-status-stats">
+						<div class="status-stat">
+							<div class="gdc-stat gdc-stat--sm gdc-tx-green">9</div>
+							<div class="gdc-dim gdc-fs-xs gdc-mt-1">Configured</div>
+						</div>
+						<div class="status-stat">
+							<div class="gdc-stat gdc-stat--sm">0</div>
+							<div class="gdc-dim gdc-fs-xs gdc-mt-1">Off</div>
+						</div>
+						<div class="status-stat">
+							<div class="gdc-stat gdc-stat--sm gdc-tx-amber">5</div>
+							<div class="gdc-dim gdc-fs-xs gdc-mt-1">Needs attention</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="gdc-divider gdc-mt-4h"></div>
+
+				<div class="gdc-statusgrid gdc-mt-4h">
+											<div class="gdc-col gdc-g-1">
+							<div class="gdc-fw-semibold gdc-fs-xs gdc-tx2 gdc-mb-2">Runtime</div>
+															<a class="gdc-status gdc-status--ok" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-check"></use></svg></span><span class="gdc-status-label">GLOBUS error handling</span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>															<a class="gdc-status gdc-status--ok" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=wpcfg"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-check"></use></svg></span><span class="gdc-status-label">WP_DEBUG</span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>															<a class="gdc-status gdc-status--ok" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=wpcfg"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-check"></use></svg></span><span class="gdc-status-label">WP_DEBUG_LOG</span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>															<a class="gdc-status gdc-status--ok" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-check"></use></svg></span><span class="gdc-status-label">Error filtering configured</span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>													</div>
+											<div class="gdc-col gdc-g-1">
+							<div class="gdc-fw-semibold gdc-fs-xs gdc-tx2 gdc-mb-2">Logging</div>
+															<a class="gdc-status gdc-status--ok" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings#gdc-setting-logging"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-check"></use></svg></span><span class="gdc-status-label">Plugin logging enabled</span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>															<a class="gdc-status gdc-status--ok" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-check"></use></svg></span><span class="gdc-status-label">Log file ready</span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>															<a class="gdc-status gdc-status--ok" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-check"></use></svg></span><span class="gdc-status-label">Log rotation headroom</span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>													</div>
+											<div class="gdc-col gdc-g-1">
+							<div class="gdc-fw-semibold gdc-fs-xs gdc-tx2 gdc-mb-2">Diagnostics</div>
+															<a class="gdc-status gdc-status--ok" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=cron"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-check"></use></svg></span><span class="gdc-status-label">No orphaned cron hooks</span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>															<a class="gdc-status gdc-status--ok" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=cron"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-check"></use></svg></span><span class="gdc-status-label">Cron lock is free</span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>															<a class="gdc-status gdc-status--warn" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=transients"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-warning"></use></svg></span><span class="gdc-status-label">No expired transients<span class="gdc-dim gdc-fs-2xs" style="display:block;">2 expired transients can be purged.</span></span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>															<a class="gdc-status gdc-status--warn" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=autoloaded"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-warning"></use></svg></span><span class="gdc-status-label">Top autoload rows are lean<span class="gdc-dim gdc-fs-2xs" style="display:block;">The largest autoloaded options are heavier than recommended.</span></span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>															<a class="gdc-status gdc-status--warn" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=http"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-warning"></use></svg></span><span class="gdc-status-label">HTTP capture is off<span class="gdc-dim gdc-fs-2xs" style="display:block;">HTTP capture is on. Turn it off after debugging.</span></span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>													</div>
+											<div class="gdc-col gdc-g-1">
+							<div class="gdc-fw-semibold gdc-fs-xs gdc-tx2 gdc-mb-2">Early loading</div>
+															<a class="gdc-status gdc-status--warn" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings#gdc-setting-mu"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-warning"></use></svg></span><span class="gdc-status-label">MU dropin installed<span class="gdc-dim gdc-fs-2xs" style="display:block;">Errors from earlier plugins are not intercepted.</span></span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>															<a class="gdc-status gdc-status--warn" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings#gdc-setting-mu"><span class="gdc-status-ic"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-warning"></use></svg></span><span class="gdc-status-label">Dropin is up to date<span class="gdc-dim gdc-fs-2xs" style="display:block;">The dropin version is older than the plugin.</span></span><svg class="gdc-ico gdc-ico--xs gdc-ml-auto" aria-hidden="true" focusable="false"><use href="#gdc-i-arrowR"></use></svg></a>													</div>
+									</div>
+			</div>
+
+			<div class="gdc-card gdc-card-pad gdc-mb-3h" id="gdc-systeminfo">
+				<div class="gdc-section-head">
+					<div class="gdc-fill">
+						<h2 class="gdc-section-title gdc-card-title">System information</h2>
+						<div class="gdc-fs-xs gdc-dim gdc-mt-xs">Everything this request runs with. Read-only.</div>
+					</div>
+					<span class="gdc-chip gdc-chip--blue">Normal request</span>				</div>
+
+				<div class="gdc-sysinfo gdc-mt-4">
+					<div class="gdc-sysinfo-group">
+						<div class="gdc-sysinfo-title">Environment</div>
+						<div class="gdc-kv"><span class="gdc-muted">Plugin version</span><b class="gdc-mono">2.7.0</b></div><div class="gdc-kv"><span class="gdc-muted">WordPress</span><b class="gdc-mono">7.2</b></div><div class="gdc-kv"><span class="gdc-muted">PHP</span><b class="gdc-mono">8.5.4</b></div>					</div>
+
+					<div class="gdc-sysinfo-group">
+						<div class="gdc-sysinfo-title">Debug constants</div>
+						<div class="gdc-kv"><span class="gdc-muted">WP_DEBUG</span><b class=""><span class="gdc-tx-green"><span class="gdc-dot "></span> Enabled</span></b></div><div class="gdc-kv"><span class="gdc-muted">WP_DEBUG_DISPLAY</span><b class=""><span class="gdc-dim"><span class="gdc-dot gdc-dot--grey"></span> Disabled</span></b></div><div class="gdc-kv"><span class="gdc-muted">WP_DEBUG_LOG</span><b class=""><span class="gdc-tx-green"><span class="gdc-dot "></span> Enabled</span></b></div><div class="gdc-kv"><span class="gdc-muted">error_reporting</span><b class="gdc-mono">5111</b></div>					</div>
+
+					<div class="gdc-sysinfo-group">
+						<div class="gdc-sysinfo-title">Runtime</div>
+						<div class="gdc-kv"><span class="gdc-muted">display_errors</span><b class="gdc-mono"><code>0</code></b></div><div class="gdc-kv"><span class="gdc-muted">log_errors</span><b class="gdc-mono"><code>1</code></b></div><div class="gdc-kv"><span class="gdc-muted">memory_limit</span><b class="gdc-mono"><code>128M</code></b></div><div class="gdc-kv"><span class="gdc-muted">max_execution_time</span><b class="gdc-mono"><code>0</code></b></div>					</div>
+
+					<div class="gdc-sysinfo-group">
+						<div class="gdc-sysinfo-title">Files and interception</div>
+						<div class="gdc-kv"><span class="gdc-muted">MU dropin</span><b class=""><span class="gdc-dim"><span class="gdc-dot gdc-dot--grey"></span> Not installed</span></b></div><div class="gdc-kv"><span class="gdc-muted">Log file</span><b class="gdc-mono"><code>/var/www/example.com/public/wp-content/debug.log</code></b></div><div class="gdc-kv"><span class="gdc-muted">wp-config.php</span><b class=""><span class="gdc-tx-green"><span class="gdc-dot "></span> Writable</span></b></div>					</div>
+				</div>
+			</div>
+
+			<div class="gdc-card gdc-card-pad">
+				<h2 class="gdc-section-title gdc-card-title gdc-mb-3">Recent activity</h2>
+
+									<div class="gdc-alert gdc-alert--danger gdc-mb-3">
+						<p class="gdc-fw-semibold">Last fatal error</p>
+						<p class="gdc-mono gdc-fs-2xs">Uncaught TypeError: Acme\Forms\Form::render(): Return value must be of type string, null returned</p>
+													<p class="gdc-mono gdc-fs-2xs gdc-mt-2">/var/www/example.com/public/wp-content/plugins/acme-forms/src/Form.php:231</p>
+												<a class="gdc-btn gdc-btn--sm gdc-mt-2" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log">
+							<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-code"></use></svg>							Open error log						</a>
+					</div>
+							</div>
+
+		</div>
+	</div>
+</div>
+				</div>
+			</div>
+
+			<div class="gdc-pal-overlay" id="gdc-palette" hidden>
+	<div class="gdc-pal" role="dialog" aria-modal="true" aria-label="Search">
+		<div class="gdc-pal-top">
+			<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-search"></use></svg>			<input type="text" class="gdc-pal-input" id="gdc-pal-input" placeholder="Find a setting or screen..." aria-label="Find a setting or screen" autocomplete="off" />
+			<button type="button" class="gdc-pal-close" id="gdc-pal-close" aria-label="Close">
+				<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-x"></use></svg>			</button>
+		</div>
+		<div class="gdc-pal-list" id="gdc-pal-list" role="listbox"></div>
+		<div class="gdc-pal-foot">
+			<span><span class="gdc-chip gdc-chip--kbd">&uarr;&darr;</span> navigate</span>
+			<span><span class="gdc-chip gdc-chip--kbd">Enter</span> open</span>
+			<span><span class="gdc-chip gdc-chip--kbd">Esc</span> close</span>
+		</div>
+	</div>
+</div>
+		</div>

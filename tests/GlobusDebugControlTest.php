@@ -606,6 +606,7 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 			'gdc_debug_enabled',
 			'cleared',
 			'gdc_clear_error',
+			'gdc_onboarding_hidden',
 		);
 
 		foreach ($flags as $flag) {
@@ -623,6 +624,7 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$this->assertStringContainsString('Could not create a wp-config.php backup', $inline);
 		$this->assertStringContainsString('Could not restore the wp-config.php backup', $inline);
 		$this->assertStringContainsString('wp-config.php is not writable', $inline);
+		$this->assertStringContainsString('Setup guide hidden.', $inline);
 
 		unset($_GET['page'], $_GET['tab'], $_GET['gdc_cfg_error']);
 		foreach ($flags as $flag) {
@@ -811,6 +813,54 @@ final class GlobusDebugControlTest extends WordPressTestCase {
 		$html = ob_get_clean();
 
 		$this->assertStringContainsString('2048 B', $html);
+	}
+
+	public function testRenderDashboardWidgetWarnsWhenCaptureIsOff(): void {
+		ob_start();
+		$this->plugin()->render_dashboard_widget();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('Error capture is off', $html);
+		$this->assertStringContainsString('gdc_quick_debug', $html);
+		$this->assertStringContainsString('value="overview"', $html);
+		$this->assertStringNotContainsString('No fatal errors recorded.', $html);
+	}
+
+	public function testRenderDashboardWidgetShowsCleanStateWhenCaptureIsOn(): void {
+		$this->refreshOptions(['enabled' => 1, 'log_enabled' => 1]);
+
+		ob_start();
+		$this->plugin()->render_dashboard_widget();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('No fatal errors recorded.', $html);
+		$this->assertStringNotContainsString('Error capture is off', $html);
+	}
+
+	public function testRenderDashboardWidgetShowsNewLineCount(): void {
+		$path = $this->runtimePath('wp-content/dashboard-new.log');
+		file_put_contents($path, "line one\nline two\n");
+		$this->refreshOptions(['enabled' => 1, 'log_enabled' => 1, 'log_path' => $path]);
+		$GLOBALS['gdc_test_state']['user_meta'][1]['gdc_log_seen_size'] = 0;
+
+		ob_start();
+		$this->plugin()->render_dashboard_widget();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('2 new lines since your last visit', $html);
+	}
+
+	public function testRenderDashboardWidgetUsesSingularNewLineLabel(): void {
+		$path = $this->runtimePath('wp-content/dashboard-one.log');
+		file_put_contents($path, "line one\n");
+		$this->refreshOptions(['enabled' => 1, 'log_enabled' => 1, 'log_path' => $path]);
+		$GLOBALS['gdc_test_state']['user_meta'][1]['gdc_log_seen_size'] = 0;
+
+		ob_start();
+		$this->plugin()->render_dashboard_widget();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('1 new line since your last visit', $html);
 	}
 
 	public function testHandleModuleActionsRunsWithoutError(): void {

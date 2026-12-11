@@ -877,7 +877,9 @@ final class GDC_WpConfig_Debug {
 	 * @return bool
 	 */
 	public static function is_wp_debug_on(): bool {
-		return defined( 'WP_DEBUG' ) && WP_DEBUG;
+		$on = defined( 'WP_DEBUG' ) && WP_DEBUG;
+
+		return (bool) apply_filters( 'gdc_wp_debug_on', $on );
 	}
 
 	/**
@@ -981,7 +983,7 @@ final class GDC_WpConfig_Debug {
 		}
 
 		$return_tab = isset( $_POST['gdc_return_tab'] ) ? sanitize_key( wp_unslash( $_POST['gdc_return_tab'] ) ) : 'wpcfg';
-		if ( ! in_array( $return_tab, array( 'settings', 'wpcfg', 'log' ), true ) ) {
+		if ( ! in_array( $return_tab, array( 'settings', 'wpcfg', 'log', 'overview' ), true ) ) {
 			$return_tab = 'wpcfg';
 		}
 
@@ -1054,6 +1056,36 @@ final class GDC_WpConfig_Debug {
 	}
 
 	/**
+	 * Renders the one-click form that enables WP_DEBUG and WP_DEBUG_LOG.
+	 *
+	 * Shared by the dependency notice, the first-run setup card and the
+	 * dashboard widget.
+	 *
+	 * @param string $return_tab Tab to return to after the write.
+	 * @param string $label      Optional button label; auto-detected when empty.
+	 */
+	public static function render_quick_enable_form( string $return_tab = 'wpcfg', string $label = '' ): void {
+		$wp_debug = self::is_wp_debug_on();
+
+		if ( '' === $label ) {
+			$label = $wp_debug
+				? __( 'Enable WP_DEBUG_LOG', 'globus-debug-control' )
+				: __( 'Enable WP_DEBUG + WP_DEBUG_LOG', 'globus-debug-control' );
+		}
+		?>
+		<form method="post" class="gdc-quick-debug-form">
+			<?php wp_nonce_field( self::QUICK_NONCE ); ?>
+			<input type="hidden" name="gdc_quick_debug" value="1">
+			<input type="hidden" name="gdc_return_tab" value="<?php echo esc_attr( $return_tab ); ?>">
+			<button type="submit" class="gdc-btn gdc-btn--pri gdc-btn--sm">
+				<?php echo GDC_UI::icon( 'bolt', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+				<?php echo esc_html( $label ); ?>
+			</button>
+		</form>
+		<?php
+	}
+
+	/**
 	 * Renders a warning plus a one-click fix when debug constants are missing.
 	 *
 	 * Safe to call outside the settings <form>: the action is its own form.
@@ -1106,21 +1138,7 @@ final class GDC_WpConfig_Debug {
 
 			<div class="gdc-alert-actions">
 				<?php if ( $writable ) : ?>
-					<form method="post" class="gdc-quick-debug-form">
-						<?php wp_nonce_field( self::QUICK_NONCE ); ?>
-						<input type="hidden" name="gdc_quick_debug" value="1">
-						<input type="hidden" name="gdc_return_tab" value="<?php echo esc_attr( $return_tab ); ?>">
-						<button type="submit" class="gdc-btn gdc-btn--pri gdc-btn--sm">
-							<?php echo GDC_UI::icon( 'bolt', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
-							<?php
-							if ( ! $wp_debug ) {
-								esc_html_e( 'Enable WP_DEBUG + WP_DEBUG_LOG', 'globus-debug-control' );
-							} else {
-								esc_html_e( 'Enable WP_DEBUG_LOG', 'globus-debug-control' );
-							}
-							?>
-						</button>
-					</form>
+					<?php self::render_quick_enable_form( $return_tab ); ?>
 				<?php else : ?>
 					<a href="<?php echo esc_url( $wpcfg_url ); ?>" class="gdc-btn gdc-btn--surface gdc-btn--sm">
 						<?php echo GDC_UI::icon( 'debug', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>

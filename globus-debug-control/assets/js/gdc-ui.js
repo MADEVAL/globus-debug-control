@@ -570,21 +570,29 @@
 				toggle.classList.toggle('is-on', !!next);
 
 				if ('enabled' === key) {
+					var hero = document.querySelector('[data-gdc-capture]');
+					var capture = hero && '1' === hero.getAttribute('data-gdc-capture');
+					var state = next ? (capture ? 'active' : 'partial') : 'off';
+
 					qsa('[data-gdc-state-title]').forEach(function (el) {
-						el.textContent = next ? (i18n.active || 'GLOBUS is handling PHP errors') : (i18n.paused || 'WordPress is handling PHP errors');
+						var text = el.getAttribute('data-' + state + '-title');
+						if (text) {
+							el.textContent = text;
+						}
 					});
 					qsa('[data-gdc-state-sub]').forEach(function (el) {
-						var text = next ? el.getAttribute('data-active-sub') : el.getAttribute('data-paused-sub');
+						var text = el.getAttribute('data-' + state + '-sub');
 						if (text) {
 							el.textContent = text;
 						}
 					});
 					qsa('[data-gdc-state-icon]').forEach(function (el) {
-						el.classList.toggle('gdc-tx-green', !!next);
-						el.classList.toggle('gdc-tx-amber', !next);
+						var active = 'active' === state;
+						el.classList.toggle('gdc-tx-green', active);
+						el.classList.toggle('gdc-tx-amber', !active);
 						var use = el.querySelector('use');
 						if (use) {
-							use.setAttribute('href', next ? '#gdc-i-shieldCheck' : '#gdc-i-shield');
+							use.setAttribute('href', active ? '#gdc-i-shieldCheck' : '#gdc-i-shield');
 						}
 					});
 				}

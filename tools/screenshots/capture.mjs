@@ -99,6 +99,12 @@ const SCREENS = [
 		template: '09-constants.html',
 		caption: 'Constants: grouped runtime constants with filtering and secret masking.',
 	},
+	{
+		slug: 'onboarding',
+		page: 'globus-debug-control',
+		template: '10-onboarding.html',
+		caption: 'First run: three one-click steps from install to a proven error log.',
+	},
 ];
 
 function toHref( fromDir, target ) {

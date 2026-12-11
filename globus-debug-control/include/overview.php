@@ -23,6 +23,9 @@ final class GDC_Overview {
 	/** Autoloaded option rows considered healthy. */
 	private const AUTOLOAD_WARN_COUNT = 100;
 
+	/** Nonce action for hiding the first-run setup card. */
+	public const ONBOARDING_NONCE = 'gdc_onboarding_dismiss';
+
 	/**
 	 * Returns everything the Overview screen needs.
 	 *
@@ -101,6 +104,12 @@ final class GDC_Overview {
 			),
 			'last_fatal' => get_option( 'gdc_last_fatal', null ),
 			'suppressed' => count( GDC_Log_Viewer::get_suppressed_types() ),
+			'onboarding' => array(
+				'visible'      => ! get_option( 'gdc_onboarding_dismissed', false ),
+				'capture_done' => ! empty( GDC_Log_Viewer::get_debug_state()['logging_active'] ),
+				'test_done'    => (bool) get_option( 'gdc_onboarding_test_done', false ),
+				'log_viewed'   => (bool) get_option( 'gdc_onboarding_log_viewed', false ),
+			),
 		);
 
 		$health = self::health( $data );
@@ -112,6 +121,53 @@ final class GDC_Overview {
 		);
 
 		return $data;
+	}
+
+	/**
+	 * Stores one of the first-run flags without autoloading it.
+	 *
+	 * WordPress creates new options as autoloaded by default; these flags are
+	 * only read on admin screens, so they must stay out of the autoload payload.
+	 *
+	 * @param string $flag  Flag option name.
+	 * @param int    $value Value to store.
+	 */
+	public static function set_onboarding_flag( string $flag, int $value = 1 ): void {
+		$allowed = array( 'gdc_onboarding_dismissed', 'gdc_onboarding_test_done', 'gdc_onboarding_log_viewed' );
+
+		if ( ! in_array( $flag, $allowed, true ) ) {
+			return;
+		}
+
+		if ( false === get_option( $flag, false ) ) {
+			add_option( $flag, $value, '', 'no' );
+			return;
+		}
+
+		update_option( $flag, $value );
+	}
+
+	/**
+	 * Handles the "hide this" action of the first-run setup card.
+	 *
+	 * Stores a flag instead of deleting data, so the card stays hidden after
+	 * the user dismisses it and never blocks the Overview again.
+	 */
+	public static function handle_dismiss_action(): void {
+		if ( ! isset( $_POST['gdc_onboarding_dismiss'] ) ) {
+			return;
+		}
+
+		check_admin_referer( self::ONBOARDING_NONCE );
+
+		if ( ! current_user_can( \Globus_Debug_Control::manage_capability() ) ) {
+			return;
+		}
+
+		self::set_onboarding_flag( 'gdc_onboarding_dismissed' );
+
+		wp_safe_redirect( GDC_UI::module_url( 'overview', array( 'gdc_onboarding_hidden' => '1' ) ) );
+		exit;
 	}
 
 	/**

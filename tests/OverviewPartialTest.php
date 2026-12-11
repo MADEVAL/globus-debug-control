@@ -101,6 +101,12 @@ final class OverviewPartialTest extends WordPressTestCase {
 				'file'    => '/var/www/html/wp-content/a.php',
 				'line'    => 12,
 			),
+			'onboarding' => array(
+				'visible'      => false,
+				'capture_done' => true,
+				'test_done'    => false,
+				'log_viewed'   => false,
+			),
 			'charts'     => array(
 				'cron'     => array(
 					'labels' => array( '10:00', '13:00' ),
@@ -152,5 +158,105 @@ final class OverviewPartialTest extends WordPressTestCase {
 		$this->assertStringContainsString( 'Nothing scheduled in the next 24 hours.', $html );
 		$this->assertStringContainsString( 'No autoloaded options found.', $html );
 		$this->assertStringNotContainsString( 'Apache/2.4', $html );
+	}
+
+	public function testOnboardingRendersSetupStepsAndQuickFix(): void {
+		$data                       = $this->data();
+		$data['options']['log_enabled'] = 0;
+		$data['wp_config']['wp_debug']  = false;
+		$data['wp_config']['wp_debug_log'] = false;
+		$data['onboarding']         = array(
+			'visible'      => true,
+			'capture_done' => false,
+			'test_done'    => false,
+			'log_viewed'   => false,
+		);
+
+		$html = $this->renderPartial( $data );
+
+		$this->assertStringContainsString( 'gdc-onboarding', $html );
+		$this->assertStringContainsString( 'Set up error capture in three steps', $html );
+		$this->assertStringContainsString( '0 / 3', $html );
+		$this->assertStringContainsString( 'gdc_quick_debug', $html );
+		$this->assertStringContainsString( 'gdc-generate-error', $html );
+		$this->assertStringContainsString( 'Hide this guide', $html );
+		$this->assertStringNotContainsString( 'gdc-debug-dependency', $html );
+	}
+
+	public function testOnboardingShowsCompletedState(): void {
+		$data               = $this->data();
+		$data['onboarding'] = array(
+			'visible'      => true,
+			'capture_done' => true,
+			'test_done'    => true,
+			'log_viewed'   => true,
+		);
+
+		$html = $this->renderPartial( $data );
+
+		$this->assertStringContainsString( '3 / 3', $html );
+		$this->assertStringContainsString( 'It works.', $html );
+		$this->assertGreaterThanOrEqual( 3, substr_count( $html, '>Done<' ) );
+		$this->assertStringContainsString( 'is-done', $html );
+	}
+
+	public function testDismissedOnboardingFallsBackToDependencyNotice(): void {
+		$data                              = $this->data();
+		$data['wp_config']['wp_debug']     = false;
+		$data['wp_config']['wp_debug_log'] = false;
+		$data['onboarding']['visible']     = false;
+
+		$html = $this->renderPartial( $data );
+
+		$this->assertStringNotContainsString( 'gdc-onboarding', $html );
+		$this->assertStringContainsString( 'gdc-debug-dependency', $html );
+	}
+
+	public function testHeroShowsPartialStateWhenDebugIsOff(): void {
+		$data                              = $this->data();
+		$data['options']['log_enabled']    = 0;
+		$data['wp_config']['wp_debug']     = false;
+		$data['wp_config']['wp_debug_log'] = false;
+
+		$html = $this->renderPartial( $data );
+
+		$this->assertStringContainsString( 'GLOBUS is on, but errors are not captured', $html );
+		$this->assertStringContainsString( 'data-gdc-capture="0"', $html );
+		$this->assertStringContainsString( 'WP_DEBUG is off, so PHP does not report errors yet.', $html );
+	}
+
+	public function testHeroShowsPartialStateWhenLoggingIsOff(): void {
+		$data                           = $this->data();
+		$data['options']['log_enabled'] = 0;
+		$data['wp_config']['wp_debug']  = true;
+		$data['wp_config']['wp_debug_log'] = false;
+
+		$html = $this->renderPartial( $data );
+
+		$this->assertStringContainsString( 'GLOBUS is on, but errors are not captured', $html );
+		$this->assertStringContainsString( 'Logging is off, so errors are not written to the log yet.', $html );
+	}
+
+	public function testHeroShowsOffStateWhenPluginIsDisabled(): void {
+		$data                           = $this->data();
+		$data['options']['enabled']     = 0;
+		$data['options']['log_enabled'] = 0;
+		$data['wp_config']['wp_debug_log'] = false;
+
+		$html = $this->renderPartial( $data );
+
+		$this->assertStringContainsString( 'WordPress is handling PHP errors', $html );
+		$this->assertStringContainsString( 'data-gdc-capture="0"', $html );
+		$this->assertStringContainsString( 'gdc-tx-amber', $html );
+	}
+
+	public function testPartialRendersWithoutOnboardingKey(): void {
+		$data = $this->data();
+		unset( $data['onboarding'] );
+
+		$html = $this->renderPartial( $data );
+
+		$this->assertStringNotContainsString( 'gdc-onboarding', $html );
+		$this->assertStringContainsString( 'gdc-debug-dependency', $html );
 	}
 }

@@ -1732,6 +1732,77 @@ final class LogViewerTest extends WordPressTestCase {
 		$this->assertSame([], $method->invoke(null, ['q' => '', 'severity' => 'all', 'from' => null, 'to' => null]));
 	}
 
+	public function testRenderEmptyStateOffersEnableLoggingWhenCaptureIsOff(): void {
+		$this->refreshOptions(['enabled' => 0, 'log_enabled' => 0]);
+
+		$path = $this->runtimePath('wp-content/debug.log');
+		if (file_exists($path)) {
+			unlink($path);
+		}
+
+		ob_start();
+		\GDC_Log_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('gdc-log-empty-actions', $html);
+		$this->assertStringContainsString('Enable logging', $html);
+		$this->assertStringContainsString('Send test error', $html);
+		$this->assertStringContainsString('disabled="disabled"', $html);
+	}
+
+	public function testRenderEmptyStateShowsEnabledTestButtonWhenCaptureIsOn(): void {
+		$this->refreshOptions(['enabled' => 1, 'log_enabled' => 1]);
+
+		$path = $this->runtimePath('wp-content/debug.log');
+		if (file_exists($path)) {
+			unlink($path);
+		}
+
+		ob_start();
+		\GDC_Log_Viewer::render();
+		$html = ob_get_clean();
+
+		$this->assertStringContainsString('gdc-log-empty-actions', $html);
+		$this->assertStringContainsString('Send test error', $html);
+		$this->assertStringNotContainsString('Enable logging', $html);
+	}
+
+	public function testRenderMarksOnboardingLogViewed(): void {
+		$this->refreshOptions(['enabled' => 1]);
+
+		ob_start();
+		\GDC_Log_Viewer::render();
+		ob_end_clean();
+
+		$this->assertSame(1, get_option('gdc_onboarding_log_viewed'));
+	}
+
+	public function testRenderDoesNotRewriteOnboardingFlagWhenAlreadyViewed(): void {
+		$this->refreshOptions(['enabled' => 1]);
+		$GLOBALS['gdc_test_state']['options']['gdc_onboarding_log_viewed'] = 1;
+
+		ob_start();
+		\GDC_Log_Viewer::render();
+		ob_end_clean();
+
+		$this->assertArrayNotHasKey('gdc_onboarding_log_viewed', $this->state('updated_options'));
+	}
+
+	public function testAjaxGenerateErrorMarksOnboardingTestDone(): void {
+		$this->refreshOptions(['enabled' => 1, 'log_enabled' => 1]);
+		$_POST['type']        = 'fatal';
+		$_POST['_ajax_nonce'] = 'test_nonce';
+
+		try {
+			\GDC_Log_Viewer::ajax_generate_error();
+		} catch (\GDC_Test_WpDieException $e) {
+			// Expected JSON exit.
+		}
+
+		$this->assertTrue($GLOBALS['gdc_test_state']['json_response']['success']);
+		$this->assertSame(1, get_option('gdc_onboarding_test_done'));
+	}
+
 	private function attribute_value(string $html, string $attribute): string {
 		if (preg_match('/' . preg_quote($attribute, '/') . '="([^"]*)"/', $html, $matches)) {
 			return $matches[1];

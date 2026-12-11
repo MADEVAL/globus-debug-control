@@ -5,7 +5,7 @@
 			<img class="gdc-logo-img" src="https://example.com/wp-content/plugins/globus-debug-control/assets/img/logo.png" alt="" />
 			<span class="gdc-logo-text">GLOBUS Debug Control</span>
 		</a>
-		<span class="gdc-chip gdc-chip--kbd">v2.6.0</span>
+		<span class="gdc-chip gdc-chip--kbd">v2.7.0</span>
 		<a class="gdc-chip gdc-chip--green gdc-chip--link" title="WP_DEBUG is on: PHP reports errors. Open the WP_DEBUG screen." href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=wpcfg"><span class="gdc-dot "></span>WP_DEBUG ON</a>	</div>
 
 	<button type="button" class="gdc-search" id="gdc-search" aria-label="Open plugin search">
@@ -30,7 +30,7 @@
 									<div class="gdc-pagehead-sub">Read, search and clear the PHP error log.</div>
 							</div>
 			<div class="gdc-pagehead-actions">
-				<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log&#038;log_csv=1&#038;_wpnonce=3672b24526"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-cloud-download"></use></svg>Export CSV</a>				<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings">
+				<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log&#038;log_csv=1&#038;_wpnonce=cccbdd9a14"><svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-cloud-download"></use></svg>Export CSV</a>				<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings">
 					<svg class="gdc-ico gdc-ico--sm" aria-hidden="true" focusable="false"><use href="#gdc-i-gear"></use></svg>					Settings				</a>
 			</div>
 		</div>
@@ -157,7 +157,7 @@
 			<div class="gdc-dependency gdc-mb-3h"></div>
 
 			<script>var gdcLog=
-			{"ajaxUrl":"https:\/\/example.com\/wp-admin\/admin-ajax.php","nonce":"demo","statusNonce":"demo","mtime":1796251565,"refreshInterval":5,"suppressedTypes":["notice","warning","deprecated"],"query":"","maxHighlights":500,"contextNonce":"009abe2961","contextLabels":{"loading":"Loading code context...","error":"Could not load the file context."},"groupLabels":{"firstSeen":"First seen","lastSeen":"Last seen"}}							;</script>
+			{"ajaxUrl":"https:\/\/example.com\/wp-admin\/admin-ajax.php","nonce":"demo","statusNonce":"demo","mtime":1797019488,"refreshInterval":5,"suppressedTypes":["notice","deprecated"],"query":"","maxHighlights":500,"contextNonce":"af995240e2","contextLabels":{"loading":"Loading code context...","error":"Could not load the file context."},"groupLabels":{"firstSeen":"First seen","lastSeen":"Last seen"}}							;</script>
 
 			<div class="gdc-card gdc-mb-3h gdc-workbench gdc-log-workbench">
 				<div class="gdc-workbench-head">
@@ -184,7 +184,7 @@
 							<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-refresh"></use></svg>							Live tail						</button>
 
 													<a href="
-							https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log&#038;gdc_dl=1&#038;_wpnonce=b535e3a7ad									" class="gdc-btn gdc-btn--surface">
+							https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=log&#038;gdc_dl=1&#038;_wpnonce=637f2f6f0e									" class="gdc-btn gdc-btn--surface">
 								<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-cloud-download"></use></svg>								Download							</a>
 
 						<div class="gdc-drop gdc-log-tools">
@@ -196,14 +196,14 @@
 									<div class="gdc-log-tool-row">
 										<select id="gdc-error-type" class="gdc-input" aria-label="Test error type" >
 																																			<option value="notice"  disabled='disabled'>E_USER_NOTICE - suppressed</option>
-																																			<option value="warning"  disabled='disabled'>E_USER_WARNING - suppressed</option>
+																																			<option value="warning" >E_USER_WARNING</option>
 																																			<option value="deprecated"  disabled='disabled'>E_USER_DEPRECATED - suppressed</option>
 																																			<option value="error" >E_USER_ERROR (sim.)</option>
 																																			<option value="exception" >Uncaught Exception</option>
 																																			<option value="fatal" >Fatal Error (sim.)</option>
 																																			<option value="parse" >Parse Error (sim.)</option>
 																					</select>
-										<button type="button" id="gdc-generate-error" class="gdc-btn gdc-btn--surface"  >
+										<button type="button" id="gdc-generate-error" class="gdc-btn gdc-btn--surface gdc-generate-error" data-type=""  >
 											<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-bolt"></use></svg>											Generate										</button>
 									</div>
 																	</div>

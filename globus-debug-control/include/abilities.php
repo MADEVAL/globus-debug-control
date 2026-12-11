@@ -715,8 +715,14 @@ final class GDC_Abilities {
 		foreach ( self::option_definitions() as $key => $definition ) {
 			$property = array( 'type' => $definition['type'] );
 
-			if ( ! empty( $definition['description'] ) ) {
-				$property['description'] = $definition['description'];
+			$description = isset( $definition['description'] ) ? $definition['description'] : '';
+
+			if ( is_callable( $description ) ) {
+				$description = $description();
+			}
+
+			if ( ! empty( $description ) ) {
+				$property['description'] = $description;
 			}
 
 			if ( isset( $definition['enum'] ) ) {
@@ -751,10 +757,16 @@ final class GDC_Abilities {
 		$schema = array();
 
 		foreach ( self::option_definitions() as $key => $definition ) {
+			$description = isset( $definition['description'] ) ? $definition['description'] : '';
+
+			if ( is_callable( $description ) ) {
+				$description = $description();
+			}
+
 			$schema[ $key ] = array(
 				'type'        => $definition['type'],
 				'default'     => $definition['default'],
-				'description' => $definition['description'],
+				'description' => $description,
 			);
 
 			if ( isset( $definition['enum'] ) ) {

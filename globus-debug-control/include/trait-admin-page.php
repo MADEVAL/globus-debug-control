@@ -122,7 +122,8 @@ trait GDC_Admin_Page {
 	}
 
 	/**
-	 * Renders the dashboard widget: the last recorded fatal error, if any.
+	 * Renders the dashboard widget: capture state, the last fatal error and
+	 * the number of log lines added since the log was last opened.
 	 */
 	public function render_dashboard_widget() {
 		$last_fatal = get_option( 'gdc_last_fatal', null );
@@ -130,6 +131,8 @@ trait GDC_Admin_Page {
 		$log_path   = GDC_Log_Viewer::get_log_path();
 		$log_exists = '' !== $log_path && file_exists( $log_path );
 		$log_size   = $log_exists ? (int) @filesize( $log_path ) : 0;
+		$debug      = GDC_Log_Viewer::get_debug_state();
+		$new_lines  = GDC_Log_Viewer::get_new_error_count();
 		?>
 		<div class="gdc-dashboard gdc-widget">
 			<?php if ( is_array( $last_fatal ) && ! empty( $last_fatal['message'] ) ) : ?>
@@ -140,10 +143,18 @@ trait GDC_Admin_Page {
 						<p class="gdc-mono gdc-fs-2xs gdc-dim"><?php echo esc_html( (string) $last_fatal['file'] . ':' . (int) ( $last_fatal['line'] ?? 0 ) ); ?></p>
 					<?php endif; ?>
 				</div>
-			<?php else : ?>
+			<?php elseif ( ! empty( $debug['logging_active'] ) ) : ?>
 				<div class="gdc-alert gdc-alert--success">
 					<p class="gdc-fw-semibold"><?php esc_html_e( 'No fatal errors recorded.', 'globus-debug-control' ); ?></p>
 					<p class="gdc-fs-xs"><?php esc_html_e( 'The error log is clean.', 'globus-debug-control' ); ?></p>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( empty( $debug['logging_active'] ) ) : ?>
+				<div class="gdc-alert gdc-alert--warning gdc-mt-2">
+					<p class="gdc-fw-semibold"><?php esc_html_e( 'Error capture is off', 'globus-debug-control' ); ?></p>
+					<p class="gdc-fs-xs"><?php esc_html_e( 'WP_DEBUG is off, so PHP errors are not written to a log yet. Turn it on to start recording.', 'globus-debug-control' ); ?></p>
+					<?php GDC_WpConfig_Debug::render_quick_enable_form( 'overview' ); ?>
 				</div>
 			<?php endif; ?>
 
@@ -151,6 +162,16 @@ trait GDC_Admin_Page {
 				<?php
 				echo GDC_UI::status_chip( GDC_WpConfig_Debug::is_wp_debug_on(), 'WP_DEBUG ON', 'WP_DEBUG OFF' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
 				echo GDC_UI::status_chip( ! empty( $opts['log_enabled'] ), __( 'Logging on', 'globus-debug-control' ), __( 'Logging off', 'globus-debug-control' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+
+				if ( $new_lines > 0 ) {
+					$new_label = sprintf(
+						/* translators: %s: number of new log lines since the log was last opened */
+						_n( '%s new line since your last visit', '%s new lines since your last visit', $new_lines, 'globus-debug-control' ),
+						number_format_i18n( $new_lines )
+					);
+
+					echo GDC_UI::chip( $new_label, 'red' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+				}
 
 				if ( $log_exists ) {
 					echo GDC_UI::chip( size_format( (int) $log_size ), 'blue' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
@@ -460,6 +481,10 @@ trait GDC_Admin_Page {
 			array(
 				'ajaxurl'     => admin_url( 'admin-ajax.php' ),
 				'nonce'       => wp_create_nonce( 'gdc_admin' ),
+				'generate'    => array(
+					'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+					'nonce'   => wp_create_nonce( GDC_Log_Viewer::NONCE_GENERATE ),
+				),
 				'searchIndex' => GDC_UI::search_index(),
 				'i18n'        => array(
 					'no_results'    => esc_html__( 'Nothing found', 'globus-debug-control' ),
@@ -474,6 +499,7 @@ trait GDC_Admin_Page {
 					'generated'     => esc_html__( 'Test error generated.', 'globus-debug-control' ),
 					'active'        => esc_html__( 'GLOBUS is handling PHP errors', 'globus-debug-control' ),
 					'paused'        => esc_html__( 'WordPress is handling PHP errors', 'globus-debug-control' ),
+					'partial'       => esc_html__( 'GLOBUS is on, but errors are not captured', 'globus-debug-control' ),
 					'error'         => esc_html__( 'Request failed. Please try again.', 'globus-debug-control' ),
 					'confirmDelete' => esc_html__( 'Delete this item?', 'globus-debug-control' ),
 					'confirmPurge'  => esc_html__( 'Delete all expired transients?', 'globus-debug-control' ),
@@ -530,6 +556,10 @@ trait GDC_Admin_Page {
 			$gdc_toasts[] = array( 'success', __( 'WP_DEBUG and WP_DEBUG_LOG enabled.', 'globus-debug-control' ) );
 		}
 
+		if ( isset( $_GET['gdc_onboarding_hidden'] ) ) {
+			$gdc_toasts[] = array( 'success', __( 'Setup guide hidden.', 'globus-debug-control' ) );
+		}
+
 		if ( isset( $_GET['cleared'] ) ) {
 			$gdc_toasts[] = array( 'success', __( 'Log file cleared.', 'globus-debug-control' ) );
 		}
@@ -547,7 +577,7 @@ trait GDC_Admin_Page {
 			}
 
 			$gdc_toast_js .= 'if(window.history&&window.history.replaceState){var u=new URL(window.location.href);'
-				. '["settings-updated","gdc_cfg_saved","gdc_cfg_restored","gdc_cfg_error","gdc_settings_imported","gdc_settings_import_error","gdc_debug_enabled","cleared","gdc_clear_error"].forEach(function(k){u.searchParams.delete(k);});'
+				. '["settings-updated","gdc_cfg_saved","gdc_cfg_restored","gdc_cfg_error","gdc_settings_imported","gdc_settings_import_error","gdc_debug_enabled","cleared","gdc_clear_error","gdc_onboarding_hidden"].forEach(function(k){u.searchParams.delete(k);});'
 				. 'window.history.replaceState({},document.title,u.toString());}';
 
 			wp_add_inline_script( 'gdc-ui', $gdc_toast_js, 'after' );

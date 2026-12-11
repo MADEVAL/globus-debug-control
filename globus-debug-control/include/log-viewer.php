@@ -21,7 +21,7 @@ final class GDC_Log_Viewer {
 	private const LINES_PER_PAGE = 200;
 	private const NONCE_ACTION   = 'gdc_log_viewer';
 	private const NONCE_CLEAR    = 'gdc_log_clear';
-	private const NONCE_GENERATE = 'gdc_generate_error';
+	public const NONCE_GENERATE  = 'gdc_generate_error';
 
 	/**
 	 * Admin bar clear action.
@@ -543,6 +543,8 @@ final class GDC_Log_Viewer {
 			error_log( 'PHP Parse error: ' . $label . ' in ' . __FILE__ . ':' . __LINE__ );
 		}
 
+		GDC_Overview::set_onboarding_flag( 'gdc_onboarding_test_done' );
+
 		wp_send_json_success( array( 'type' => $type ) );
 	}
 
@@ -742,6 +744,11 @@ final class GDC_Log_Viewer {
 		$mtime  = $exists ? (int) @filemtime( $path ) : 0;
 
 		self::mark_log_seen( $path );
+
+		if ( ! get_option( 'gdc_onboarding_log_viewed', false ) ) {
+			GDC_Overview::set_onboarding_flag( 'gdc_onboarding_log_viewed' );
+		}
+
 		$lines      = array();
 		$total      = 0;
 		$filters    = self::get_request_filters();
@@ -954,7 +961,7 @@ final class GDC_Log_Viewer {
 												<option value="<?php echo esc_attr( $val ); ?>" <?php disabled( $gdc_is_suppressed ); ?>><?php echo esc_html( $gdc_is_suppressed ? $label . ' - suppressed' : $label ); ?></option>
 											<?php endforeach; ?>
 										</select>
-										<button type="button" id="gdc-generate-error" class="gdc-btn gdc-btn--surface" <?php disabled( ! $can_generate ); ?> <?php echo $can_generate ? '' : 'title="' . esc_attr__( 'Enable WP_DEBUG and error logging first.', 'globus-debug-control' ) . '"'; ?>>
+										<button type="button" id="gdc-generate-error" class="gdc-btn gdc-btn--surface gdc-generate-error" data-type="" <?php disabled( ! $can_generate ); ?> <?php echo $can_generate ? '' : 'title="' . esc_attr__( 'Enable WP_DEBUG and error logging first.', 'globus-debug-control' ) . '"'; ?>>
 											<?php echo GDC_UI::icon( 'bolt', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
 											<?php esc_html_e( 'Generate', 'globus-debug-control' ); ?>
 										</button>
@@ -1201,6 +1208,29 @@ final class GDC_Log_Viewer {
 					}
 
 					echo GDC_UI::empty_state( $gdc_empty_text, 'doc' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped helper output.
+
+					?>
+					<div class="gdc-row gdc-g-2h gdc-row--wrap gdc-mt-3 gdc-log-empty-actions">
+						<?php if ( ! $debug_state['logging_active'] ) : ?>
+							<a class="gdc-btn gdc-btn--pri gdc-btn--sm" href="<?php echo esc_url( GDC_UI::module_url( 'wpcfg' ) ); ?>">
+								<?php echo GDC_UI::icon( 'bolt', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+								<?php esc_html_e( 'Enable logging', 'globus-debug-control' ); ?>
+							</a>
+						<?php endif; ?>
+						<button
+							type="button"
+							class="gdc-btn gdc-btn--surface gdc-btn--sm gdc-generate-error"
+							data-type="fatal"
+							<?php disabled( ! $can_generate ); ?>
+							<?php if ( ! $can_generate ) : ?>
+								title="<?php esc_attr_e( 'Enable WP_DEBUG and error logging first.', 'globus-debug-control' ); ?>"
+							<?php endif; ?>
+						>
+							<?php echo GDC_UI::icon( 'code', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+							<?php esc_html_e( 'Send test error', 'globus-debug-control' ); ?>
+						</button>
+					</div>
+					<?php
 
 					if ( $has_filters && $total_all > 0 ) :
 						?>

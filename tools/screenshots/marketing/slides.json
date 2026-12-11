@@ -146,6 +146,22 @@
 				"Read-only reference - nothing is changed"
 			],
 			"address": "example.com/wp-admin - GLOBUS Debug - Constants"
+		},
+		{
+			"id": "onboarding",
+			"file": "screenshot-10",
+			"shot": "onboarding",
+			"maxHeight": 700,
+			"theme": "dark",
+			"eyebrow": "First run",
+			"headline": "From install to a proven error log in three clicks",
+			"lead": "The setup card turns on logging, sends a test error and shows the captured line.",
+			"bullets": [
+				"One click enables WP_DEBUG and WP_DEBUG_LOG after a wp-config backup",
+				"A live test error proves the log works before a real failure",
+				"The guide can be hidden at any time and never blocks the Overview"
+			],
+			"address": "example.com/wp-admin - GLOBUS Debug - Overview"
 		}
 	]
 }

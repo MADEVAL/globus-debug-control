@@ -58,6 +58,7 @@ function gdc_test_default_state(): array {
 		'updated_options' => [],
 		'deleted_options' => [],
 		'added_options' => [],
+		'option_autoload' => [],
 		'actions' => [],
 		'filters' => [],
 		'removed_filters' => [],
@@ -395,6 +396,7 @@ if (! function_exists('add_option')) {
 
 		$GLOBALS['gdc_test_state']['options'][$option] = $value;
 		$GLOBALS['gdc_test_state']['added_options'][] = $option;
+		$GLOBALS['gdc_test_state']['option_autoload'][$option] = $autoload;
 		return true;
 	}
 }

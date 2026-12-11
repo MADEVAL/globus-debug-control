@@ -5,7 +5,7 @@
 			<img class="gdc-logo-img" src="https://example.com/wp-content/plugins/globus-debug-control/assets/img/logo.png" alt="" />
 			<span class="gdc-logo-text">GLOBUS Debug Control</span>
 		</a>
-		<span class="gdc-chip gdc-chip--kbd">v2.6.0</span>
+		<span class="gdc-chip gdc-chip--kbd">v2.7.0</span>
 		<a class="gdc-chip gdc-chip--green gdc-chip--link" title="WP_DEBUG is on: PHP reports errors. Open the WP_DEBUG screen." href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=wpcfg"><span class="gdc-dot "></span>WP_DEBUG ON</a>	</div>
 
 	<button type="button" class="gdc-search" id="gdc-search" aria-label="Open plugin search">
@@ -174,7 +174,7 @@
 						<h2 class="gdc-section-title gdc-card-title gdc-mb-3">Error filtering</h2>
 						<p class="gdc-field-desc gdc-mb-2h">Selected types are neither displayed nor logged. Fatal errors are always visible.</p>
 
-						<div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">E_NOTICE</div><div class="gdc-togglerow-desc">Notices. Also hides E_USER_NOTICE.</div></div><label class="gdc-switch"><input type="checkbox" id="gdc-opt-notices" name="globus_debug_control_options[suppress_notices]" value="1" checked='checked' aria-label="E_NOTICE" /><span class="gdc-switch-track"></span></label></div><div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">E_DEPRECATED</div><div class="gdc-togglerow-desc">Deprecated code. Also hides E_USER_DEPRECATED.</div></div><label class="gdc-switch gdc-switch--green"><input type="checkbox" id="gdc-opt-deprecated" name="globus_debug_control_options[suppress_deprecated]" value="1" checked='checked' aria-label="E_DEPRECATED" /><span class="gdc-switch-track"></span></label></div><div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">E_WARNING</div><div class="gdc-togglerow-desc">Warnings. Also hides E_USER_WARNING. Use with caution.</div></div><label class="gdc-switch gdc-switch--amber"><input type="checkbox" id="gdc-opt-warnings" name="globus_debug_control_options[suppress_warnings]" value="1" checked='checked' aria-label="E_WARNING" /><span class="gdc-switch-track"></span></label></div><div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">E_STRICT</div><div class="gdc-togglerow-desc">Not available in PHP 8.0 and newer.</div></div><label class="gdc-switch"><input type="checkbox" id="gdc-opt-strict" name="globus_debug_control_options[suppress_strict]" value="1" disabled='disabled' aria-label="E_STRICT" /><span class="gdc-switch-track"></span></label></div>					</div>
+						<div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">E_NOTICE</div><div class="gdc-togglerow-desc">Notices. Also hides E_USER_NOTICE.</div></div><label class="gdc-switch"><input type="checkbox" id="gdc-opt-notices" name="globus_debug_control_options[suppress_notices]" value="1" checked='checked' aria-label="E_NOTICE" /><span class="gdc-switch-track"></span></label></div><div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">E_DEPRECATED</div><div class="gdc-togglerow-desc">Deprecated code. Also hides E_USER_DEPRECATED.</div></div><label class="gdc-switch gdc-switch--green"><input type="checkbox" id="gdc-opt-deprecated" name="globus_debug_control_options[suppress_deprecated]" value="1" checked='checked' aria-label="E_DEPRECATED" /><span class="gdc-switch-track"></span></label></div><div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">E_WARNING</div><div class="gdc-togglerow-desc">Warnings. Also hides E_USER_WARNING. Use with caution.</div></div><label class="gdc-switch gdc-switch--amber"><input type="checkbox" id="gdc-opt-warnings" name="globus_debug_control_options[suppress_warnings]" value="1" aria-label="E_WARNING" /><span class="gdc-switch-track"></span></label></div><div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">E_STRICT</div><div class="gdc-togglerow-desc">Not available in PHP 8.0 and newer.</div></div><label class="gdc-switch"><input type="checkbox" id="gdc-opt-strict" name="globus_debug_control_options[suppress_strict]" value="1" checked='checked' disabled='disabled' aria-label="E_STRICT" /><span class="gdc-switch-track"></span></label></div>					</div>
 
 					<div class="gdc-card gdc-card-pad" id="gdc-setting-display">
 						<h2 class="gdc-section-title gdc-card-title gdc-mb-3">Display</h2>
@@ -191,7 +191,7 @@
 							<div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">Remove the php-error body class</div><div class="gdc-togglerow-desc">WordPress adds this class when errors are detected. It can break theme styling.</div></div><label class="gdc-switch"><input type="checkbox" id="gdc-opt-bodyclass" name="globus_debug_control_options[remove_php_error_bodyclass]" value="1" checked='checked' aria-label="Remove the php-error body class" /><span class="gdc-switch-track"></span></label></div>						</div>
 
 						<div id="gdc-setting-api">
-							<div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">Show errors in API contexts</div><div class="gdc-togglerow-desc">By default, display is disabled for AJAX, REST, Cron and CLI requests.</div></div><label class="gdc-switch"><input type="checkbox" id="gdc-opt-api" name="globus_debug_control_options[force_in_api_contexts]" value="1" checked='checked' aria-label="Show errors in API contexts" /><span class="gdc-switch-track"></span></label></div>						</div>
+							<div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">Show errors in API contexts</div><div class="gdc-togglerow-desc">By default, display is disabled for AJAX, REST, Cron and CLI requests.</div></div><label class="gdc-switch"><input type="checkbox" id="gdc-opt-api" name="globus_debug_control_options[force_in_api_contexts]" value="1" aria-label="Show errors in API contexts" /><span class="gdc-switch-track"></span></label></div>						</div>
 					</div>
 
 					<div class="gdc-card gdc-card-pad" id="gdc-setting-logging">
@@ -229,8 +229,15 @@
 							</span>
 						</label>
 
+						<label class="gdc-field" for="gdc-opt-cron-limit" id="gdc-setting-cronlimit">
+							<span class="gdc-field-label"><span>Cron run log limit</span><span class="gdc-help"><button type="button" class="gdc-help-q" aria-label="Help" aria-describedby="gdc-help-tip-8">?</button><span class="gdc-help-tip" id="gdc-help-tip-8" role="tooltip">How many WP-Cron runs the Cron run log keeps before dropping the oldest.</span></span></span>							<span class="gdc-field-box">
+								<input class="gdc-input" type="number" id="gdc-opt-cron-limit" name="globus_debug_control_options[cron_log_max_entries]" value="100" min="50" max="2000" step="1" />
+								<span class="gdc-field-suffix">runs</span>
+							</span>
+						</label>
+
 						<label class="gdc-field" for="gdc-opt-fatal-days" id="gdc-setting-fataldays">
-							<span class="gdc-field-label"><span>Fatal history retention</span><span class="gdc-help"><button type="button" class="gdc-help-q" aria-label="Help" aria-describedby="gdc-help-tip-8">?</button><span class="gdc-help-tip" id="gdc-help-tip-8" role="tooltip">Days of fatal errors kept on the Error Log screen. Zero keeps entries until the 50-row cap.</span></span></span>							<span class="gdc-field-box">
+							<span class="gdc-field-label"><span>Fatal history retention</span><span class="gdc-help"><button type="button" class="gdc-help-q" aria-label="Help" aria-describedby="gdc-help-tip-9">?</button><span class="gdc-help-tip" id="gdc-help-tip-9" role="tooltip">Days of fatal errors kept on the Error Log screen. Zero keeps entries until the 50-row cap.</span></span></span>							<span class="gdc-field-box">
 								<input class="gdc-input" type="number" id="gdc-opt-fatal-days" name="globus_debug_control_options[fatal_history_days]" value="30" min="0" max="3650" step="1" />
 								<span class="gdc-field-suffix">days</span>
 							</span>
@@ -240,13 +247,13 @@
 					<div class="gdc-card gdc-card-pad" id="gdc-setting-fatalemail">
 						<h2 class="gdc-section-title gdc-card-title gdc-mb-3">Fatal email alerts</h2>
 
-						<div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">Email me on fatal errors</div><div class="gdc-togglerow-desc">One email per unique fatal error, limited per hour.</div></div><label class="gdc-switch"><input type="checkbox" id="gdc-opt-fatal-email" name="globus_debug_control_options[fatal_email_enabled]" value="1" checked='checked' aria-label="Email me on fatal errors" /><span class="gdc-switch-track"></span></label></div>
+						<div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">Email me on fatal errors</div><div class="gdc-togglerow-desc">One email per unique fatal error, limited per hour.</div></div><label class="gdc-switch"><input type="checkbox" id="gdc-opt-fatal-email" name="globus_debug_control_options[fatal_email_enabled]" value="1" aria-label="Email me on fatal errors" /><span class="gdc-switch-track"></span></label></div>
 						<label class="gdc-field gdc-mt-2h" for="gdc-opt-fatal-recipient">
-							<span class="gdc-field-label"><span>Recipient</span><span class="gdc-help"><button type="button" class="gdc-help-q" aria-label="Help" aria-describedby="gdc-help-tip-9">?</button><span class="gdc-help-tip" id="gdc-help-tip-9" role="tooltip">Leave empty to use the site administrator email.</span></span></span>							<input class="gdc-input" type="email" id="gdc-opt-fatal-recipient" name="globus_debug_control_options[fatal_email_recipient]" value="" placeholder="test@example.test">
+							<span class="gdc-field-label"><span>Recipient</span><span class="gdc-help"><button type="button" class="gdc-help-q" aria-label="Help" aria-describedby="gdc-help-tip-10">?</button><span class="gdc-help-tip" id="gdc-help-tip-10" role="tooltip">Leave empty to use the site administrator email.</span></span></span>							<input class="gdc-input" type="email" id="gdc-opt-fatal-recipient" name="globus_debug_control_options[fatal_email_recipient]" value="" placeholder="test@example.test">
 						</label>
 
 						<label class="gdc-field gdc-mt-2h" for="gdc-opt-fatal-max">
-							<span class="gdc-field-label"><span>Maximum alerts per hour</span><span class="gdc-help"><button type="button" class="gdc-help-q" aria-label="Help" aria-describedby="gdc-help-tip-10">?</button><span class="gdc-help-tip" id="gdc-help-tip-10" role="tooltip">Stops an error loop from flooding the inbox.</span></span></span>							<span class="gdc-field-box">
+							<span class="gdc-field-label"><span>Maximum alerts per hour</span><span class="gdc-help"><button type="button" class="gdc-help-q" aria-label="Help" aria-describedby="gdc-help-tip-11">?</button><span class="gdc-help-tip" id="gdc-help-tip-11" role="tooltip">Stops an error loop from flooding the inbox.</span></span></span>							<span class="gdc-field-box">
 								<input class="gdc-input" type="number" id="gdc-opt-fatal-max" name="globus_debug_control_options[fatal_email_max_per_hour]" value="5" min="1" max="50" step="1">
 								<span class="gdc-field-suffix">per hour</span>
 							</span>
@@ -262,9 +269,9 @@
 					<div class="gdc-card gdc-card-pad" id="gdc-setting-mu">
 						<div class="gdc-section-head">
 							<h2 class="gdc-section-title gdc-card-title">Early interception</h2>
-							<span class="gdc-chip gdc-chip--green">Installed</span>						</div>
+							<span class="gdc-chip gdc-chip--amber">Not installed</span>						</div>
 
-						<div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">Install the mu-plugin dropin</div><div class="gdc-togglerow-desc">Loads the error filter before regular plugins, so errors from plugins loaded earlier are intercepted too.</div></div><label class="gdc-switch gdc-switch--green"><input type="checkbox" id="gdc-opt-mu" name="globus_debug_control_options[install_mu_dropin]" value="1" checked='checked' aria-label="Install the mu-plugin dropin" /><span class="gdc-switch-track"></span></label></div>						<div class="gdc-divider gdc-fs-xs">
+						<div class="gdc-togglerow"><div class="gdc-togglerow-main"><div class="gdc-togglerow-label">Install the mu-plugin dropin</div><div class="gdc-togglerow-desc">Loads the error filter before regular plugins, so errors from plugins loaded earlier are intercepted too.</div></div><label class="gdc-switch gdc-switch--green"><input type="checkbox" id="gdc-opt-mu" name="globus_debug_control_options[install_mu_dropin]" value="1" aria-label="Install the mu-plugin dropin" /><span class="gdc-switch-track"></span></label></div>						<div class="gdc-divider gdc-fs-xs">
 							<div class="gdc-kv"><span class="gdc-muted">Dropin file</span><b class="gdc-mono"><code>gdc-early-loader.php</code> &middot; <code>wp-content/mu-plugins/</code></b></div>						</div>
 					</div>
 				</div>
@@ -282,7 +289,7 @@
 				<p class="gdc-field-desc gdc-mt-2">Move these settings to another site as a JSON file. Import only applies options that exist in the current plugin version.</p>
 
 				<div class="gdc-row gdc-g-3 gdc-row--wrap gdc-mt-2">
-					<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings&#038;gdc_export_settings=1&#038;_wpnonce=d5f28f922c">
+					<a class="gdc-btn gdc-btn--surface" href="https://example.com/wp-admin/admin.php?page=globus-debug-control&#038;tab=settings&#038;gdc_export_settings=1&#038;_wpnonce=1dd6f378de">
 						<svg class="gdc-ico gdc-ico--xs" aria-hidden="true" focusable="false"><use href="#gdc-i-cloud-download"></use></svg>						Download JSON					</a>
 
 					<form method="post" enctype="multipart/form-data" class="gdc-row gdc-g-2 gdc-row--wrap">

@@ -22,6 +22,49 @@ $gdc_log     = $gdc['log'];
 $gdc_last    = is_array( $gdc['last_fatal'] ) && ! empty( $gdc['last_fatal']['message'] ) ? $gdc['last_fatal'] : null;
 $gdc_wp_ver  = isset( $GLOBALS['wp_version'] ) ? (string) $GLOBALS['wp_version'] : '';
 $gdc_charts  = $gdc['charts'];
+
+$gdc_onboarding = isset( $gdc['onboarding'] ) && is_array( $gdc['onboarding'] )
+	? $gdc['onboarding']
+	: array(
+		'visible'      => false,
+		'capture_done' => false,
+		'test_done'    => false,
+		'log_viewed'   => false,
+	);
+
+$gdc_wp_debug     = ! empty( $gdc['wp_config']['wp_debug'] );
+$gdc_debug_log    = ! empty( $gdc['wp_config']['wp_debug_log'] );
+$gdc_capture      = $gdc_wp_debug && ( ! empty( $gdc_options['log_enabled'] ) || $gdc_debug_log );
+$gdc_hero_state   = ! $gdc_enabled ? 'off' : ( $gdc_capture ? 'active' : 'partial' );
+$gdc_onboard_done = (int) ! empty( $gdc_onboarding['capture_done'] )
+	+ (int) ! empty( $gdc_onboarding['test_done'] )
+	+ (int) ! empty( $gdc_onboarding['log_viewed'] );
+
+$gdc_off_title     = __( 'WordPress is handling PHP errors', 'globus-debug-control' );
+$gdc_off_sub       = __( 'WordPress defaults apply: no filtering, no plugin log, no display override. wp-config.php is unchanged.', 'globus-debug-control' );
+$gdc_partial_title = __( 'GLOBUS is on, but errors are not captured', 'globus-debug-control' );
+$gdc_partial_sub   = $gdc_wp_debug
+	? __( 'Logging is off, so errors are not written to the log yet. Turn logging on to start collecting them.', 'globus-debug-control' )
+	: __( 'WP_DEBUG is off, so PHP does not report errors yet. Enable logging to start collecting them.', 'globus-debug-control' );
+$gdc_active_title  = __( 'GLOBUS is handling PHP errors', 'globus-debug-control' );
+$gdc_active_sub    = sprintf(
+	/* translators: %d: number of suppressed error types */
+	_n( 'Filtering, logging and display are active. %d error type suppressed.', 'Filtering, logging and display are active. %d error types suppressed.', (int) $gdc['suppressed'], 'globus-debug-control' ),
+	(int) $gdc['suppressed']
+);
+
+if ( 'active' === $gdc_hero_state ) {
+	$gdc_hero_title = $gdc_active_title;
+	$gdc_hero_sub   = $gdc_active_sub;
+} elseif ( 'partial' === $gdc_hero_state ) {
+	$gdc_hero_title = $gdc_partial_title;
+	$gdc_hero_sub   = $gdc_partial_sub;
+} else {
+	$gdc_hero_title = $gdc_off_title;
+	$gdc_hero_sub   = $gdc_off_sub;
+}
+
+$gdc_hero_icon = 'active' === $gdc_hero_state ? 'shieldCheck' : 'shield';
 ?>
 <div class="gdc-page" data-page="overview">
 	<div class="gdc-pagehead">
@@ -50,32 +93,29 @@ $gdc_charts  = $gdc['charts'];
 
 		<div class="gdc-settings-content">
 
-			<div class="gdc-card gdc-hero gdc-mb-3h">
+			<div class="gdc-card gdc-hero gdc-mb-3h" data-gdc-capture="<?php echo $gdc_capture ? '1' : '0'; ?>">
 				<div class="gdc-hero-main">
-					<span class="<?php echo $gdc_enabled ? 'gdc-tx-green' : 'gdc-tx-amber'; ?>" data-gdc-state-icon>
-						<?php echo GDC_UI::icon( $gdc_enabled ? 'shieldCheck' : 'shield', 'gdc-ico--lg' ); ?>
+					<span class="<?php echo 'active' === $gdc_hero_state ? 'gdc-tx-green' : 'gdc-tx-amber'; ?>" data-gdc-state-icon>
+						<?php echo GDC_UI::icon( $gdc_hero_icon, 'gdc-ico--lg' ); ?>
 					</span>
 					<div class="gdc-fill">
-						<div class="gdc-hero-title" data-gdc-state-title>
-							<?php echo esc_html( $gdc_enabled ? __( 'GLOBUS is handling PHP errors', 'globus-debug-control' ) : __( 'WordPress is handling PHP errors', 'globus-debug-control' ) ); ?>
+						<div
+							class="gdc-hero-title"
+							data-gdc-state-title
+							data-off-title="<?php echo esc_attr( $gdc_off_title ); ?>"
+							data-partial-title="<?php echo esc_attr( $gdc_partial_title ); ?>"
+							data-active-title="<?php echo esc_attr( $gdc_active_title ); ?>"
+						>
+							<?php echo esc_html( $gdc_hero_title ); ?>
 						</div>
 						<div
 							class="gdc-hero-sub"
 							data-gdc-state-sub
-							data-active-sub="<?php echo esc_attr( sprintf( /* translators: %d: number of suppressed error types */ _n( 'Filtering, logging and display are active. %d error type suppressed.', 'Filtering, logging and display are active. %d error types suppressed.', (int) $gdc['suppressed'], 'globus-debug-control' ), (int) $gdc['suppressed'] ) ); ?>"
-							data-paused-sub="<?php echo esc_attr__( 'WordPress defaults apply: no filtering, no plugin log, no display override. wp-config.php is unchanged.', 'globus-debug-control' ); ?>"
+							data-off-sub="<?php echo esc_attr( $gdc_off_sub ); ?>"
+							data-partial-sub="<?php echo esc_attr( $gdc_partial_sub ); ?>"
+							data-active-sub="<?php echo esc_attr( $gdc_active_sub ); ?>"
 						>
-							<?php
-							if ( $gdc_enabled ) {
-								printf(
-									/* translators: %d: number of suppressed error types */
-									esc_html( _n( 'Filtering, logging and display are active. %d error type suppressed.', 'Filtering, logging and display are active. %d error types suppressed.', (int) $gdc['suppressed'], 'globus-debug-control' ) ),
-									(int) $gdc['suppressed']
-								);
-							} else {
-								esc_html_e( 'WordPress defaults apply: no filtering, no plugin log, no display override. wp-config.php is unchanged.', 'globus-debug-control' );
-							}
-							?>
+							<?php echo esc_html( $gdc_hero_sub ); ?>
 						</div>
 					</div>
 					<div class="gdc-hero-toggle">
@@ -109,6 +149,91 @@ $gdc_charts  = $gdc['charts'];
 					</a>
 				</div>
 			</div>
+
+			<?php if ( ! empty( $gdc_onboarding['visible'] ) ) : ?>
+				<div class="gdc-card gdc-card-pad gdc-mb-3h gdc-onboarding" id="gdc-onboarding">
+					<div class="gdc-section-head">
+						<div class="gdc-fill">
+							<h2 class="gdc-section-title gdc-card-title"><?php esc_html_e( 'Set up error capture in three steps', 'globus-debug-control' ); ?></h2>
+							<div class="gdc-fs-xs gdc-dim gdc-mt-xs"><?php esc_html_e( 'Each step is one click. The test error proves the log works before a real error happens.', 'globus-debug-control' ); ?></div>
+						</div>
+						<?php echo GDC_UI::chip( sprintf( '%d / 3', $gdc_onboard_done ), 3 === $gdc_onboard_done ? 'green' : 'blue' ); ?>
+					</div>
+
+					<ol class="gdc-onboarding-steps">
+						<li class="gdc-onboarding-step<?php echo ! empty( $gdc_onboarding['capture_done'] ) ? ' is-done' : ''; ?>">
+							<span class="gdc-onboarding-num">1</span>
+							<div class="gdc-fill">
+								<div class="gdc-fw-semibold"><?php esc_html_e( 'Capture PHP errors', 'globus-debug-control' ); ?></div>
+								<div class="gdc-fs-xs gdc-dim"><?php esc_html_e( 'WP_DEBUG and error logging are on.', 'globus-debug-control' ); ?></div>
+							</div>
+							<div class="gdc-onboarding-action">
+								<?php if ( ! empty( $gdc_onboarding['capture_done'] ) ) : ?>
+									<?php echo GDC_UI::chip( __( 'Done', 'globus-debug-control' ), 'green' ); ?>
+								<?php else : ?>
+									<?php GDC_WpConfig_Debug::render_quick_enable_form( 'overview' ); ?>
+								<?php endif; ?>
+							</div>
+						</li>
+
+						<li class="gdc-onboarding-step<?php echo ! empty( $gdc_onboarding['test_done'] ) ? ' is-done' : ''; ?>">
+							<span class="gdc-onboarding-num">2</span>
+							<div class="gdc-fill">
+								<div class="gdc-fw-semibold"><?php esc_html_e( 'Send a test error', 'globus-debug-control' ); ?></div>
+								<div class="gdc-fs-xs gdc-dim"><?php esc_html_e( 'One click writes a line to the log.', 'globus-debug-control' ); ?></div>
+							</div>
+							<div class="gdc-onboarding-action">
+								<?php if ( ! empty( $gdc_onboarding['test_done'] ) ) : ?>
+									<?php echo GDC_UI::chip( __( 'Done', 'globus-debug-control' ), 'green' ); ?>
+								<?php else : ?>
+									<button
+										type="button"
+										class="gdc-btn gdc-btn--surface gdc-btn--sm gdc-generate-error"
+										data-type="fatal"
+										<?php disabled( empty( $gdc_onboarding['capture_done'] ) ); ?>
+									>
+										<?php echo GDC_UI::icon( 'code', 'gdc-ico--xs' ); ?>
+										<?php esc_html_e( 'Send test error', 'globus-debug-control' ); ?>
+									</button>
+								<?php endif; ?>
+							</div>
+						</li>
+
+						<li class="gdc-onboarding-step<?php echo ! empty( $gdc_onboarding['log_viewed'] ) ? ' is-done' : ''; ?>">
+							<span class="gdc-onboarding-num">3</span>
+							<div class="gdc-fill">
+								<div class="gdc-fw-semibold"><?php esc_html_e( 'Open the error log', 'globus-debug-control' ); ?></div>
+								<div class="gdc-fs-xs gdc-dim"><?php esc_html_e( 'See the test line and every later error.', 'globus-debug-control' ); ?></div>
+							</div>
+							<div class="gdc-onboarding-action">
+								<?php if ( ! empty( $gdc_onboarding['log_viewed'] ) ) : ?>
+									<?php echo GDC_UI::chip( __( 'Done', 'globus-debug-control' ), 'green' ); ?>
+								<?php else : ?>
+									<a class="gdc-btn gdc-btn--surface gdc-btn--sm" href="<?php echo esc_url( GDC_UI::module_url( 'log' ) ); ?>">
+										<?php echo GDC_UI::icon( 'code', 'gdc-ico--xs' ); ?>
+										<?php esc_html_e( 'Open log', 'globus-debug-control' ); ?>
+									</a>
+								<?php endif; ?>
+							</div>
+						</li>
+					</ol>
+
+					<?php if ( ! empty( $gdc_onboarding['test_done'] ) ) : ?>
+						<div class="gdc-alert gdc-alert--success gdc-mt-3">
+							<p class="gdc-fw-semibold"><?php esc_html_e( 'It works.', 'globus-debug-control' ); ?></p>
+							<p class="gdc-fs-xs"><?php esc_html_e( 'The plugin captured a test error and wrote it to the log.', 'globus-debug-control' ); ?></p>
+						</div>
+					<?php endif; ?>
+
+					<form method="post" class="gdc-onboarding-dismiss">
+						<?php wp_nonce_field( GDC_Overview::ONBOARDING_NONCE ); ?>
+						<input type="hidden" name="gdc_onboarding_dismiss" value="1">
+						<button type="submit" class="gdc-btn gdc-btn--ghost gdc-btn--sm"><?php esc_html_e( 'Hide this guide', 'globus-debug-control' ); ?></button>
+					</form>
+				</div>
+			<?php else : ?>
+				<div class="gdc-dependency gdc-mb-3h"><?php GDC_WpConfig_Debug::render_dependency_notice( 'overview' ); ?></div>
+			<?php endif; ?>
 
 			<div class="gdc-mb-3h">
 				<div class="gdc-quick-grid">
