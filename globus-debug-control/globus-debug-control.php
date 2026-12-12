@@ -190,6 +190,7 @@ final class Globus_Debug_Control {
 		$this->handle_settings_export();
 		$this->handle_settings_import();
 		GDC_Log_Viewer::handle_clear_action();
+		GDC_Log_Viewer::handle_clear_fatal_action();
 		GDC_Log_Viewer::handle_admin_bar_clear_action();
 		GDC_Log_Viewer::handle_download_action();
 		GDC_Log_Viewer::handle_csv_action();

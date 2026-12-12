@@ -498,6 +498,36 @@ final class LogViewerTest extends WordPressTestCase {
 		$this->assertSame("line\n", (string) file_get_contents($path));
 	}
 
+	public function testHandleClearFatalActionDeletesLastFatalAndHistory(): void {
+		$record = ['ts' => 1, 'message' => 'boom', 'file' => 'a.php', 'line' => 1];
+		$GLOBALS['gdc_test_state']['options']['gdc_last_fatal']    = $record;
+		$GLOBALS['gdc_test_state']['options']['gdc_fatal_history'] = [$record];
+
+		$_POST['gdc_clear_fatal'] = '1';
+		$_POST['_wpnonce']        = 'test_nonce';
+
+		try {
+			\GDC_Log_Viewer::handle_clear_fatal_action();
+			$this->fail('Expected a redirect.');
+		} catch (\GDC_Test_RedirectException $e) {
+			$this->assertStringContainsString('cleared=1', $e->location);
+		}
+
+		$this->assertContains('gdc_last_fatal', $this->state('deleted_options'));
+		$this->assertContains('gdc_fatal_history', $this->state('deleted_options'));
+	}
+
+	public function testHandleClearFatalActionRequiresCapability(): void {
+		$GLOBALS['gdc_test_state']['options']['gdc_last_fatal'] = ['ts' => 1, 'message' => 'boom'];
+
+		$_POST['gdc_clear_fatal'] = '1';
+		$GLOBALS['gdc_test_state']['current_user_can'] = false;
+
+		\GDC_Log_Viewer::handle_clear_fatal_action();
+
+		$this->assertNotContains('gdc_last_fatal', $this->state('deleted_options') ?? []);
+	}
+
 	public function testHandleDownloadActionRequiresCapability(): void {
 		$path = $this->runtimePath('wp-content/debug.log');
 		file_put_contents($path, "line\n");

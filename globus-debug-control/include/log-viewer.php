@@ -21,6 +21,7 @@ final class GDC_Log_Viewer {
 	private const LINES_PER_PAGE = 200;
 	private const NONCE_ACTION   = 'gdc_log_viewer';
 	private const NONCE_CLEAR    = 'gdc_log_clear';
+	private const NONCE_FATAL    = 'gdc_fatal_clear';
 	public const NONCE_GENERATE  = 'gdc_generate_error';
 
 	/**
@@ -114,6 +115,30 @@ final class GDC_Log_Viewer {
 				$cleared ? array( 'cleared' => '1' ) : array( 'gdc_clear_error' => '1' )
 			)
 		);
+		exit;
+	}
+
+	/**
+	 * Handles the "Clear fatal history" form: forgets the last fatal banner and the history.
+	 *
+	 * Both options go together: maybe_sync_fatal_history() would copy a remaining
+	 * gdc_last_fatal back into an emptied history on the next admin request.
+	 */
+	public static function handle_clear_fatal_action(): void {
+		if ( ! isset( $_POST['gdc_clear_fatal'] ) ) {
+			return;
+		}
+
+		check_admin_referer( self::NONCE_FATAL );
+
+		if ( ! current_user_can( \Globus_Debug_Control::manage_capability() ) ) {
+			return;
+		}
+
+		delete_option( 'gdc_last_fatal' );
+		delete_option( 'gdc_fatal_history' );
+
+		wp_safe_redirect( GDC_UI::module_url( 'log', array( 'cleared' => '1' ) ) );
 		exit;
 	}
 
@@ -1280,6 +1305,14 @@ final class GDC_Log_Viewer {
 							</tbody>
 						</table>
 					</div>
+					<form method="post" class="gdc-card-pad">
+						<?php wp_nonce_field( self::NONCE_FATAL ); ?>
+						<input type="hidden" name="gdc_clear_fatal" value="1">
+						<button type="submit" class="gdc-btn gdc-btn--danger gdc-btn--sm" data-gdc-confirm="<?php esc_attr_e( 'Clear the fatal history and the last fatal error?', 'globus-debug-control' ); ?>">
+							<?php echo GDC_UI::icon( 'trash', 'gdc-ico--xs' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Static sprite markup. ?>
+							<?php esc_html_e( 'Clear fatal history', 'globus-debug-control' ); ?>
+						</button>
+					</form>
 				</details>
 			<?php endif; ?>
 
